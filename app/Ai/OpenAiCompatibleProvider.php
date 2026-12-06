@@ -21,6 +21,7 @@ class OpenAiCompatibleProvider implements AiProvider
     /**
      * @param  bool  $jsonSchema  the service enforces a JSON schema; otherwise JSON mode is used
      *                            and the answer is retried once when it is not valid JSON
+     * @param  array<string, mixed>  $extra  provider-specific fields added to every request
      */
     public function __construct(
         protected string $name,
@@ -29,6 +30,7 @@ class OpenAiCompatibleProvider implements AiProvider
         protected bool $jsonSchema = true,
         protected string $maxTokensParam = 'max_tokens',
         protected int $timeout = 180,
+        protected array $extra = [],
     ) {}
 
     public function text(string $model, string $system, string $prompt, int $maxTokens = 1024): AiResponse
@@ -97,7 +99,7 @@ class OpenAiCompatibleProvider implements AiProvider
                 ->acceptJson()
                 ->timeout($this->timeout)
                 ->retry([2000, 5000], fn (Throwable $e): bool => $e instanceof RequestException && in_array($e->response->status(), self::RETRYABLE, true), throw: false)
-                ->post(rtrim($this->baseUrl, '/').'/chat/completions', $request);
+                ->post(rtrim($this->baseUrl, '/').'/chat/completions', array_replace($this->extra, $request));
         } catch (ConnectionException $e) {
             // Timeout, DNS or TLS failure: keep the real cause in the log
             Log::warning($this->name.' connection failed: '.$e->getMessage());
