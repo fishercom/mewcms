@@ -169,6 +169,7 @@ class AiManager
                 jsonSchema: (bool) ($config['json_schema'] ?? true),
                 maxTokensParam: $config['max_tokens_param'] ?? 'max_tokens',
                 timeout: (int) config('ai.timeout', 180),
+                extra: (array) ($config['request'] ?? []),
             ),
         };
     }
