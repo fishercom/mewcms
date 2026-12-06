@@ -85,6 +85,26 @@ return [
             ],
         ],
 
+        'nvidia' => [
+            'name' => 'NVIDIA',
+            'driver' => 'openai-compatible',
+            'prefixes' => ['nvidia/', 'moonshotai/'],
+            'base_url' => 'https://integrate.api.nvidia.com/v1',
+            // NIM enforces the JSON schema (guided decoding), so no retry on a malformed answer
+            'json_schema' => true,
+            'max_tokens_param' => 'max_tokens',
+            // Extra fields sent with every request. Reasoning models (Nemotron, Kimi...) write a
+            // hidden chain of thought before answering, which multiplies the wait; AI_THINKING=true
+            // turns it back on for better quality at the cost of speed.
+            'request' => [
+                'chat_template_kwargs' => ['enable_thinking' => (bool) env('AI_THINKING', false)],
+            ],
+            'models' => [
+                'nvidia/nemotron-3.5-lightning-30b-a3b' => ['name' => 'Nemotron 3.5 Lightning 30B', 'input' => 0.0, 'output' => 0.0],
+                'moonshotai/kimi-k3.1-pro' => ['name' => 'Kimi K3.1 Pro', 'input' => 0.0, 'output' => 0.0],
+            ],
+        ],
+
         // Any other OpenAI-compatible service, used when AI_BASE_URL is set
         'custom' => [
             'name' => 'OpenAI-compatible',

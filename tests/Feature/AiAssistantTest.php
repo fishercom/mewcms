@@ -51,7 +51,7 @@ function metadataRequest(array $overrides = []): array
 }
 
 beforeEach(function (): void {
-    config(['ai.model' => 'claude-opus-5-5', 'ai.fast_model' => 'claude-haiku-5-5', 'ai.key' => 'test-key', 'ai.base_url' => null]);
+    config(['ai.model' => 'claude-opus-5-5', 'ai.fast_model' => 'claude-haiku-5-5', 'ai.fallback_models' => null, 'ai.key' => 'test-key', 'ai.base_url' => null]);
 });
 
 test('the provider is told from the model name', function (string $model, ?string $provider): void {
@@ -61,6 +61,8 @@ test('the provider is told from the model name', function (string $model, ?strin
     ['gpt-6.1-sol', 'openai'],
     ['deepseek-v4-pro', 'deepseek'],
     ['gemini-4-argon', 'gemini'],
+    ['nvidia/nemotron-3.5-lightning-30b-a3b', 'nvidia'],
+    ['moonshotai/kimi-k3.1-pro', 'nvidia'],
     ['mistral-large', null],
 ]);
 
@@ -203,6 +205,25 @@ test('OpenAI-compatible providers get a JSON schema request', function (): void 
         && $request['response_format']['type'] === 'json_schema');
 
     expect(CmsAiUsage::sole())->provider->toBe('gemini')->input_tokens->toBe(1200);
+});
+
+test('NVIDIA gets a JSON schema request with reasoning turned off', function (): void {
+    config(['ai.model' => 'nvidia/nemotron-3.5-lightning-30b-a3b', 'ai.fast_model' => null]);
+    Http::fake(['integrate.api.nvidia.com/*' => Http::response([
+        'choices' => [['message' => ['content' => json_encode(suggestionReply())], 'finish_reason' => 'stop']],
+        'usage' => ['prompt_tokens' => 900, 'completion_tokens' => 200],
+    ])]);
+
+    $this->actingAs(User::factory()->superAdmin()->create())
+        ->postJson(route('ai.metadata'), metadataRequest())
+        ->assertOk();
+
+    Http::assertSent(fn ($request): bool => $request->url() === 'https://integrate.api.nvidia.com/v1/chat/completions'
+        && $request['model'] === 'nvidia/nemotron-3.5-lightning-30b-a3b'
+        && $request['response_format']['type'] === 'json_schema'
+        && $request['chat_template_kwargs'] === ['enable_thinking' => false]);
+
+    expect(CmsAiUsage::sole()->provider)->toBe('nvidia');
 });
 
 test('DeepSeek answers in JSON mode and a bad answer is retried once', function (): void {
