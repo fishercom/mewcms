@@ -29,16 +29,28 @@ function SlideMediaInput({
     value,
     onPick,
     onChange,
+    preview = false,
 }: {
     label: string;
     value?: string | null;
     onPick: () => void;
     onChange: (value: string) => void;
+    preview?: boolean;
 }) {
     return (
         <div className="grid gap-1">
             <Label className="text-muted-foreground text-xs font-medium">{label}</Label>
             <div className="flex gap-1.5">
+                {preview && value && (
+                    <button
+                        type="button"
+                        onClick={onPick}
+                        className="border-border h-8 w-8 shrink-0 overflow-hidden rounded-md border bg-neutral-400 p-1"
+                        title={t('Elegir')}
+                    >
+                        <img src={value} alt="" className="h-full w-full object-contain" />
+                    </button>
+                )}
                 <Input type="text" value={value || ''} onChange={(e) => onChange(e.target.value)} className="bg-card h-8 min-w-0 flex-1 text-xs" />
                 <Button type="button" variant="outline" size="sm" className="h-8 text-xs" onClick={onPick}>
                     {t('Elegir')}
@@ -69,7 +81,15 @@ export default function Edit() {
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
     const [activeSlideIndex, setActiveSlideIndex] = useState<number | null>(null);
     const [activeMediaField, setActiveMediaField] = useState<SlideMediaField>('image_url');
-    const [moreOptions, setMoreOptions] = useState<Record<number, boolean>>({});
+    // A slide that already uses a further option (an icon, a button...) shows them open, so they are in sight
+    const [moreOptions, setMoreOptions] = useState<Record<number, boolean>>(() =>
+        Object.fromEntries(
+            initialSlides.map((s, idx) => [
+                idx,
+                Boolean(s.button_label || s.dark_text || s.image_mobile_url || s.video_url || s.secondary_image_url),
+            ]),
+        ),
+    );
     const [manualUrls, setManualUrls] = useState<Record<number, boolean>>({});
 
     const [errors, setErrors] = useState<Record<string, string>>({});
@@ -490,6 +510,7 @@ export default function Edit() {
                                                         </div>
                                                         <SlideMediaInput
                                                             label={t('Imagen para móvil')}
+                                                            preview
                                                             value={slide.image_mobile_url}
                                                             onPick={() => handleOpenMediaDrawer(index, 'image_mobile_url')}
                                                             onChange={(value) => handleUpdateSlideField(index, 'image_mobile_url', value)}
@@ -502,6 +523,7 @@ export default function Edit() {
                                                         />
                                                         <SlideMediaInput
                                                             label={t('Imagen secundaria (ícono, logo o recorte)')}
+                                                            preview
                                                             value={slide.secondary_image_url}
                                                             onPick={() => handleOpenMediaDrawer(index, 'secondary_image_url')}
                                                             onChange={(value) => handleUpdateSlideField(index, 'secondary_image_url', value)}
