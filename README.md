@@ -8,7 +8,8 @@
     <a href="https://deepsoft.lat"><strong>deepsoft.lat</strong></a> &bull;
     <a href="#-quick-start--installation"><strong>Quick Start</strong></a> &bull;
     <a href="#-system-architecture"><strong>Architecture</strong></a> &bull;
-    <a href="#-core-workflows"><strong>System Flows</strong></a>
+    <a href="#-core-workflows"><strong>System Flows</strong></a> &bull;
+    <a href="https://discord.gg/UswYGUatk"><strong>Discord</strong></a>
   </p>
   <p align="center">
     <img src="https://img.shields.io/badge/License-AGPL%20v3-blue.svg" alt="License: AGPL v3" />
@@ -439,9 +440,14 @@ Public pages are server-rendered with Inertia SSR so search engines and social p
 
 We are building MewCMS to be the most developer-friendly, flexible open CMS in the ecosystem, and we warmly welcome your contributions!
 
+### Join the Community
+- 💬 **[Discord](https://discord.gg/UswYGUatk)**: ask questions in `#help`, share what you built in `#showcase`, and meet other contributors.
+- 📸 **[Instagram @mewcms](https://www.instagram.com/mewcms)**: short videos of new features.
+- ✉️ **support@mewcms.com** for private questions. Please report security issues to this address instead of opening a public issue.
+
 ### How You Can Help:
 1. **Star & Fork** the repository.
-2. **Report Bugs or Suggest Features** via [GitHub Issues](https://github.com/mewcms/mewcms/issues).
+2. **Report Bugs or Suggest Features** via [GitHub Issues](https://github.com/fishercom/mewcms/issues).
 3. **Submit Pull Requests**: Ensure tests pass (`php artisan test`) and code is linted (`npm run lint`, `npm run types`).
 4. **Build Custom Schemas & Themes**: Share your dynamic templates with the community.
 
