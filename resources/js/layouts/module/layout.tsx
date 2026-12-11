@@ -1,6 +1,7 @@
 import Heading from '@/components/heading';
 import AppLayout from '@/layouts/app-layout';
 import { generateBreadcrumb } from '@/lib/breadcrumbs';
+import { matchNavItem } from '@/lib/nav-match';
 import { NavGroup, NavItem, type BreadcrumbItem } from '@/types';
 import { Head, usePage } from '@inertiajs/react';
 import { type PropsWithChildren } from 'react';
@@ -20,17 +21,10 @@ export default function ModuleLayout({
     const currentPath = url.split('?')[0];
     const module: NavItem = { id: 0, title: '', description: '', url: '', icon: null };
 
-    for (const group of adm_menu) {
-        for (const item of group.items) {
-            if (item.url !== '/admin' && (currentPath === item.url || currentPath.startsWith(item.url + '/'))) {
-                module.id = item.id;
-                module.title = item.title;
-                module.description = item.description;
-                module.icon = item.icon;
-                module.url = item.url;
-                break;
-            }
-        }
+    // The dashboard has no module frame of its own
+    const match = matchNavItem(adm_menu, url);
+    if (match && match.url !== '/admin') {
+        Object.assign(module, { id: match.id, title: match.title, description: match.description, icon: match.icon, url: match.url });
     }
 
     if (!module.title && fallbackTitle) {
