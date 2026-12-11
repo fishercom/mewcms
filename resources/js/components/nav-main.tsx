@@ -1,5 +1,6 @@
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { SidebarGroup, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from '@/components/ui/sidebar';
+import { matchNavItem } from '@/lib/nav-match';
 import { NavGroup } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
 import { ChevronRight } from 'lucide-react';
@@ -30,17 +31,13 @@ function writeSections(state: SectionState) {
 
 export function NavMain({ items = [] }: { items: NavGroup[] }) {
     const page = usePage();
-    const currentUrl = page.url.split('?')[0];
     const { state, isMobile } = useSidebar();
     // With the sidebar folded to icons there are no section titles to click, so every icon stays visible
     const iconOnly = state === 'collapsed' && !isMobile;
 
-    const isItemActive = (itemUrl: string) => {
-        if (itemUrl === '/admin') {
-            return currentUrl === '/admin' || currentUrl === '/admin/';
-        }
-        return currentUrl === itemUrl || currentUrl.startsWith(itemUrl + '/');
-    };
+    // Only the entry that fits the page best is lit (a content type, not Posts as well)
+    const activeItem = matchNavItem(items, page.url);
+    const isItemActive = (itemUrl: string) => activeItem?.url === itemUrl;
 
     const activeGroupId = items.find((menu) => menu.items?.some((item) => isItemActive(item.url)))?.id;
 
