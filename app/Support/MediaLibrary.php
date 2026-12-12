@@ -85,7 +85,9 @@ class MediaLibrary
     public static function register(string $path, ?string $mime, ?int $userId = null, array $attributes = []): CmsMedia
     {
         $disk = Storage::disk(self::DISK);
-        $dimensions = str_starts_with((string) $mime, 'image/') ? @getimagesize($disk->path($path)) : false;
+        $dimensions = $mime === 'image/svg+xml'
+            ? self::svgDimensions((string) $disk->get($path))
+            : (str_starts_with((string) $mime, 'image/') ? @getimagesize($disk->path($path)) : false);
 
         $media = CmsMedia::create([
             'disk' => self::DISK,
@@ -102,6 +104,32 @@ class MediaLibrary
         self::makeVariants($media);
 
         return $media;
+    }
+
+    /**
+     * Width and height of an SVG from its root tag: the width/height attributes in px (or
+     * unitless), else the viewBox. False when neither gives a size.
+     *
+     * @return array{0: int, 1: int}|false
+     */
+    public static function svgDimensions(string $svg): array|false
+    {
+        if (! preg_match('/<svg\b[^>]*>/i', $svg, $tag)) {
+            return false;
+        }
+        $attribute = fn (string $name): ?string => preg_match('/\s'.$name.'\s*=\s*["\']([^"\']*)["\']/i', $tag[0], $m) ? trim($m[1]) : null;
+        $length = fn (?string $value): ?float => $value !== null && preg_match('/^(\d+(?:\.\d+)?)(px)?$/i', $value, $m) ? (float) $m[1] : null;
+
+        $width = $length($attribute('width'));
+        $height = $length($attribute('height'));
+        $box = preg_split('/[\s,]+/', (string) $attribute('viewBox'));
+        if (count($box) === 4 && (float) $box[2] > 0 && (float) $box[3] > 0) {
+            // One side given: the other follows the viewBox's proportion
+            $width ??= $height !== null ? $height * $box[2] / $box[3] : (float) $box[2];
+            $height ??= $width * $box[3] / $box[2];
+        }
+
+        return $width && $height ? [(int) round($width), (int) round($height)] : false;
     }
 
     /**

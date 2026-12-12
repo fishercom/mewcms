@@ -35,18 +35,20 @@ export default function QuickMediaDrawer({ isOpen, onClose, onSelect, initialTyp
     const [uploads, setUploads] = useState<UploadProgress[]>([]);
     const [dragging, setDragging] = useState(false);
     const [inserting, setInserting] = useState(false);
+    const [maxUploadKb, setMaxUploadKb] = useState<number | null>(null);
     const fileInput = useRef<HTMLInputElement>(null);
 
     const load = useCallback(
         async (pageToLoad: number) => {
             setLoading(true);
             try {
-                const { data } = await axios.get<Pagination<CmsMedia>>(route('media.picker'), {
+                const { data } = await axios.get<Pagination<CmsMedia> & { max_upload_kb?: number }>(route('media.picker'), {
                     params: { type, s: search || undefined, page: pageToLoad },
                 });
                 setItems((prev) => (pageToLoad === 1 ? data.data : [...prev, ...data.data]));
                 setPage(data.current_page);
                 setLastPage(data.last_page);
+                setMaxUploadKb(data.max_upload_kb ?? null);
             } catch (error) {
                 console.error('Error loading the media library:', error);
             } finally {
@@ -174,7 +176,7 @@ export default function QuickMediaDrawer({ isOpen, onClose, onSelect, initialTyp
                 </div>
 
                 {/* Search + upload */}
-                <div className="border-border flex gap-2 border-b p-4">
+                <div className="border-border flex flex-wrap gap-2 border-b p-4">
                     <div className="relative flex-1">
                         <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
                         <Input
@@ -202,6 +204,11 @@ export default function QuickMediaDrawer({ isOpen, onClose, onSelect, initialTyp
                             e.target.value = '';
                         }}
                     />
+                    {maxUploadKb && (
+                        <p className="text-muted-foreground w-full text-right text-[11px]">
+                            {t('Máximo :size por archivo', { size: `${Math.round(maxUploadKb / 1024)} MB` })}
+                        </p>
+                    )}
                 </div>
 
                 {uploads.length > 0 && (

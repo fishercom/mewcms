@@ -30,6 +30,7 @@ interface Props {
     items: Pagination<CmsMedia>;
     filters: Filters;
     trashCount: number;
+    maxUploadKb: number;
     accept: string[];
     [key: string]: unknown;
 }
@@ -43,7 +44,7 @@ const TYPE_FILTERS = [
 ];
 
 export default function MediaIndex() {
-    const { items, filters, trashCount, accept } = usePage<Props>().props;
+    const { items, filters, trashCount, maxUploadKb, accept } = usePage<Props>().props;
     const trash = filters.trash === true || filters.trash === '1' || filters.trash === 'true';
     const [view, setView] = useState<'grid' | 'list'>(filters.view === 'list' ? 'list' : 'grid');
     const [search, setSearch] = useState(filters.s ?? '');
@@ -160,6 +161,11 @@ export default function MediaIndex() {
                                 {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <UploadCloud className="h-4 w-4" />}
                                 {t('Subir archivos')}
                             </Button>
+                        )}
+                        {!trash && (
+                            <span className="text-muted-foreground text-[11px]">
+                                {t('Máximo :size por archivo', { size: `${Math.round(maxUploadKb / 1024)} MB` })}
+                            </span>
                         )}
                         <input
                             ref={fileInput}

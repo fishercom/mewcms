@@ -33,7 +33,10 @@ class MediaController extends Controller
     /** JSON list for the media picker used by the editors */
     public function picker(Request $request): JsonResponse
     {
-        return response()->json($this->query($request, false)->paginate(36)->withQueryString());
+        return response()->json([
+            ...$this->query($request, false)->paginate(36)->withQueryString()->toArray(),
+            'max_upload_kb' => MediaLibrary::MAX_UPLOAD_KB,
+        ]);
     }
 
     public function store(Request $request): JsonResponse|RedirectResponse
