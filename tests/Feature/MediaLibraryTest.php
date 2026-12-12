@@ -209,3 +209,10 @@ it('keeps an alt text written in the content over the library one', function ():
 
     expect($html)->toContain('alt="Propio"')->not->toContain('De la biblioteca')->toContain('srcset=');
 });
+
+test('svg sizes come from the width/height attributes or the viewBox', function () {
+    expect(MediaLibrary::svgDimensions('<svg width="39" height="39" viewBox="0 0 39 39">'))->toBe([39, 39])
+        ->and(MediaLibrary::svgDimensions('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 43.6">'))->toBe([44, 44])
+        ->and(MediaLibrary::svgDimensions('<svg height="30px" viewBox="0 0 20 10">'))->toBe([60, 30])
+        ->and(MediaLibrary::svgDimensions('<svg width="100%">'))->toBeFalse();
+});

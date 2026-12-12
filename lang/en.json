@@ -1306,5 +1306,6 @@
     "Otra página también muestra :name y es la principal.": "Another page also shows :name and is the main one.",
     "Usar esta página como principal": "Use this page as the main one",
     "Página principal del listado guardada.": "Main listing page saved.",
-    "Blog (Posts)": "Blog (Posts)"
+    "Blog (Posts)": "Blog (Posts)",
+    "Máximo :size por archivo": "Up to :size per file"
 }
