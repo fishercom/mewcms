@@ -9,7 +9,7 @@
     <a href="#-quick-start--installation"><strong>Quick Start</strong></a> &bull;
     <a href="#-system-architecture"><strong>Architecture</strong></a> &bull;
     <a href="#-core-workflows"><strong>System Flows</strong></a> &bull;
-    <a href="https://discord.gg/UswYGUatk"><strong>Discord</strong></a>
+    <a href="https://discord.gg/cW73D226a"><strong>Discord</strong></a>
   </p>
   <p align="center">
     <img src="https://img.shields.io/badge/License-AGPL%20v3-blue.svg" alt="License: AGPL v3" />
@@ -441,7 +441,7 @@ Public pages are server-rendered with Inertia SSR so search engines and social p
 We are building MewCMS to be the most developer-friendly, flexible open CMS in the ecosystem, and we warmly welcome your contributions!
 
 ### Join the Community
-- 💬 **[Discord](https://discord.gg/UswYGUatk)**: ask questions in `#help`, share what you built in `#showcase`, and meet other contributors.
+- 💬 **[Discord](https://discord.gg/cW73D226a)**: ask questions in `#help`, share what you built in `#showcase`, and meet other contributors.
 - 📸 **[Instagram @mewcms](https://www.instagram.com/mewcms)**: short videos of new features.
 - ✉️ **support@mewcms.com** for private questions. Please report security issues to this address instead of opening a public issue.
 
