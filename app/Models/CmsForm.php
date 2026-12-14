@@ -18,7 +18,10 @@ class CmsForm extends Model
      */
     protected $table = 'cms_forms';
 
-    protected $fillable = ['name', 'alias', 'info', 'color', 'active'];
+    protected $fillable = ['name', 'alias', 'info', 'recipients', 'color', 'active'];
+
+    /** The recipients must never reach the public form config */
+    protected $hidden = ['recipients'];
 
     public function fields()
     {

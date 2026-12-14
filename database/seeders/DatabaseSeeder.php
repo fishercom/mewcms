@@ -234,15 +234,6 @@ class DatabaseSeeder extends Seeder
                 'position' => 2,
                 'visible' => true,
             ],
-            [
-                'menu_id' => $menuForms->id,
-                'name' => 'Cuentas de correo',
-                'url' => '/admin/notifies',
-                'route' => 'notifies.index',
-                'icon' => 'mail',
-                'position' => 3,
-                'visible' => true,
-            ],
 
             // Administración & Sistema
             [

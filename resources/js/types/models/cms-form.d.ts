@@ -24,6 +24,8 @@ export interface CmsForm {
     name: string;
     alias: string;
     info?: string | null;
+    /** Default recipient emails (admin only) */
+    recipients?: string | null;
     color?: string | null;
     active: boolean;
     fields_count?: number;

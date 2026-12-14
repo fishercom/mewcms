@@ -11,7 +11,6 @@ use App\Http\Controllers\Admin\LayoutController;
 use App\Http\Controllers\Admin\LogController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\MenuController;
-use App\Http\Controllers\Admin\NotifyController;
 use App\Http\Controllers\Admin\PostController;
 use App\Http\Controllers\Admin\PostTypeController;
 use App\Http\Controllers\Admin\ProfileController;
@@ -83,7 +82,6 @@ Route::middleware(['auth', 'admin.permission'])->prefix('admin')->group(function
     Route::resource('schemas', SchemaController::class);
     Route::resource('forms', FormController::class);
     Route::resource('registers', RegisterController::class);
-    Route::resource('notifies', NotifyController::class);
     // Revisions, autosave and preview of pages and posts (permissions follow each module)
     foreach (['articles', 'posts'] as $contentModule) {
         Route::prefix($contentModule)->name($contentModule.'.')->group(function () use ($contentModule): void {

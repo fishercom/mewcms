@@ -42,6 +42,7 @@ class FormController extends Controller
             'name' => 'required|string|max:255',
             'alias' => ['required', 'string', 'max:255', Sites::unique('cms_forms', 'alias')],
             'info' => 'nullable|string',
+            'recipients' => ['nullable', 'string', 'max:1024', $this->emailList()],
             'color' => 'nullable|string|max:7',
             'active' => 'boolean',
             'fields' => 'nullable|array',
@@ -57,6 +58,7 @@ class FormController extends Controller
             'name' => $data['name'],
             'alias' => $data['alias'],
             'info' => $data['info'] ?? null,
+            'recipients' => implode(', ', CmsFormField::parseEmails($data['recipients'] ?? null)) ?: null,
             'color' => $data['color'] ?? null,
             'active' => $data['active'] ?? true,
         ]);
@@ -73,6 +75,7 @@ class FormController extends Controller
     public function edit(int $id): Response
     {
         $item = CmsForm::with('fields')->findOrFail($id);
+        $item->makeVisible('recipients');
         $item->fields->each->makeVisible('option_settings');
 
         return Inertia::render('admin/forms/edit', [
@@ -88,6 +91,7 @@ class FormController extends Controller
             'name' => 'required|string|max:255',
             'alias' => ['required', 'string', 'max:255', Sites::unique('cms_forms', 'alias', $id)],
             'info' => 'nullable|string',
+            'recipients' => ['nullable', 'string', 'max:1024', $this->emailList()],
             'color' => 'nullable|string|max:7',
             'active' => 'boolean',
             'fields' => 'nullable|array',
@@ -104,6 +108,7 @@ class FormController extends Controller
             'name' => $data['name'],
             'alias' => $data['alias'],
             'info' => $data['info'] ?? null,
+            'recipients' => implode(', ', CmsFormField::parseEmails($data['recipients'] ?? null)) ?: null,
             'color' => $data['color'] ?? null,
             'active' => $data['active'] ?? true,
         ]);
@@ -147,21 +152,22 @@ class FormController extends Controller
             'fields.*.option_settings' => 'nullable|array',
             'fields.*.option_settings.*' => 'nullable|array',
             'fields.*.option_settings.*.image' => 'nullable|string|max:2048',
-            'fields.*.option_settings.*.recipients' => [
-                'nullable',
-                'string',
-                'max:1024',
-                function (string $attribute, mixed $value, \Closure $fail): void {
-                    foreach (CmsFormField::parseEmails((string) $value) as $email) {
-                        if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-                            $fail(__('":email" no es un correo válido.', ['email' => $email]));
-
-                            return;
-                        }
-                    }
-                },
-            ],
+            'fields.*.option_settings.*.recipients' => ['nullable', 'string', 'max:1024', $this->emailList()],
         ];
+    }
+
+    /** A list of emails separated by commas, semicolons, spaces or new lines */
+    private function emailList(): \Closure
+    {
+        return function (string $attribute, mixed $value, \Closure $fail): void {
+            foreach (CmsFormField::parseEmails((string) $value) as $email) {
+                if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+                    $fail(__('":email" no es un correo válido.', ['email' => $email]));
+
+                    return;
+                }
+            }
+        };
     }
 
     /**

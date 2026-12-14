@@ -12,6 +12,7 @@ export default function Create() {
         name: '',
         alias: '',
         info: '',
+        recipients: '',
         color: '#E02424',
         active: true,
         fields: [],

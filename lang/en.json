@@ -247,7 +247,6 @@
     "Cuadrado": "Square",
     "Cuadrícula": "Grid",
     "Cuatro iguales": "Four equal",
-    "Cuentas de correo": "Email accounts",
     "Código de la Plantilla (React / TypeScript)": "Template code (React / TypeScript)",
     "Datos del formulario": "Form data",
     "Debe constar de caracteres alfanuméricos, guiones o guiones bajos.": "Use only letters, numbers, hyphens or underscores.",
@@ -1231,7 +1230,6 @@
     "¿Eliminar el tema :name?": "Delete the theme :name?",
     "¿Eliminar el tipo de contenido \":name\"?": "Delete the content type “:name”?",
     "¿Eliminar esta configuración?": "Delete this setting?",
-    "¿Eliminar esta notificación?": "Delete this notification?",
     "¿Eliminar este archivo de plantilla?": "Delete this template file?",
     "¿Eliminar este esquema?": "Delete this schema?",
     "¿Eliminar este idioma?": "Delete this language?",
@@ -1313,5 +1311,9 @@
     "Añadir opción": "Add option",
     "Correos destinatarios (opcional)": "Recipient emails (optional)",
     "\":email\" no es un correo válido.": "\":email\" is not a valid email.",
-    "Nuevo mensaje: :form": "New message: :form"
+    "Nuevo mensaje: :form": "New message: :form",
+    "Correos destinatarios": "Recipient emails",
+    "correo@ejemplo.com, otro@ejemplo.com": "email@example.com, other@example.com",
+    "Todos los asuntos": "All subjects",
+    "Asunto": "Subject"
 }

@@ -144,6 +144,18 @@ export default function FormFields({ data, setData, errors }: Props) {
                             {errors.info && <p className="text-destructive text-xs">{errors.info}</p>}
                         </div>
 
+                        <div className="space-y-1">
+                            <label className="text-muted-foreground text-xs font-semibold">{t('Correos destinatarios')}</label>
+                            <textarea
+                                value={data.recipients || ''}
+                                onChange={(e) => handleFormChange('recipients', e.target.value)}
+                                rows={2}
+                                className="border-border text-foreground focus-visible:ring-destructive/40 w-full rounded-lg border bg-transparent px-3 py-2 text-sm focus-visible:ring-2 focus-visible:outline-none"
+                                placeholder={t('correo@ejemplo.com, otro@ejemplo.com')}
+                            />
+                            {errors.recipients && <p className="text-destructive text-xs">{errors.recipients}</p>}
+                        </div>
+
                         <div className="flex items-center gap-3 pt-2">
                             <input
                                 type="checkbox"
