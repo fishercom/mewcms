@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\CmsForm;
+use App\Models\CmsFormField;
 use App\Models\CmsRegister;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -12,6 +13,9 @@ use Inertia\Response;
 
 class RegisterController extends Controller
 {
+    /** The field types whose picked option is a message's subject */
+    private const SUBJECT_TYPES = ['radio', 'select'];
+
     /**
      * List all received form submissions.
      */
@@ -20,6 +24,7 @@ class RegisterController extends Controller
         $s = $request->get('s');
         $formId = $request->get('form_id');
         $reviewed = $request->get('reviewed');
+        $subject = $request->get('subject');
 
         $items = CmsRegister::with(['form', 'fields.field'])
             ->where(function ($query) use ($s): void {
@@ -30,14 +35,23 @@ class RegisterController extends Controller
             })
             ->when($formId, fn ($q) => $q->where('form_id', $formId))
             ->when($reviewed !== null && $reviewed !== '', fn ($q) => $q->where('review', (bool) $reviewed))
+            ->when(filled($subject), fn ($q) => $q->whereHas('fields', fn ($f) => $f
+                ->where('value', $subject)
+                ->whereHas('field', fn ($field) => $field->whereIn('type', self::SUBJECT_TYPES))))
             ->orderByDesc('id')
             ->paginate(20);
 
         $forms = CmsForm::orderBy('name')->get(['id', 'name']);
 
+        // The subject of a form is its first single-choice field: its options feed the filter
+        $subjects = $formId
+            ? (CmsFormField::where('form_id', $formId)->whereIn('type', self::SUBJECT_TYPES)->orderBy('id')->first()?->options ?? [])
+            : [];
+
         return Inertia::render('admin/registers/index', [
             'items' => $items,
             'forms' => $forms,
+            'subjects' => array_values($subjects),
         ]);
     }
 

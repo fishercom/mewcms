@@ -5,14 +5,13 @@ namespace App\Support;
 use App\Mail\FormSubmissionMail;
 use App\Models\CmsForm;
 use App\Models\CmsFormField;
-use App\Models\CmsNotify;
 use App\Models\CmsRegister;
 use Illuminate\Support\Facades\Mail;
 use Throwable;
 
 /**
- * Emails a form submission. The recipients are the form's active notifications (their
- * addresses and user); a picked option with its own recipients replaces them. The sender is
+ * Emails a form submission. The recipients are the form's own (Ajustes del Formulario); a
+ * picked option with its own recipients replaces them. The sender is
  * always the site's mail sender (MAIL_FROM_*), the visitor's address only goes as Reply-To.
  */
 class FormNotifier
@@ -54,28 +53,12 @@ class FormNotifier
             }
         }
 
-        $emails = $byOption !== [] ? $byOption : self::defaultRecipients($form);
+        $emails = $byOption !== [] ? $byOption : CmsFormField::parseEmails($form->recipients);
 
         return collect($emails)
             ->filter(fn (string $email): bool => filter_var($email, FILTER_VALIDATE_EMAIL) !== false)
             ->unique(fn (string $email): string => strtolower($email))
             ->values()
-            ->all();
-    }
-
-    /**
-     * @return array<int, string>
-     */
-    private static function defaultRecipients(CmsForm $form): array
-    {
-        return CmsNotify::with('user')
-            ->where('form_id', $form->id)
-            ->where('active', true)
-            ->get()
-            ->flatMap(fn (CmsNotify $notify): array => [
-                ...CmsFormField::parseEmails($notify->recipients),
-                ...($notify->user?->email ? [$notify->user->email] : []),
-            ])
             ->all();
     }
 

@@ -247,7 +247,6 @@
     "Cuadrado": "Cuadrado",
     "Cuadrícula": "Cuadrícula",
     "Cuatro iguales": "Cuatro iguales",
-    "Cuentas de correo": "Cuentas de correo",
     "Código de la Plantilla (React / TypeScript)": "Código de la Plantilla (React / TypeScript)",
     "Datos del formulario": "Datos del formulario",
     "Debe constar de caracteres alfanuméricos, guiones o guiones bajos.": "Debe constar de caracteres alfanuméricos, guiones o guiones bajos.",
@@ -1231,7 +1230,6 @@
     "¿Eliminar el tema :name?": "¿Eliminar el tema :name?",
     "¿Eliminar el tipo de contenido \":name\"?": "¿Eliminar el tipo de contenido \":name\"?",
     "¿Eliminar esta configuración?": "¿Eliminar esta configuración?",
-    "¿Eliminar esta notificación?": "¿Eliminar esta notificación?",
     "¿Eliminar este archivo de plantilla?": "¿Eliminar este archivo de plantilla?",
     "¿Eliminar este esquema?": "¿Eliminar este esquema?",
     "¿Eliminar este idioma?": "¿Eliminar este idioma?",
@@ -1313,5 +1311,9 @@
     "Añadir opción": "Añadir opción",
     "Correos destinatarios (opcional)": "Correos destinatarios (opcional)",
     "\":email\" no es un correo válido.": "\":email\" no es un correo válido.",
-    "Nuevo mensaje: :form": "Nuevo mensaje: :form"
+    "Nuevo mensaje: :form": "Nuevo mensaje: :form",
+    "Correos destinatarios": "Correos destinatarios",
+    "correo@ejemplo.com, otro@ejemplo.com": "correo@ejemplo.com, otro@ejemplo.com",
+    "Todos los asuntos": "Todos los asuntos",
+    "Asunto": "Asunto"
 }

@@ -15,6 +15,7 @@ export default function Edit() {
         name: item.name,
         alias: item.alias,
         info: item.info,
+        recipients: item.recipients ?? '',
         color: item.color,
         active: item.active,
         fields: item.fields || [],

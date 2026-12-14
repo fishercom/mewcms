@@ -11,16 +11,27 @@ import { format } from 'date-fns';
 import { CheckCircle, Clock, Eye, Mail, Phone, Search, SlidersHorizontal, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
+const SUBJECT_TYPES = ['radio', 'select'];
+
 interface Props {
     items: Pagination<CmsRegister>;
     forms: { id: number; name: string }[];
+    /** The options of the chosen form's subject field (its first single-choice field) */
+    subjects: string[];
     [key: string]: unknown;
 }
 
 export default function Index() {
-    const { items, forms } = usePage<Props>().props;
+    const { items, forms, subjects = [] } = usePage<Props>().props;
 
-    const [query, setQuery] = useState({ s: '', form_id: '', reviewed: '' });
+    // A message's subject: the option picked in its first single-choice field
+    const subjectField = (item: CmsRegister) => item.fields?.find((f) => f.field && SUBJECT_TYPES.includes(f.field.type));
+    const subjectOf = (item: CmsRegister) => subjectField(item)?.value || null;
+    // The preview leaves out the subject when it has its own column
+    const previewFields = (item: CmsRegister) => (item.fields ?? []).filter((f) => !showSubject || f !== subjectField(item));
+    const showSubject = items.data.some((item) => subjectOf(item));
+
+    const [query, setQuery] = useState({ s: '', form_id: '', reviewed: '', subject: '' });
 
     useEffect(() => {
         const timeout = setTimeout(() => {
@@ -37,7 +48,8 @@ export default function Index() {
     };
 
     const handleFormFilter = (e: React.ChangeEvent<HTMLSelectElement>) => {
-        setQuery((q) => ({ ...q, form_id: e.target.value }));
+        // Each form has its own subjects
+        setQuery((q) => ({ ...q, form_id: e.target.value, subject: '' }));
     };
 
     const handleReviewedFilter = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -89,6 +101,21 @@ export default function Index() {
                             ))}
                         </select>
 
+                        {query.form_id && subjects.length > 0 && (
+                            <select
+                                value={query.subject}
+                                onChange={(e) => setQuery((q) => ({ ...q, subject: e.target.value }))}
+                                className="border-border text-foreground focus-visible:ring-ring h-10 rounded-md border bg-transparent px-3 text-sm focus-visible:ring-2 focus-visible:outline-none"
+                            >
+                                <option value="">{t('Todos los asuntos')}</option>
+                                {subjects.map((subject) => (
+                                    <option key={subject} value={subject}>
+                                        {subject}
+                                    </option>
+                                ))}
+                            </select>
+                        )}
+
                         <select
                             value={query.reviewed}
                             onChange={handleReviewedFilter}
@@ -120,6 +147,11 @@ export default function Index() {
                                 <th scope="col" className="px-4 py-3">
                                     {t('Formulario')}
                                 </th>
+                                {showSubject && (
+                                    <th scope="col" className="px-4 py-3">
+                                        {t('Asunto')}
+                                    </th>
+                                )}
                                 <th scope="col" className="px-4 py-3">
                                     {t('Campos')}
                                 </th>
@@ -132,7 +164,7 @@ export default function Index() {
                         <tbody>
                             {items.data.length === 0 && (
                                 <tr>
-                                    <td colSpan={6} className="text-muted-foreground px-4 py-8 text-center italic">
+                                    <td colSpan={showSubject ? 7 : 6} className="text-muted-foreground px-4 py-8 text-center italic">
                                         {t('No hay mensajes recibidos.')}
                                     </td>
                                 </tr>
@@ -184,20 +216,28 @@ export default function Index() {
                                             </span>
                                         </td>
 
+                                        {showSubject && (
+                                            <td className="text-foreground px-4 py-3 text-sm font-medium">
+                                                {subjectOf(item) ?? <span className="text-muted-foreground/70">–</span>}
+                                            </td>
+                                        )}
+
                                         {/* Field preview — show first 2 field values */}
                                         <td className="px-4 py-3">
                                             <div className="flex max-w-xs flex-col gap-0.5">
-                                                {item.fields?.slice(0, 2).map((f) => (
-                                                    <div key={f.id} className="text-muted-foreground truncate text-xs">
-                                                        <span className="text-muted-foreground font-semibold capitalize">
-                                                            {f.field?.name ?? f.field?.alias}:{' '}
-                                                        </span>
-                                                        {f.txt_value || f.value || <em className="text-muted-foreground/70">–</em>}
-                                                    </div>
-                                                ))}
-                                                {(item.fields?.length ?? 0) > 2 && (
+                                                {previewFields(item)
+                                                    .slice(0, 2)
+                                                    .map((f) => (
+                                                        <div key={f.id} className="text-muted-foreground truncate text-xs">
+                                                            <span className="text-muted-foreground font-semibold capitalize">
+                                                                {f.field?.name ?? f.field?.alias}:{' '}
+                                                            </span>
+                                                            {f.txt_value || f.value || <em className="text-muted-foreground/70">–</em>}
+                                                        </div>
+                                                    ))}
+                                                {previewFields(item).length > 2 && (
                                                     <span className="text-muted-foreground text-xs italic">
-                                                        +{(item.fields?.length ?? 0) - 2} {t('más')}
+                                                        +{previewFields(item).length - 2} {t('más')}
                                                     </span>
                                                 )}
                                             </div>
