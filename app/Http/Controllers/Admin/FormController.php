@@ -50,6 +50,7 @@ class FormController extends Controller
             'fields.*.type' => 'required|string|max:15',
             'fields.*.options' => 'nullable',
             'fields.*.active' => 'boolean',
+            ...$this->optionSettingsRules(),
         ]);
 
         $form = CmsForm::create([
@@ -62,7 +63,7 @@ class FormController extends Controller
 
         if (! empty($data['fields'])) {
             foreach ($data['fields'] as $fieldData) {
-                $form->fields()->create($fieldData);
+                $form->fields()->create($this->fieldData($fieldData));
             }
         }
 
@@ -72,6 +73,7 @@ class FormController extends Controller
     public function edit(int $id): Response
     {
         $item = CmsForm::with('fields')->findOrFail($id);
+        $item->fields->each->makeVisible('option_settings');
 
         return Inertia::render('admin/forms/edit', [
             'item' => $item,
@@ -95,6 +97,7 @@ class FormController extends Controller
             'fields.*.type' => 'required|string|max:15',
             'fields.*.options' => 'nullable',
             'fields.*.active' => 'boolean',
+            ...$this->optionSettingsRules(),
         ]);
 
         $form->update([
@@ -109,6 +112,7 @@ class FormController extends Controller
         $keepIds = [];
         if (! empty($data['fields'])) {
             foreach ($data['fields'] as $fieldData) {
+                $fieldData = $this->fieldData($fieldData);
                 if (! empty($fieldData['id'])) {
                     $field = CmsFormField::findOrFail($fieldData['id']);
                     $field->update($fieldData);
@@ -132,5 +136,47 @@ class FormController extends Controller
         $form->delete();
 
         return redirect()->route('forms.index')->with('success', __('Formulario eliminado.'));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function optionSettingsRules(): array
+    {
+        return [
+            'fields.*.option_settings' => 'nullable|array',
+            'fields.*.option_settings.*' => 'nullable|array',
+            'fields.*.option_settings.*.image' => 'nullable|string|max:2048',
+            'fields.*.option_settings.*.recipients' => [
+                'nullable',
+                'string',
+                'max:1024',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    foreach (CmsFormField::parseEmails((string) $value) as $email) {
+                        if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+                            $fail(__('":email" no es un correo válido.', ['email' => $email]));
+
+                            return;
+                        }
+                    }
+                },
+            ],
+        ];
+    }
+
+    /**
+     * A field as it is saved: the option settings only on choice fields, in step with the options.
+     *
+     * @param  array<string, mixed>  $field
+     * @return array<string, mixed>
+     */
+    private function fieldData(array $field): array
+    {
+        $options = is_array($field['options'] ?? null) ? $field['options'] : null;
+        $field['option_settings'] = in_array($field['type'] ?? '', ['select', 'radio', 'checkbox'], true)
+            ? CmsFormField::normalizeOptionSettings($options, $field['option_settings'] ?? null)
+            : null;
+
+        return $field;
     }
 }

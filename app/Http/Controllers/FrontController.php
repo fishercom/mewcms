@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Blocks\BlockRegistry;
 use App\Models\CmsArticle;
 use App\Models\CmsForm;
+use App\Models\CmsFormField;
 use App\Models\CmsPost;
 use App\Models\CmsPostType;
 use App\Models\CmsRegister;
@@ -12,6 +13,7 @@ use App\Models\CmsRegisterField;
 use App\Models\CmsSlider;
 use App\Models\CmsTag;
 use App\Support\ContentSanitizer;
+use App\Support\FormNotifier;
 use App\Support\FrontCache;
 use App\Support\ListingPages;
 use App\Support\Locales;
@@ -587,6 +589,8 @@ class FrontController extends Controller
             ]);
         }
 
+        FormNotifier::send($form, $register, $request->only($form->fields->pluck('alias')->all()));
+
         return response()->json([
             'success' => true,
             'message' => '¡Formulario enviado con éxito!',
@@ -598,6 +602,9 @@ class FrontController extends Controller
         $form = CmsForm::with(['fields' => function ($q): void {
             $q->where('active', 1)->orderBy('id');
         }])->where('alias', $alias)->where('active', 1)->firstOrFail();
+
+        // Only the images of the options go public, never their recipients
+        $form->fields->each(fn (CmsFormField $field) => $field->setAttribute('option_images', $field->optionImages()));
 
         return response()->json($form);
     }

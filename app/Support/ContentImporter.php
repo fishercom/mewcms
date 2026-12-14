@@ -435,6 +435,7 @@ class ContentImporter
                     'alias' => $field['alias'] ?? Str::snake($field['name']),
                     'type' => $field['type'] ?? 'text',
                     'options' => $field['options'] ?? null,
+                    'option_settings' => CmsFormField::normalizeOptionSettings($field['options'] ?? null, $field['option_settings'] ?? null),
                     'active' => true,
                 ]);
             }
