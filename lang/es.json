@@ -559,8 +559,6 @@
     "Ocurrió un error al mover la entrada a la papelera.": "Ocurrió un error al mover la entrada a la papelera.",
     "Ocurrió un error.": "Ocurrió un error.",
     "Oficinas, sucursales y puntos de interés": "Oficinas, sucursales y puntos de interés",
-    "Opciones (Valores separados por coma)": "Opciones (Valores separados por coma)",
-    "Opción 1, Opción 2, Opción 3": "Opción 1, Opción 2, Opción 3",
     "Opción Múltiple (Checkboxes)": "Opción Múltiple (Checkboxes)",
     "Opción Única (Radio Buttons)": "Opción Única (Radio Buttons)",
     "Opiniones, testimonios y destacados": "Opiniones, testimonios y destacados",
@@ -1307,5 +1305,13 @@
     "Usar esta página como principal": "Usar esta página como principal",
     "Página principal del listado guardada.": "Página principal del listado guardada.",
     "Blog (Posts)": "Blog (Posts)",
-    "Máximo :size por archivo": "Máximo :size por archivo"
+    "Máximo :size por archivo": "Máximo :size por archivo",
+    "Opciones": "Opciones",
+    "Opción": "Opción",
+    "Imagen de la opción": "Imagen de la opción",
+    "Eliminar opción": "Eliminar opción",
+    "Añadir opción": "Añadir opción",
+    "Correos destinatarios (opcional)": "Correos destinatarios (opcional)",
+    "\":email\" no es un correo válido.": "\":email\" no es un correo válido.",
+    "Nuevo mensaje: :form": "Nuevo mensaje: :form"
 }
