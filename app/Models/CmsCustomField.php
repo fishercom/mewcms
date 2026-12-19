@@ -19,7 +19,7 @@ class CmsCustomField extends Model
      */
     use SortableTrait;
 
-    protected $table = 'cms_schemas';
+    protected $table = 'cms_custom_fields';
 
     protected $fillable = ['group_id', 'name', 'fields', 'allowed_blocks', 'default_blocks', 'front_view', 'active'];
 

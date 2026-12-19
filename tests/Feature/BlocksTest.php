@@ -112,7 +112,7 @@ it('wraps the content of existing pages and posts in a text block', function ():
     $page = blockPage(['slug' => 'vieja', 'content' => '<p>Contenido de siempre</p>']);
     $empty = blockPage(['slug' => 'vacia', 'content' => '']);
     $post = CmsPost::create(['title' => 'Entrada', 'post_type' => 'post', 'user_id' => $this->admin->id, 'lang_id' => $this->lang->id, 'content' => '<p>Post</p>']);
-    DB::table('cms_articles')->update(['blocks' => null]);
+    DB::table('cms_pages')->update(['blocks' => null]);
     DB::table('cms_posts')->update(['blocks' => null]);
 
     (require database_path('migrations/2026_10_31_100000_add_blocks_to_content.php'))->convert();
@@ -143,7 +143,7 @@ it('renders blocks on the public page, with the content as fallback', function (
 
     // Restoring a revision from before blocks leaves the page with its plain content
     $legacy = blockPage(['slug' => 'antigua', 'content' => '<p>Antigua</p>']);
-    DB::table('cms_articles')->where('id', $legacy->id)->update(['blocks' => null]);
+    DB::table('cms_pages')->where('id', $legacy->id)->update(['blocks' => null]);
     $this->get('/antigua')->assertInertia(fn (Assert $p): Assert => $p->where('page.blocks', null)->where('page.content', '<p>Antigua</p>'));
 });
 

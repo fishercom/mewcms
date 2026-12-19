@@ -92,7 +92,7 @@ class CustomFieldController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'group_id' => 'required|integer|exists:cms_schema_groups,id',
+            'group_id' => 'required|integer|exists:cms_custom_field_groups,id',
             'front_view' => 'nullable|string',
             'fields' => 'nullable|array',
             'allowed_blocks' => 'nullable|array',
@@ -135,7 +135,7 @@ class CustomFieldController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'group_id' => 'required|integer|exists:cms_schema_groups,id',
+            'group_id' => 'required|integer|exists:cms_custom_field_groups,id',
             'front_view' => 'nullable|string',
             'fields' => 'nullable|array',
             'allowed_blocks' => 'nullable|array',

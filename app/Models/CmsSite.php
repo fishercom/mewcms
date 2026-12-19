@@ -29,7 +29,7 @@ class CmsSite extends Model
      * Content tables that belong to a site (see BelongsToSite). Settings (cms_configs)
      * also carry a site, but a row without one is shared by every site.
      */
-    public const CONTENT_TABLES = ['cms_articles', 'cms_posts', 'cms_menus', 'cms_sliders', 'cms_forms', 'cms_redirects'];
+    public const CONTENT_TABLES = ['cms_pages', 'cms_posts', 'cms_menus', 'cms_sliders', 'cms_forms', 'cms_redirects'];
 
     protected static function booted(): void
     {

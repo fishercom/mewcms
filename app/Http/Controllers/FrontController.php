@@ -295,7 +295,7 @@ class FrontController extends Controller
     {
         $tag = CmsTag::where('slug', $slug)->where('active', true)->firstOrFail();
 
-        $pages = $tag->articles()->published()->tap(fn ($query) => Locales::scope($query))->latest('cms_articles.published_at')->get()
+        $pages = $tag->articles()->published()->tap(fn ($query) => Locales::scope($query))->latest('cms_pages.published_at')->get()
             ->map(fn (CmsPage $article): array => [
                 'id' => 'page-'.$article->id,
                 'type' => 'Página',

@@ -50,7 +50,7 @@ it('allows deleting an unassigned schema', function (): void {
 
     $response = $this->actingAs($this->user)->delete("/admin/custom-fields/{$schema->id}");
     $response->assertStatus(302);
-    $this->assertDatabaseMissing('cms_schemas', ['id' => $schema->id]);
+    $this->assertDatabaseMissing('cms_custom_fields', ['id' => $schema->id]);
 });
 
 it('prevents deleting an assigned schema', function (): void {
@@ -71,5 +71,5 @@ it('prevents deleting an assigned schema', function (): void {
 
     $response = $this->actingAs($this->user)->delete("/admin/custom-fields/{$schema->id}");
     $response->assertSessionHasErrors(['error']);
-    $this->assertDatabaseHas('cms_schemas', ['id' => $schema->id]);
+    $this->assertDatabaseHas('cms_custom_fields', ['id' => $schema->id]);
 });

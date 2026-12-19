@@ -34,9 +34,9 @@ class DemoSites extends Command
 
     /** Content tables emptied before the demo is built */
     private const TABLES = [
-        'cms_article_term', 'cms_post_term', 'cms_revisions', 'cms_menu_items', 'cms_menus', 'cms_slides', 'cms_sliders',
+        'cms_page_term', 'cms_post_term', 'cms_revisions', 'cms_menu_items', 'cms_menus', 'cms_slides', 'cms_sliders',
         'cms_register_fields', 'cms_registers', 'cms_form_fields', 'cms_forms', 'cms_redirects', 'cms_media',
-        'cms_block_patterns', 'cms_articles', 'cms_posts', 'cms_post_types', 'cms_taxonomy_terms', 'cms_schemas',
+        'cms_block_patterns', 'cms_pages', 'cms_posts', 'cms_post_types', 'cms_taxonomy_terms', 'cms_custom_fields',
     ];
 
     /** Folders of uploaded files on the public disk (themes/ is kept) */

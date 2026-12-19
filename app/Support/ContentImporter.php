@@ -40,7 +40,7 @@ use RuntimeException;
 class ContentImporter
 {
     /** Content of one site, deleted by fresh() */
-    private const SITE_TABLES = ['cms_articles', 'cms_posts', 'cms_menus', 'cms_forms', 'cms_sliders', 'cms_redirects'];
+    private const SITE_TABLES = ['cms_pages', 'cms_posts', 'cms_menus', 'cms_forms', 'cms_sliders', 'cms_redirects'];
 
     /** @var array<string, mixed> */
     private array $data;
@@ -146,12 +146,12 @@ class ContentImporter
      */
     public static function fresh(CmsSite $site): void
     {
-        $articles = DB::table('cms_articles')->where('site_id', $site->id)->pluck('id');
+        $articles = DB::table('cms_pages')->where('site_id', $site->id)->pluck('id');
         $posts = DB::table('cms_posts')->where('site_id', $site->id)->pluck('id');
 
         Schema::disableForeignKeyConstraints();
         try {
-            DB::table('cms_article_term')->whereIn('article_id', $articles)->delete();
+            DB::table('cms_page_term')->whereIn('article_id', $articles)->delete();
             DB::table('cms_post_term')->whereIn('post_id', $posts)->delete();
             DB::table('cms_revisions')->where(fn ($query) => $query
                 ->where(fn ($q) => $q->where('revisionable_type', (new CmsPage)->getMorphClass())->whereIn('revisionable_id', $articles))

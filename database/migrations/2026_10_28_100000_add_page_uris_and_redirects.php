@@ -27,24 +27,26 @@ return new class extends Migration
             });
         }
 
-        if (! Schema::hasColumn('cms_articles', 'uri')) {
-            Schema::table('cms_articles', function (Blueprint $table): void {
+        $table = Schema::hasTable('cms_pages') ? 'cms_pages' : 'cms_articles';
+
+        if (! Schema::hasColumn($table, 'uri')) {
+            Schema::table($table, function (Blueprint $table): void {
                 $table->string('uri', 500)->nullable()->after('slug');
             });
         }
 
-        $this->backfill();
+        $this->backfill($table);
 
-        if (! Schema::hasIndex('cms_articles', 'cms_articles_lang_uri_unique')) {
-            Schema::table('cms_articles', fn (Blueprint $table) => $table->unique(['lang_id', 'uri'], 'cms_articles_lang_uri_unique'));
+        if (! Schema::hasIndex($table, 'cms_articles_lang_uri_unique')) {
+            Schema::table($table, fn (Blueprint $table) => $table->unique(['lang_id', 'uri'], 'cms_articles_lang_uri_unique'));
         }
 
         $this->addAdminModule();
     }
 
-    protected function backfill(): void
+    protected function backfill(string $table = 'cms_articles'): void
     {
-        $pages = DB::table('cms_articles')->orderBy('id')->get(['id', 'parent_id', 'lang_id', 'slug'])->keyBy('id');
+        $pages = DB::table($table)->orderBy('id')->get(['id', 'parent_id', 'lang_id', 'slug'])->keyBy('id');
         $slugs = [];
         $uris = [];
 
@@ -97,7 +99,7 @@ return new class extends Migration
 
         $now = now();
         foreach ($pages as $page) {
-            DB::table('cms_articles')->where('id', $page->id)->update(['slug' => $slugs[$page->id], 'uri' => $uris[$page->id]]);
+            DB::table($table)->where('id', $page->id)->update(['slug' => $slugs[$page->id], 'uri' => $uris[$page->id]]);
 
             // The page used to live at "/{slug}"
             $from = '/'.$page->slug;
