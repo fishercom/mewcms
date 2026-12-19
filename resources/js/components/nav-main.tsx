@@ -89,7 +89,7 @@ export function NavMain({ items = [] }: { items: NavGroup[] }) {
                                                     asChild
                                                     isActive={active}
                                                     tooltip={item.title}
-                                                    className={`group relative flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-xs font-medium transition-all duration-150 ${
+                                                    className={`group/nav-item relative flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-xs font-medium transition-all duration-150 ${
                                                         active
                                                             ? 'bg-primary-soft text-primary font-semibold shadow-2xs'
                                                             : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground'
@@ -103,7 +103,7 @@ export function NavMain({ items = [] }: { items: NavGroup[] }) {
                                                             <DynamicIcon
                                                                 name={item.icon as IconName}
                                                                 className={`size-4 transition-colors ${
-                                                                    active ? 'text-primary' : 'text-muted-foreground/80 group-hover:text-foreground'
+                                                                    active ? 'text-primary' : 'text-muted-foreground/80 group-hover/nav-item:text-foreground'
                                                                 }`}
                                                             />
                                                         )}
