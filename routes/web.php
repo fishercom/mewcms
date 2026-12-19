@@ -1,14 +1,8 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use UniSharp\LaravelFilemanager\Lfm;
-
-Route::group(['prefix' => 'laravel-filemanager', 'middleware' => ['web', 'auth', 'admin.permission:media']], function (): void {
-    Lfm::routes();
-});
-
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\FrontController;
+use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'verified', 'admin.access'])->group(function (): void {
     Route::get('admin', [DashboardController::class, 'index'])->name('admin');

@@ -146,7 +146,7 @@ class FrontController extends Controller
         $article->created_at ??= now();
 
         $article->load('schema');
-        $article->setRelation('tags', CmsTag::whereIn('cms_taxonomy_terms.id', $data['tag_ids'] ?? [])->get());
+        $article->setRelation('tags', CmsTag::whereIn('cms_tags.id', $data['tag_ids'] ?? [])->get());
         $article->setRelation('children', $article->exists
             ? $article->children()->published()->orderBy('position')->get()
             : $article->newCollection());
@@ -169,7 +169,7 @@ class FrontController extends Controller
         $post->published_at ??= now();
 
         $post->load(['user', 'schema']);
-        $post->setRelation('tags', CmsTag::whereIn('cms_taxonomy_terms.id', $data['tag_ids'] ?? [])->get());
+        $post->setRelation('tags', CmsTag::whereIn('cms_tags.id', $data['tag_ids'] ?? [])->get());
 
         return Inertia::render('front/blog/show', [
             'post' => $post,
@@ -472,8 +472,8 @@ class FrontController extends Controller
 
         $tagIds = $post->tags->pluck('id');
         $related = $tagIds->isEmpty() ? new \Illuminate\Database\Eloquent\Collection : $base()
-            ->whereHas('tags', fn ($query) => $query->whereIn('cms_taxonomy_terms.id', $tagIds))
-            ->withCount(['tags as shared_tags' => fn ($query) => $query->whereIn('cms_taxonomy_terms.id', $tagIds)])
+            ->whereHas('tags', fn ($query) => $query->whereIn('cms_tags.id', $tagIds))
+            ->withCount(['tags as shared_tags' => fn ($query) => $query->whereIn('cms_tags.id', $tagIds)])
             ->orderByDesc('shared_tags')
             ->latest('published_at')
             ->take($limit)

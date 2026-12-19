@@ -1,13 +1,13 @@
 <?php
 
 use App\Models\AdmLog;
-use App\Models\CmsPage;
 use App\Models\CmsLang;
+use App\Models\CmsPage;
 use App\Models\CmsPost;
 use App\Models\CmsTag;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Inertia\Testing\AssertableInertia as Assert;
 
 uses(RefreshDatabase::class);
@@ -147,27 +147,18 @@ it('lists tag archives with published content in the sitemap', function (): void
     $this->get('/sitemap.xml')->assertOk()->assertSee('/tag/usada')->assertDontSee('/tag/borrador');
 });
 
-it('merges old taxonomy terms into tags and keeps their links', function (): void {
-    $tagTaxonomyId = CmsTag::taxonomyId();
-    $existing = CmsTag::create(['name' => 'Viajes']);
-
-    // Old-style data: another taxonomy with a duplicate slug and a new one
-    $newsId = DB::table('cms_taxonomies')->insertGetId(['name' => 'News', 'slug' => 'news', 'active' => true]);
-    $duplicate = DB::table('cms_taxonomy_terms')->insertGetId(['taxonomy_id' => $newsId, 'name' => 'Viajes', 'slug' => 'viajes', 'active' => true, 'position' => 1]);
-    $fresh = DB::table('cms_taxonomy_terms')->insertGetId(['taxonomy_id' => $newsId, 'name' => 'Prueba', 'slug' => 'prueba', 'active' => true, 'position' => 2, 'parent_id' => $duplicate]);
+it('stores tags directly in cms_tags without legacy cms_taxonomies', function (): void {
+    $travel = CmsTag::create(['name' => 'Viajes']);
+    $test = CmsTag::create(['name' => 'Prueba']);
 
     $page = tagPage();
     $post = tagPost();
-    DB::table('cms_page_term')->insert(['article_id' => $page->id, 'term_id' => $duplicate]);
-    DB::table('cms_post_term')->insert([['post_id' => $post->id, 'term_id' => $duplicate], ['post_id' => $post->id, 'term_id' => $existing->id]]);
-    DB::table('cms_post_term')->insert(['post_id' => $post->id, 'term_id' => $fresh]);
+    $page->tags()->sync([$travel->id]);
+    $post->tags()->sync([$travel->id, $test->id]);
 
-    (require database_path('migrations/2026_10_26_120000_convert_taxonomies_to_tags.php'))->up();
-
-    expect(DB::table('cms_taxonomies')->pluck('id')->all())->toBe([$tagTaxonomyId])
-        ->and(DB::table('cms_taxonomy_terms')->where('id', $duplicate)->exists())->toBeFalse()
+    expect(Schema::hasTable('cms_taxonomies'))->toBeFalse()
+        ->and(Schema::hasTable('cms_tags'))->toBeTrue()
         ->and(CmsTag::pluck('slug')->sort()->values()->all())->toBe(['prueba', 'viajes'])
-        ->and(CmsTag::where('slug', 'prueba')->value('parent_id'))->toBeNull()
         ->and($page->tags()->pluck('slug')->all())->toBe(['viajes'])
         ->and($post->tags()->pluck('slug')->sort()->values()->all())->toBe(['prueba', 'viajes']);
 });

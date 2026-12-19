@@ -130,7 +130,7 @@ trait HasRevisions
     {
         return [
             ...$this->only(self::REVISION_FIELDS),
-            'tag_ids' => $this->tags()->pluck('cms_taxonomy_terms.id')->sort()->values()->all(),
+            'tag_ids' => $this->tags()->pluck('cms_tags.id')->sort()->values()->all(),
         ];
     }
 
