@@ -69,19 +69,51 @@ export default function Create() {
     };
 
     const singularName = cpt ? cpt.singular_name : t('Entrada');
+    const pluralName = cpt ? cpt.name : t('Entradas');
+    const backHref = `/admin/posts?post_type=${post_type}&lang_id=${lang_id}`;
 
     return (
         <ModuleLayout view={t('Crear')}>
-            <FormLayout>
-                <form onSubmit={handleSubmit} className="space-y-6">
-                    <ContentEditorTools
-                        module="posts"
-                        id={null}
-                        data={data}
-                        initialData={item}
-                        previewExtra={{ post_type }}
-                        onApply={() => undefined}
-                    />
+            <form onSubmit={handleSubmit} className="space-y-6">
+                <div className="border-border/60 flex flex-wrap items-center justify-between gap-3 border-b pb-4">
+                    <Link
+                        href={backHref}
+                        className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 text-xs font-semibold transition-colors"
+                    >
+                        {`← ${t('Volver a')} ${pluralName}`}
+                    </Link>
+
+                    <div className="flex items-center gap-2.5">
+                        <Button
+                            type="button"
+                            variant="outline"
+                            disabled={processing}
+                            onClick={() => submitPost(false)}
+                            className="border-border/70 h-9 rounded-xl px-4 text-xs font-medium shadow-2xs"
+                        >
+                            <span>{t('Guardar y volver')}</span>
+                        </Button>
+
+                        <Button
+                            type="submit"
+                            disabled={processing}
+                            className="bg-primary text-primary-foreground shadow-primary/25 hover:bg-primary/90 h-9 gap-1.5 rounded-xl px-4 text-xs font-semibold shadow-sm transition-all active:scale-95"
+                        >
+                            <span>{processing ? t('Guardando...') : t('Guardar')}</span>
+                        </Button>
+                    </div>
+                </div>
+
+                <ContentEditorTools
+                    module="posts"
+                    id={null}
+                    data={data}
+                    initialData={item}
+                    previewExtra={{ post_type }}
+                    onApply={() => undefined}
+                />
+
+                <FormLayout>
                     <PostFields
                         data={data}
                         setData={setData}
@@ -95,23 +127,36 @@ export default function Create() {
                         cptLabelSingular={singularName}
                         postType={post_type}
                     />
+                </FormLayout>
 
-                    <div className="border-border flex flex-wrap items-center gap-3 border-t pt-4">
-                        <Button type="submit" disabled={processing} className="bg-primary text-primary-foreground hover:bg-primary/90">
-                            {processing ? t('Guardando...') : t('Guardar')}
+                {/* Sticky publication action bar */}
+                <div className="border-border/80 bg-background/90 sticky bottom-4 z-10 flex items-center justify-between rounded-2xl border p-4 shadow-lg backdrop-blur-md">
+                    <span className="text-muted-foreground text-xs">
+                        {processing ? t('Guardando cambios...') : t('Todos los cambios pendientes')}
+                    </span>
+                    <div className="flex items-center gap-2.5">
+                        <Button variant="outline" type="button" asChild className="border-border/70 h-9 rounded-xl text-xs font-medium">
+                            <Link href={backHref}>{t('Cancelar')}</Link>
                         </Button>
-                        <Button type="button" variant="outline" disabled={processing} onClick={() => submitPost(false)}>
+                        <Button
+                            variant="outline"
+                            type="button"
+                            disabled={processing}
+                            onClick={() => submitPost(false)}
+                            className="border-border/70 h-9 rounded-xl px-4 text-xs font-medium"
+                        >
                             {t('Guardar y volver')}
                         </Button>
-                        <Link
-                            href={`/admin/posts?post_type=${post_type}&lang_id=${lang_id}`}
-                            className="text-muted-foreground hover:text-foreground text-sm font-medium"
+                        <Button
+                            type="submit"
+                            disabled={processing}
+                            className="bg-primary text-primary-foreground shadow-primary/25 hover:bg-primary/90 h-9 rounded-xl px-5 text-xs font-semibold shadow-sm active:scale-95"
                         >
-                            {t('Cancelar')}
-                        </Link>
+                            {processing ? t('Guardando...') : t('Guardar')}
+                        </Button>
                     </div>
-                </form>
-            </FormLayout>
+                </div>
+            </form>
         </ModuleLayout>
     );
 }
