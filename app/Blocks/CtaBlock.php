@@ -11,7 +11,7 @@ class CtaBlock extends BlockType
 
     public function name(): string
     {
-        return 'Llamada a la acción';
+        return 'Banner';
     }
 
     public function icon(): string
@@ -26,7 +26,7 @@ class CtaBlock extends BlockType
 
     public function description(): string
     {
-        return 'Un recuadro destacado con título, texto y un botón.';
+        return 'Recuadro destacado con título, texto y un botón: avisos, promociones o invitaciones.';
     }
 
     public function fields(): array

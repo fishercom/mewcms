@@ -9,13 +9,11 @@ use Cviebrock\EloquentSluggable\Sluggable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Exists;
 
 /**
- * A flat tag ("Etiqueta") for pages and posts. Tags are stored as the terms of the
- * "etiquetas" taxonomy, which is the only taxonomy left.
+ * A flat tag ("Etiqueta") for pages and posts.
  */
 class CmsTag extends Model
 {
@@ -23,44 +21,15 @@ class CmsTag extends Model
     use LogsAdminActivity;
     use Sluggable;
 
-    public const TAXONOMY_SLUG = 'etiquetas';
-
-    protected $table = 'cms_taxonomy_terms';
+    protected $table = 'cms_tags';
 
     protected $fillable = ['name', 'slug', 'active'];
 
-    protected $hidden = ['taxonomy_id', 'parent_id', 'position', 'pivot'];
+    protected $hidden = ['parent_id', 'position', 'pivot'];
 
     protected $casts = [
         'active' => 'boolean',
     ];
-
-    protected static function booted(): void
-    {
-        static::addGlobalScope('tags', fn (Builder $query) => $query->where(
-            'cms_taxonomy_terms.taxonomy_id',
-            fn ($sub) => $sub->select('id')->from('cms_taxonomies')->where('slug', self::TAXONOMY_SLUG)->limit(1),
-        ));
-
-        static::creating(function (self $tag): void {
-            $tag->taxonomy_id = self::taxonomyId();
-        });
-    }
-
-    /**
-     * Id of the "etiquetas" taxonomy, created on first use.
-     */
-    public static function taxonomyId(): int
-    {
-        return DB::table('cms_taxonomies')->where('slug', self::TAXONOMY_SLUG)->value('id')
-            ?? DB::table('cms_taxonomies')->insertGetId([
-                'name' => 'Etiquetas',
-                'slug' => self::TAXONOMY_SLUG,
-                'active' => true,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-    }
 
     /**
      * Active tags for the editors' tag picker.
@@ -77,7 +46,7 @@ class CmsTag extends Model
      */
     public static function existsRule(): Exists
     {
-        return Rule::exists('cms_taxonomy_terms', 'id')->where('taxonomy_id', self::taxonomyId());
+        return Rule::exists('cms_tags', 'id');
     }
 
     public function sluggable(): array

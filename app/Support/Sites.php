@@ -144,6 +144,6 @@ class Sites
 
     public static function isAdminRequest(Request $request): bool
     {
-        return $request->is('admin', 'admin/*', 'laravel-filemanager', 'laravel-filemanager/*');
+        return $request->is('admin', 'admin/*');
     }
 }

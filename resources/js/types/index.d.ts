@@ -5,8 +5,6 @@ export * from './models/adm-module';
 export * from './models/auth';
 export * from './models/breadcrumb-item';
 export * from './models/cms-page';
-export * from './models/cms-directory';
-export * from './models/cms-filetype';
 export * from './models/cms-form';
 export * from './models/cms-lang';
 export * from './models/cms-menu';

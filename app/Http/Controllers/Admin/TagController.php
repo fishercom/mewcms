@@ -47,7 +47,7 @@ class TagController extends Controller
 
         $data = $request->validate([
             'name' => 'required|string|max:255',
-            'slug' => ['nullable', 'string', 'max:255', 'alpha_dash', Rule::unique('cms_taxonomy_terms', 'slug')->where('taxonomy_id', $tag->taxonomy_id)->ignore($tag->id)],
+            'slug' => ['nullable', 'string', 'max:255', 'alpha_dash', Rule::unique('cms_tags', 'slug')->ignore($tag->id)],
             'active' => 'boolean',
         ]);
 
