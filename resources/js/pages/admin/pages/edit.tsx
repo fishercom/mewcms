@@ -79,18 +79,27 @@ function EditForm() {
         setActiveSchema(found);
     };
 
-    const handleSubmit: FormEventHandler = (e) => {
-        e.preventDefault();
+    const submitPage = (stay: boolean) => {
         setProcessing(true);
         setErrors({});
 
-        updatePage(data.id!, data, {
-            onSuccess: () => setProcessing(false),
-            onError: (err: Record<string, string>) => {
-                setErrors(err);
-                setProcessing(false);
+        updatePage(
+            data.id!,
+            { ...data, stay },
+            {
+                preserveScroll: stay,
+                onSuccess: () => setProcessing(false),
+                onError: (err: Record<string, string>) => {
+                    setErrors(err);
+                    setProcessing(false);
+                },
             },
-        });
+        );
+    };
+
+    const handleSubmit: FormEventHandler = (e) => {
+        e.preventDefault();
+        submitPage(true);
     };
 
     return (
@@ -118,11 +127,21 @@ function EditForm() {
                         </Button>
 
                         <Button
+                            type="button"
+                            variant="outline"
+                            disabled={processing}
+                            onClick={() => submitPage(false)}
+                            className="border-border/70 h-9 rounded-xl px-4 text-xs font-medium shadow-2xs"
+                        >
+                            <span>{t('Guardar y volver')}</span>
+                        </Button>
+
+                        <Button
                             type="submit"
                             disabled={processing}
                             className="bg-primary text-primary-foreground shadow-primary/25 hover:bg-primary/90 h-9 gap-1.5 rounded-xl px-4 text-xs font-semibold shadow-sm transition-all active:scale-95"
                         >
-                            <span>{t('Guardar Cambios')}</span>
+                            <span>{processing ? t('Guardando...') : t('Guardar')}</span>
                         </Button>
                     </div>
                 </div>
@@ -174,11 +193,20 @@ function EditForm() {
                             <Link href="/admin/pages">{t('Cancelar')}</Link>
                         </Button>
                         <Button
+                            variant="outline"
+                            type="button"
+                            disabled={processing}
+                            onClick={() => submitPage(false)}
+                            className="border-border/70 h-9 rounded-xl px-4 text-xs font-medium"
+                        >
+                            {t('Guardar y volver')}
+                        </Button>
+                        <Button
                             type="submit"
                             disabled={processing}
                             className="bg-primary text-primary-foreground shadow-primary/25 hover:bg-primary/90 h-9 rounded-xl px-5 text-xs font-semibold shadow-sm active:scale-95"
                         >
-                            {processing ? t('Guardando...') : t('Guardar Cambios')}
+                            {processing ? t('Guardando...') : t('Guardar')}
                         </Button>
                     </div>
                 </div>

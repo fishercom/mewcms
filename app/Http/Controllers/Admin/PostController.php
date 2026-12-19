@@ -162,6 +162,13 @@ class PostController extends Controller
 
         $post->recordSave($request->user()?->id);
 
+        if ($request->boolean('stay')) {
+            return redirect()->route('posts.edit', [
+                'post' => $post->id,
+                'post_type' => $this->post_type,
+            ])->with('success', __('Publicación creada.'));
+        }
+
         return redirect()->route('posts.index', [
             'lang_id' => $this->langId(),
             'post_type' => $this->post_type,
@@ -266,6 +273,13 @@ class PostController extends Controller
         FrontCache::flush();
 
         $post->recordSave($request->user()?->id);
+
+        if ($request->boolean('stay')) {
+            return redirect()->route('posts.edit', [
+                'post' => $post->id,
+                'post_type' => $this->post_type,
+            ])->with('success', __('Publicación actualizada.'));
+        }
 
         return redirect()->route('posts.index', [
             'lang_id' => $this->langId(),

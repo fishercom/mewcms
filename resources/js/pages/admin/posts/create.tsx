@@ -38,8 +38,7 @@ export default function Create() {
         }));
     };
 
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
+    const submitPost = (stay: boolean) => {
         setProcessing(true);
         setErrors({});
 
@@ -49,6 +48,7 @@ export default function Create() {
                 ...data,
                 post_type,
                 lang_id,
+                stay,
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
             } as any,
             {
@@ -61,6 +61,11 @@ export default function Create() {
                 },
             },
         );
+    };
+
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        submitPost(true);
     };
 
     const singularName = cpt ? cpt.singular_name : t('Entrada');
@@ -91,9 +96,12 @@ export default function Create() {
                         postType={post_type}
                     />
 
-                    <div className="border-border flex items-center gap-4 border-t pt-4">
-                        <Button disabled={processing} className="bg-primary text-primary-foreground hover:bg-primary/90">
-                            {t('Publicar / Guardar')}
+                    <div className="border-border flex flex-wrap items-center gap-3 border-t pt-4">
+                        <Button type="submit" disabled={processing} className="bg-primary text-primary-foreground hover:bg-primary/90">
+                            {processing ? t('Guardando...') : t('Guardar')}
+                        </Button>
+                        <Button type="button" variant="outline" disabled={processing} onClick={() => submitPost(false)}>
+                            {t('Guardar y volver')}
                         </Button>
                         <Link
                             href={`/admin/posts?post_type=${post_type}&lang_id=${lang_id}`}

@@ -47,7 +47,7 @@ function EditForm() {
         translations?: ContentTranslation[];
     }>().props;
 
-    const [initial] = useState<Partial<CmsPost> & { tag_ids?: number[] }>({
+    const [initial, setInitial] = useState<Partial<CmsPost> & { tag_ids?: number[] }>({
         id: item.id,
         user_id: item.user_id,
         lang_id: item.lang_id,
@@ -78,8 +78,7 @@ function EditForm() {
         }));
     };
 
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
+    const submitPost = (stay: boolean) => {
         setProcessing(true);
         setErrors({});
 
@@ -89,11 +88,16 @@ function EditForm() {
                 ...data,
                 post_type,
                 lang_id,
+                stay,
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
             } as any,
             {
+                preserveScroll: stay,
                 onSuccess: () => {
                     setProcessing(false);
+                    if (stay) {
+                        setInitial(data);
+                    }
                 },
                 onError: (err) => {
                     setErrors(err);
@@ -101,6 +105,11 @@ function EditForm() {
                 },
             },
         );
+    };
+
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        submitPost(true);
     };
 
     const singularName = cpt ? cpt.singular_name : t('Entrada');
@@ -145,9 +154,12 @@ function EditForm() {
                         postType={post_type}
                     />
 
-                    <div className="border-border flex items-center gap-4 border-t pt-4">
-                        <Button disabled={processing} className="bg-primary text-primary-foreground hover:bg-primary/90">
-                            {t('Guardar Cambios')}
+                    <div className="border-border flex flex-wrap items-center gap-3 border-t pt-4">
+                        <Button type="submit" disabled={processing} className="bg-primary text-primary-foreground hover:bg-primary/90">
+                            {processing ? t('Guardando...') : t('Guardar')}
+                        </Button>
+                        <Button type="button" variant="outline" disabled={processing} onClick={() => submitPost(false)}>
+                            {t('Guardar y volver')}
                         </Button>
                         <Link
                             href={`/admin/posts?post_type=${post_type}&lang_id=${lang_id}`}

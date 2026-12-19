@@ -170,6 +170,10 @@ class PageController extends Controller
 
         $page->recordSave($request->user()?->id);
 
+        if ($request->boolean('stay')) {
+            return redirect()->route('pages.edit', $page->id)->with('success', __('Página creada.'));
+        }
+
         $args = [
             'lang_id' => $this->langId(),
             'parent_id' => null,
@@ -306,6 +310,10 @@ class PageController extends Controller
         FrontCache::flush();
 
         $item->recordSave($request->user()?->id);
+
+        if ($request->boolean('stay')) {
+            return redirect()->route('pages.edit', $item->id)->with('success', __('Página actualizada.'));
+        }
 
         $args = [
             'lang_id' => $this->langId(),
