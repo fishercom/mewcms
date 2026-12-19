@@ -61,22 +61,25 @@ export default function Create() {
         setActiveSchema(found);
     };
 
-    const handleSubmit: FormEventHandler = (e) => {
-        e.preventDefault();
+    const submitPage = (stay: boolean) => {
         setProcessing(true);
         setErrors({});
 
-        createPage(data, {
-            onSuccess: () => {
-                setProcessing(false);
-                setData(initial);
-                setActiveSchema(schema);
+        createPage(
+            { ...data, stay },
+            {
+                onSuccess: () => setProcessing(false),
+                onError: (err: Record<string, string>) => {
+                    setErrors(err);
+                    setProcessing(false);
+                },
             },
-            onError: (err: Record<string, string>) => {
-                setErrors(err);
-                setProcessing(false);
-            },
-        });
+        );
+    };
+
+    const handleSubmit: FormEventHandler = (e) => {
+        e.preventDefault();
+        submitPage(true);
     };
 
     return (
@@ -102,11 +105,21 @@ export default function Create() {
                         </Button>
 
                         <Button
+                            type="button"
+                            variant="outline"
+                            disabled={processing}
+                            onClick={() => submitPage(false)}
+                            className="border-border/70 h-9 rounded-xl px-4 text-xs font-medium shadow-2xs"
+                        >
+                            <span>{t('Guardar y volver')}</span>
+                        </Button>
+
+                        <Button
                             type="submit"
                             disabled={processing}
                             className="bg-primary text-primary-foreground shadow-primary/25 hover:bg-primary/90 h-9 gap-1.5 rounded-xl px-4 text-xs font-semibold shadow-sm transition-all active:scale-95"
                         >
-                            <span>{t('Guardar Página')}</span>
+                            <span>{processing ? t('Guardando...') : t('Guardar')}</span>
                         </Button>
                     </div>
                 </div>
@@ -139,11 +152,20 @@ export default function Create() {
                             <Link href="/admin/pages">{t('Cancelar')}</Link>
                         </Button>
                         <Button
+                            variant="outline"
+                            type="button"
+                            disabled={processing}
+                            onClick={() => submitPage(false)}
+                            className="border-border/70 h-9 rounded-xl px-4 text-xs font-medium"
+                        >
+                            {t('Guardar y volver')}
+                        </Button>
+                        <Button
                             type="submit"
                             disabled={processing}
                             className="bg-primary text-primary-foreground shadow-primary/25 hover:bg-primary/90 h-9 rounded-xl px-5 text-xs font-semibold shadow-sm active:scale-95"
                         >
-                            {processing ? t('Guardando...') : t('Guardar Página')}
+                            {processing ? t('Guardando...') : t('Guardar')}
                         </Button>
                     </div>
                 </div>
