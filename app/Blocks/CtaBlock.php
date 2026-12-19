@@ -11,7 +11,7 @@ class CtaBlock extends BlockType
 
     public function name(): string
     {
-        return 'Banner';
+        return 'Llamado a la acción';
     }
 
     public function icon(): string
@@ -35,11 +35,16 @@ class CtaBlock extends BlockType
             ['key' => 'title', 'label' => 'Título', 'type' => 'text', 'max' => 160],
             ['key' => 'text', 'label' => 'Texto', 'type' => 'textarea', 'max' => 600],
             ['key' => 'button_label', 'label' => 'Botón: texto', 'type' => 'text', 'max' => 60],
-            ['key' => 'button_url', 'label' => 'Botón: enlace', 'type' => 'url'],
+            ['key' => 'button_url', 'label' => 'Botón: enlace', 'type' => 'url', 'placeholder' => '/pagina o https://...'],
             ['key' => 'style', 'label' => 'Estilo', 'type' => 'select', 'default' => 'accent', 'options' => [
                 ['value' => 'accent', 'label' => 'Color de la marca'],
                 ['value' => 'soft', 'label' => 'Suave'],
                 ['value' => 'dark', 'label' => 'Oscuro'],
+            ]],
+            ['key' => 'align', 'label' => 'Alineación', 'type' => 'select', 'default' => 'left', 'options' => [
+                ['value' => 'left', 'label' => 'Izquierda'],
+                ['value' => 'center', 'label' => 'Centro'],
+                ['value' => 'right', 'label' => 'Derecha'],
             ]],
         ];
     }
