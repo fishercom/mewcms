@@ -41,6 +41,10 @@ class CtaBlock extends BlockType
                 ['value' => 'soft', 'label' => 'Suave'],
                 ['value' => 'dark', 'label' => 'Oscuro'],
             ]],
+            ['key' => 'align', 'label' => 'Alineación', 'type' => 'select', 'default' => 'left', 'options' => [
+                ['value' => 'left', 'label' => 'Izquierda'],
+                ['value' => 'center', 'label' => 'Centro'],
+            ]],
         ];
     }
 
