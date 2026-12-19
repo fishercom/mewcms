@@ -175,7 +175,7 @@ class PageController extends Controller
             'parent_id' => null,
         ];
 
-        return redirect()->route('pages.index', $args);
+        return redirect()->route('pages.index', $args)->with('success', __('Página creada.'));
     }
 
     /**
@@ -312,7 +312,7 @@ class PageController extends Controller
             'parent_id' => null,
         ];
 
-        return redirect()->route('pages.index', $args);
+        return redirect()->route('pages.index', $args)->with('success', __('Página actualizada.'));
     }
 
     /**
@@ -324,7 +324,7 @@ class PageController extends Controller
         $this->guardBulkAction('trash', $item->newCollection([$item]));
         $item->delete();
 
-        return redirect('admin/pages');
+        return redirect('admin/pages')->with('success', __('Página eliminada.'));
     }
 
     /**
@@ -334,7 +334,7 @@ class PageController extends Controller
     {
         $this->applyBulkAction($request, CmsPage::class, 'pages');
 
-        return back();
+        return back()->with('success', __('Acción aplicada a las páginas seleccionadas.'));
     }
 
     /**

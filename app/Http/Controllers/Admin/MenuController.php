@@ -64,7 +64,7 @@ class MenuController extends Controller
         $menu->lang_id = Locales::currentId();
         $menu->save();
 
-        return redirect('admin/menus');
+        return redirect('admin/menus')->with('success', __('Menú creado.'));
     }
 
     public function edit($id): Response
@@ -107,7 +107,7 @@ class MenuController extends Controller
         }
         $item->save();
 
-        return redirect('admin/menus');
+        return redirect('admin/menus')->with('success', __('Menú actualizado.'));
     }
 
     /**
@@ -131,7 +131,7 @@ class MenuController extends Controller
         $item = CmsMenu::findOrFail($id);
         $item->delete();
 
-        return redirect('admin/menus');
+        return redirect('admin/menus')->with('success', __('Menú eliminado.'));
     }
 
     /**
@@ -161,7 +161,7 @@ class MenuController extends Controller
             CmsMenuItem::create($data);
         }
 
-        return redirect()->back();
+        return redirect()->back()->with('success', __('Elementos agregados al menú.'));
     }
 
     /**
@@ -193,6 +193,6 @@ class MenuController extends Controller
         $item = CmsMenuItem::findOrFail($itemId);
         $item->delete();
 
-        return redirect()->back();
+        return redirect()->back()->with('success', __('Elemento eliminado del menú.'));
     }
 }

@@ -36,7 +36,7 @@ class RedirectController extends Controller
     {
         CmsRedirect::create($this->validated($request));
 
-        return back();
+        return back()->with('success', __('Redirección creada.'));
     }
 
     public function update($id, Request $request): RedirectResponse
@@ -44,14 +44,14 @@ class RedirectController extends Controller
         $redirect = CmsRedirect::findOrFail($id);
         $redirect->update($this->validated($request, $redirect));
 
-        return back();
+        return back()->with('success', __('Redirección actualizada.'));
     }
 
     public function destroy($id): RedirectResponse
     {
         CmsRedirect::findOrFail($id)->delete();
 
-        return back();
+        return back()->with('success', __('Redirección eliminada.'));
     }
 
     /**

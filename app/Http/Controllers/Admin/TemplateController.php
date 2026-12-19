@@ -107,7 +107,7 @@ class TemplateController extends Controller
 
         file_put_contents($filePath, $content);
 
-        return redirect()->route('templates.index');
+        return redirect()->route('templates.index')->with('success', __('Plantilla creada.'));
     }
 
     /**
@@ -171,7 +171,7 @@ class TemplateController extends Controller
 
         file_put_contents($filePath, $content);
 
-        return redirect()->route('templates.index');
+        return redirect()->route('templates.index')->with('success', __('Plantilla actualizada.'));
     }
 
     /**
@@ -202,7 +202,7 @@ class TemplateController extends Controller
 
         unlink($filePath);
 
-        return redirect()->route('templates.index');
+        return redirect()->route('templates.index')->with('success', __('Plantilla eliminada.'));
     }
 
     /**

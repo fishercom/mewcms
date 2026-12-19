@@ -72,7 +72,7 @@ class AiController extends Controller
 
         AiSettings::save([...$data, 'audience' => $data['audience'] ?? '']);
 
-        return back();
+        return back()->with('success', __('Configuración de IA guardada.'));
     }
 
     /**

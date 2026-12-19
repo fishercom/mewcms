@@ -1,3 +1,4 @@
+import type { FlashMessages } from '@/lib/flash-toast';
 import type { Config } from 'ziggy-js';
 import type { Auth } from './auth';
 
@@ -21,5 +22,6 @@ export interface SharedData {
     /** Null when the panel shows MewCMS's own logo */
     brand?: AdminBrand | null;
     app_version?: string | null;
+    flash?: FlashMessages;
     [key: string]: unknown;
 }

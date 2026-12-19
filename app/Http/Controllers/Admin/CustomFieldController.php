@@ -71,7 +71,7 @@ class CustomFieldController extends Controller
         $customField = new CmsCustomField($validated);
         $customField->save();
 
-        return redirect()->route('custom-fields.index');
+        return redirect()->route('custom-fields.index')->with('success', __('Campo personalizado creado.'));
     }
 
     /**
@@ -109,7 +109,7 @@ class CustomFieldController extends Controller
         $item->fill($validated);
         $item->save();
 
-        return redirect()->route('custom-fields.index');
+        return redirect()->route('custom-fields.index')->with('success', __('Campo personalizado actualizado.'));
     }
 
     /**
@@ -125,7 +125,7 @@ class CustomFieldController extends Controller
 
         $item->delete();
 
-        return back();
+        return back()->with('success', __('Campo personalizado eliminado.'));
     }
 
     public function root()

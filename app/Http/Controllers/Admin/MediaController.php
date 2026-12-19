@@ -71,7 +71,7 @@ class MediaController extends Controller
     {
         $medium->delete();
 
-        return back();
+        return back()->with('success', __('Archivo eliminado.'));
     }
 
     public function bulk(Request $request): RedirectResponse
@@ -92,7 +92,7 @@ class MediaController extends Controller
             };
         }
 
-        return back();
+        return back()->with('success', __('Acción aplicada a los archivos seleccionados.'));
     }
 
     protected function forceDelete(CmsMedia $item): bool

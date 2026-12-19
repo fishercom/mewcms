@@ -62,7 +62,7 @@ class SiteController extends Controller
         $site->save();
         $this->syncLangs($site, $data);
 
-        return redirect('admin/sites');
+        return redirect('admin/sites')->with('success', __('Sitio creado.'));
     }
 
     /**
@@ -93,10 +93,10 @@ class SiteController extends Controller
         // A language just added has nothing yet: offer to build it from the main language
         $new = $item->langs()->whereIn('cms_langs.id', $added)->where('active', true)->first();
         if ($new) {
-            return redirect()->route('sites.languages.show', [$item->id, $new->id]);
+            return redirect()->route('sites.languages.show', [$item->id, $new->id])->with('success', __('Sitio actualizado.'));
         }
 
-        return redirect('admin/sites');
+        return redirect('admin/sites')->with('success', __('Sitio actualizado.'));
     }
 
     /**
@@ -119,7 +119,7 @@ class SiteController extends Controller
             $request->session()->forget(Sites::SESSION_KEY);
         }
 
-        return redirect('admin/sites');
+        return redirect('admin/sites')->with('success', __('Sitio eliminado.'));
     }
 
     /**

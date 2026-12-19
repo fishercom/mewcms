@@ -61,7 +61,7 @@ class ContentRevisionController extends Controller
 
         AdminActivity::record($module, AdmAction::MANAGE, 'Revisión restaurada', '#'.$item->id.' '.Str::limit((string) $item->title, 120));
 
-        return back();
+        return back()->with('success', __('Revisión restaurada.'));
     }
 
     /**
