@@ -3,7 +3,7 @@
 namespace App\Support;
 
 use App\Blocks\BlockRegistry;
-use App\Models\CmsArticle;
+use App\Models\CmsPage;
 use App\Models\CmsPost;
 use DOMDocument;
 use DOMXPath;
@@ -24,14 +24,14 @@ class SeoAnalyzer
     public const DESCRIPTION_MAX = 155;
 
     /** Minimum words: pages and posts */
-    public const MIN_WORDS = ['articles' => 300, 'posts' => 600];
+    public const MIN_WORDS = ['pages' => 300, 'posts' => 600];
 
     /** Above this share of the words the keyword reads as stuffed */
     public const MAX_DENSITY = 0.03;
 
     /**
      * @param  array{title?: ?string, content?: ?string, blocks?: mixed, metadata?: mixed, id?: mixed, lang_id?: mixed}  $item
-     * @param  'articles'|'posts'  $module
+     * @param  'pages'|'posts'  $module
      * @return array{score: int, keyword: ?string, words: int, checks: list<array{key: string, status: string, label: string, message: string}>}
      */
     public static function analyze(array $item, string $module): array
@@ -234,7 +234,7 @@ class SeoAnalyzer
                 ->when($itemModule === $module && $id, fn ($query) => $query->whereKeyNot($id));
         };
 
-        $sameTitle = $title !== '' && collect([CmsArticle::class => 'articles', CmsPost::class => 'posts'])->contains(
+        $sameTitle = $title !== '' && collect([CmsPage::class => 'pages', CmsPost::class => 'posts'])->contains(
             fn (string $itemModule, string $model): bool => $others($model, $itemModule)
                 ->where(fn ($query) => $query->where('metadata->seo_title', $title)->orWhere(fn ($query) => $query->where('title', $title)->where(fn ($query) => $query->whereNull('metadata->seo_title')->orWhere('metadata->seo_title', ''))))
                 ->exists()
@@ -243,7 +243,7 @@ class SeoAnalyzer
             return self::result('duplicates', 'Contenido único', false, 'Otra página o entrada ya usa este título.');
         }
 
-        $sameKeyword = $keyword !== null && collect([CmsArticle::class => 'articles', CmsPost::class => 'posts'])->contains(
+        $sameKeyword = $keyword !== null && collect([CmsPage::class => 'pages', CmsPost::class => 'posts'])->contains(
             fn (string $itemModule, string $model): bool => $others($model, $itemModule)
                 ->where(fn ($query) => $query->where('metadata->seo_keywords', $keyword)->orWhere('metadata->seo_keywords', 'like', $keyword.',%'))
                 ->exists()

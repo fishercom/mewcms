@@ -3,7 +3,7 @@ import { isExternalLink, SocialIcon, socialLinkName, type SocialLink } from '@/c
 import { localePath } from '@/lib/locale-path';
 import { escapeHtml, useTexts, withYear } from '@/lib/theme-texts';
 import { cn } from '@/lib/utils';
-import { CmsArticle } from '@/types/models/cms-article';
+import { CmsPage } from '@/types/models/cms-page';
 import { CmsMenu } from '@/types/models/cms-menu';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { ChevronDown, Clock, Mail, MapPin, Menu, Phone, X } from 'lucide-react';
@@ -12,7 +12,7 @@ import { VelvetBrand } from './components/brand';
 
 interface LayoutProps {
     children: React.ReactNode;
-    navigation?: Pick<CmsArticle, 'id' | 'title' | 'slug' | 'url'>[];
+    navigation?: Pick<CmsPage, 'id' | 'title' | 'slug' | 'url'>[];
     /** The page starts with a full-bleed image: the header floats over it */
     overlay?: boolean;
 }
@@ -56,7 +56,7 @@ export default function VelvetLayout({ children, overlay = false }: LayoutProps)
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const pageProps = usePage().props as any;
-    const activeItem = pageProps.article || pageProps.post || null;
+    const activeItem = pageProps.page || pageProps.post || null;
     const seo = activeItem?.metadata || {};
     const seoTitle = seo.seo_title || activeItem?.title || '';
     const seoDescription = seo.seo_description || activeItem?.excerpt || site?.description || '';

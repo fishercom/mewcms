@@ -1,24 +1,24 @@
 <?php
 
-use App\Models\CmsArticle;
+use App\Models\CmsPage;
 use App\Models\CmsForm;
 use App\Models\CmsLang;
 use App\Models\CmsRegister;
-use App\Models\CmsSchema;
-use App\Models\CmsSchemaGroup;
+use App\Models\CmsCustomField;
+use App\Models\CmsCustomFieldGroup;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 
 uses(RefreshDatabase::class);
 
-function dashboardPage(array $attributes): CmsArticle
+function dashboardPage(array $attributes): CmsPage
 {
-    $group = CmsSchemaGroup::firstOrCreate(['name' => 'Default'], ['layout' => 'layout', 'default' => 1, 'active' => 1]);
-    $schema = CmsSchema::firstOrCreate(['name' => 'Page'], ['group_id' => $group->id, 'active' => 1, 'fields' => [], 'front_view' => 'front/templates/page']);
+    $group = CmsCustomFieldGroup::firstOrCreate(['name' => 'Default'], ['layout' => 'layout', 'default' => 1, 'active' => 1]);
+    $schema = CmsCustomField::firstOrCreate(['name' => 'Page'], ['group_id' => $group->id, 'active' => 1, 'fields' => [], 'front_view' => 'front/templates/page']);
     $lang = CmsLang::firstOrCreate(['iso' => 'es'], ['name' => 'Español', 'active' => 1]);
 
-    return CmsArticle::create([
+    return CmsPage::create([
         'schema_id' => $schema->id,
         'lang_id' => $lang->id,
         'slug' => str($attributes['title'])->slug()->toString(),
@@ -64,10 +64,10 @@ test('the dashboard shows what needs attention', function (): void {
 
 test('the dashboard leaves out the sections a profile cannot open', function (): void {
     $user = User::factory()->create();
-    grantPermissions($user, ['articles' => 'listar']);
+    grantPermissions($user, ['pages' => 'listar']);
 
     $this->actingAs($user)->get('/admin')->assertOk()->assertInertia(fn (Assert $page): Assert => $page
-        ->where('can.articles', true)
+        ->where('can.pages', true)
         ->where('can.registers', false)
         ->where('kpis.messages', null)
         ->has('kpis.published')

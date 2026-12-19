@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\CmsArticle;
+use App\Models\CmsPage;
 use App\Models\CmsLang;
 use App\Models\CmsMenu;
 use App\Models\CmsMenuItem;
@@ -30,10 +30,10 @@ it('pre-selects menus that add new pages and adds the page at the end', function
     expect(PageMenus::defaultsFor(null))->toBe([$this->main->id]);
 
     $this->actingAs($this->admin)
-        ->post('/admin/articles', menuPageData(['title' => 'Servicios', 'menu_ids' => PageMenus::defaultsFor(null)]))
+        ->post('/admin/pages', menuPageData(['title' => 'Servicios', 'menu_ids' => PageMenus::defaultsFor(null)]))
         ->assertSessionHasNoErrors();
 
-    $page = CmsArticle::where('title', 'Servicios')->firstOrFail();
+    $page = CmsPage::where('title', 'Servicios')->firstOrFail();
     $item = CmsMenuItem::where('article_id', $page->id)->firstOrFail();
     expect($item->menu_id)->toBe($this->main->id)
         ->and($item->title)->toBe('Servicios')
@@ -46,7 +46,7 @@ it('pre-selects menus that add new pages and adds the page at the end', function
 });
 
 it('only pre-selects menus for subpages when they add subpages and contain the parent', function (): void {
-    $parent = CmsArticle::create(['lang_id' => $this->lang->id, 'title' => 'Nosotros', 'active' => true]);
+    $parent = CmsPage::create(['lang_id' => $this->lang->id, 'title' => 'Nosotros', 'active' => true]);
 
     expect(PageMenus::defaultsFor($parent->id))->toBe([]);
 
@@ -54,7 +54,7 @@ it('only pre-selects menus for subpages when they add subpages and contain the p
     $this->main->update(['auto_add_subpages' => true]);
     expect(PageMenus::defaultsFor($parent->id))->toBe([$this->main->id]);
 
-    $child = CmsArticle::create(['lang_id' => $this->lang->id, 'title' => 'Historia', 'parent_id' => $parent->id, 'active' => true]);
+    $child = CmsPage::create(['lang_id' => $this->lang->id, 'title' => 'Historia', 'parent_id' => $parent->id, 'active' => true]);
     PageMenus::sync($child, [$this->main->id]);
 
     $parentItem = CmsMenuItem::where('article_id', $parent->id)->first();
@@ -62,28 +62,28 @@ it('only pre-selects menus for subpages when they add subpages and contain the p
 });
 
 it('shows the page menus when editing and removes the page when unchecked', function (): void {
-    $page = CmsArticle::create(['lang_id' => $this->lang->id, 'title' => 'Nosotros', 'active' => true]);
+    $page = CmsPage::create(['lang_id' => $this->lang->id, 'title' => 'Nosotros', 'active' => true]);
     PageMenus::sync($page, [$this->main->id, $this->footer->id]);
     $sub = CmsMenuItem::create(['menu_id' => $this->main->id, 'parent_id' => CmsMenuItem::where('menu_id', $this->main->id)->value('id'), 'title' => 'Sub', 'url' => '/sub', 'position' => 1, 'active' => true]);
 
-    $this->actingAs($this->admin)->get("/admin/articles/{$page->id}/edit")->assertInertia(fn (Assert $p): Assert => $p
+    $this->actingAs($this->admin)->get("/admin/pages/{$page->id}/edit")->assertInertia(fn (Assert $p): Assert => $p
         ->where('menuIds', fn ($ids): bool => collect($ids)->sort()->values()->all() === [$this->main->id, $this->footer->id])
     );
 
     // No menu_ids sent at all = none checked
-    $this->actingAs($this->admin)->put("/admin/articles/{$page->id}", menuPageData(['title' => 'Nosotros']))->assertSessionHasNoErrors();
+    $this->actingAs($this->admin)->put("/admin/pages/{$page->id}", menuPageData(['title' => 'Nosotros']))->assertSessionHasNoErrors();
 
     expect(CmsMenuItem::where('article_id', $page->id)->count())->toBe(0)
         ->and($sub->fresh()->parent_id)->toBeNull();
 });
 
 it('keeps menu links on the page current address and title', function (): void {
-    $page = CmsArticle::create(['lang_id' => $this->lang->id, 'title' => 'Contacto', 'active' => true]);
+    $page = CmsPage::create(['lang_id' => $this->lang->id, 'title' => 'Contacto', 'active' => true]);
     PageMenus::sync($page, [$this->main->id, $this->footer->id]);
     CmsMenuItem::where('menu_id', $this->footer->id)->update(['title' => 'Escríbenos']);
 
     $this->actingAs($this->admin)
-        ->put("/admin/articles/{$page->id}", menuPageData(['title' => 'Contáctanos', 'slug' => 'contactanos', 'menu_ids' => [$this->main->id, $this->footer->id]]))
+        ->put("/admin/pages/{$page->id}", menuPageData(['title' => 'Contáctanos', 'slug' => 'contactanos', 'menu_ids' => [$this->main->id, $this->footer->id]]))
         ->assertSessionHasNoErrors();
 
     $main = CmsMenuItem::where('menu_id', $this->main->id)->first();
@@ -99,15 +99,15 @@ it('keeps menu links on the page current address and title', function (): void {
 
 it('ignores menu changes from editors who cannot manage menus', function (): void {
     $editor = User::factory()->create();
-    grantPermissions($editor, ['articles' => 'administrar', 'menus' => 'listar']);
-    $page = CmsArticle::create(['lang_id' => $this->lang->id, 'title' => 'Blog', 'active' => true]);
+    grantPermissions($editor, ['pages' => 'administrar', 'menus' => 'listar']);
+    $page = CmsPage::create(['lang_id' => $this->lang->id, 'title' => 'Blog', 'active' => true]);
     PageMenus::sync($page, [$this->footer->id]);
 
     $this->actingAs($editor)
-        ->put("/admin/articles/{$page->id}", menuPageData(['title' => 'Blog', 'menu_ids' => [$this->main->id]]))
+        ->put("/admin/pages/{$page->id}", menuPageData(['title' => 'Blog', 'menu_ids' => [$this->main->id]]))
         ->assertSessionHasNoErrors();
     $this->actingAs($editor)
-        ->post('/admin/articles', menuPageData(['title' => 'Nueva', 'menu_ids' => [$this->main->id]]))
+        ->post('/admin/pages', menuPageData(['title' => 'Nueva', 'menu_ids' => [$this->main->id]]))
         ->assertSessionHasNoErrors();
 
     expect(PageMenus::membership($page))->toBe([$this->footer->id])
@@ -116,8 +116,8 @@ it('ignores menu changes from editors who cannot manage menus', function (): voi
 
 it('removes the menu items when a page is deleted permanently', function (): void {
     [$a, $b] = [
-        CmsArticle::create(['lang_id' => $this->lang->id, 'title' => 'A', 'active' => true]),
-        CmsArticle::create(['lang_id' => $this->lang->id, 'title' => 'B', 'active' => true]),
+        CmsPage::create(['lang_id' => $this->lang->id, 'title' => 'A', 'active' => true]),
+        CmsPage::create(['lang_id' => $this->lang->id, 'title' => 'B', 'active' => true]),
     ];
     PageMenus::sync($a, [$this->main->id]);
     PageMenus::sync($b, [$this->main->id]);
@@ -126,7 +126,7 @@ it('removes the menu items when a page is deleted permanently', function (): voi
     expect(CmsMenuItem::where('title', 'A')->exists())->toBeFalse();
 
     $b->delete();
-    $this->actingAs($this->admin)->post('/admin/articles/bulk', ['action' => 'force_delete', 'ids' => [$b->id]])->assertRedirect();
+    $this->actingAs($this->admin)->post('/admin/pages/bulk', ['action' => 'force_delete', 'ids' => [$b->id]])->assertRedirect();
     expect(CmsMenuItem::count())->toBe(0);
 });
 

@@ -8,7 +8,7 @@ use App\Support\Themes;
 use Illuminate\Database\Eloquent\Model;
 use Rutorika\Sortable\SortableTrait;
 
-class CmsSchema extends Model
+class CmsCustomField extends Model
 {
     use LogsAdminActivity;
 
@@ -51,17 +51,17 @@ class CmsSchema extends Model
 
     public function parent()
     {
-        return $this->hasOne(CmsSchema::class, 'id', 'parent_id');
+        return $this->hasOne(CmsCustomField::class, 'id', 'parent_id');
     }
 
     public function children()
     {
-        return $this->hasMany(CmsSchema::class, 'parent_id');
+        return $this->hasMany(CmsCustomField::class, 'parent_id');
     }
 
-    public function articles()
+    public function pages()
     {
-        return $this->hasMany(CmsArticle::class, 'schema_id');
+        return $this->hasMany(CmsPage::class, 'schema_id');
     }
 
     public static function getAvailableTemplates(): array
@@ -130,7 +130,7 @@ class CmsSchema extends Model
      */
     public static function ensureTemplateDefaults(): void
     {
-        $groupId = CmsSchemaGroup::where('default', true)->value('id') ?? CmsSchemaGroup::value('id');
+        $groupId = CmsCustomFieldGroup::where('default', true)->value('id') ?? CmsCustomFieldGroup::value('id');
         if (! $groupId) {
             return;
         }
@@ -173,6 +173,6 @@ class CmsSchema extends Model
 
     public function adminActivityModule(): string
     {
-        return 'schemas';
+        return 'custom-fields';
     }
 }

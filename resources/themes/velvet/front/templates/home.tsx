@@ -7,7 +7,7 @@ import Blocks from '@/components/blocks';
 import { MediaImage } from '@/components/media-image';
 import { isExternalLink } from '@/components/social-icon';
 import { useTexts, type Price } from '@/lib/theme-texts';
-import { CmsArticle } from '@/types/models/cms-article';
+import { CmsPage } from '@/types/models/cms-page';
 import { Head, Link } from '@inertiajs/react';
 import { ArrowRight, ArrowUpRight, Bath, Bone, Cat, Dog, PawPrint, Quote, Scissors, Sparkles, Stethoscope, type LucideIcon } from 'lucide-react';
 import { DisplayTitle, Eyebrow } from '../components/brand';
@@ -87,8 +87,8 @@ interface HomeMetadata {
 }
 
 interface HomeProps {
-    article: CmsArticle;
-    navigation: Pick<CmsArticle, 'id' | 'title' | 'slug'>[];
+    page: CmsPage;
+    navigation: Pick<CmsPage, 'id' | 'title' | 'slug'>[];
 }
 
 const list = <T,>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : []);
@@ -106,8 +106,8 @@ function SmartLink({ href, className, children }: { href: string; className?: st
     );
 }
 
-export default function Home({ article, navigation }: HomeProps) {
-    const m = (article.metadata || {}) as HomeMetadata;
+export default function Home({ page, navigation }: HomeProps) {
+    const m = (page.metadata || {}) as HomeMetadata;
     const categories = list<Card>(m.categories);
     const collections = list<Card>(m.collections);
     const services = list<Card>(m.services);
@@ -120,7 +120,7 @@ export default function Home({ article, navigation }: HomeProps) {
 
     return (
         <VelvetLayout navigation={navigation} overlay={Boolean(m.hero_image)}>
-            <Head title={article.title} />
+            <Head title={page.title} />
 
             {/* Hero */}
             <section className="bg-forest-deep relative isolate flex min-h-[92vh] items-end overflow-hidden">
@@ -146,7 +146,7 @@ export default function Home({ article, navigation }: HomeProps) {
                 <div className="mx-auto w-full max-w-7xl px-5 pt-40 pb-20 sm:px-8 sm:pb-28">
                     <div className="animate-in fade-in slide-in-from-bottom-6 max-w-2xl space-y-7 duration-1000">
                         {m.hero_eyebrow && <Eyebrow light>{m.hero_eyebrow}</Eyebrow>}
-                        <DisplayTitle as="h1" text={m.hero_title || article.title} className="text-ivory text-[3.4rem] sm:text-[5.2rem]" />
+                        <DisplayTitle as="h1" text={m.hero_title || page.title} className="text-ivory text-[3.4rem] sm:text-[5.2rem]" />
                         {m.hero_text && <p className="text-ivory/80 max-w-xl text-lg leading-relaxed font-light">{m.hero_text}</p>}
                         <div className="flex flex-wrap items-center gap-4 pt-2">
                             {m.hero_button_label && m.hero_button_url && (
@@ -372,9 +372,9 @@ export default function Home({ article, navigation }: HomeProps) {
             )}
 
             {/* Editor content, if any */}
-            {Boolean(article.blocks?.length || article.content) && (
+            {Boolean(page.blocks?.length || page.content) && (
                 <section className="mx-auto max-w-5xl px-5 pb-24 sm:px-8">
-                    <Blocks blocks={article.blocks} html={article.content} textClassName="velvet-prose prose max-w-none" />
+                    <Blocks blocks={page.blocks} html={page.content} textClassName="velvet-prose prose max-w-none" />
                 </section>
             )}
 

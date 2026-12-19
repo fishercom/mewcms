@@ -4,7 +4,7 @@ import FormLayout from '@/layouts/module/Form';
 import ModuleLayout from '@/layouts/module/layout';
 import { t } from '@/lib/i18n';
 import { CmsPost, CmsPostType } from '@/types/models/cms-post';
-import { CmsSchema } from '@/types/models/cms-schema';
+import { CmsCustomField } from '@/types/models/cms-custom-field';
 import { CmsTag } from '@/types/models/cms-tag';
 import { Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
@@ -13,8 +13,8 @@ import PostFields from './partials/fields';
 export default function Create() {
     const { item, schema, schemas, authors, tags, cpt, post_type, lang_id } = usePage<{
         item: CmsPost & { tag_ids?: number[] };
-        schema: CmsSchema | null;
-        schemas: CmsSchema[];
+        schema: CmsCustomField | null;
+        schemas: CmsCustomField[];
         authors: { id: number; name: string; username: string }[];
         tags: CmsTag[];
         cpt: CmsPostType | null;
@@ -23,7 +23,7 @@ export default function Create() {
     }>().props;
 
     const [data, setData] = useState<Partial<CmsPost> & { tag_ids?: number[] }>(item);
-    const [activeSchema, setActiveSchema] = useState<CmsSchema | null>(schema);
+    const [activeSchema, setActiveSchema] = useState<CmsCustomField | null>(schema);
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [processing, setProcessing] = useState(false);
 

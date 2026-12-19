@@ -1,5 +1,5 @@
 import { type BlockData, withNewIds } from '@/blocks/types';
-import { type CmsSchema } from '@/types/models/cms-schema';
+import { type CmsCustomField } from '@/types/models/cms-custom-field';
 import { useEffect, useRef } from 'react';
 
 /**
@@ -8,7 +8,7 @@ import { useEffect, useRef } from 'react';
  */
 export function useStarterLayout(
     isNew: boolean,
-    schema: CmsSchema | null | undefined,
+    schema: CmsCustomField | null | undefined,
     blocks: BlockData[],
     setBlocks: (blocks: BlockData[]) => void,
 ) {

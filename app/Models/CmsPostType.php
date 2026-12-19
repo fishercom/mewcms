@@ -39,7 +39,7 @@ class CmsPostType extends Model
 
     public function default_schema()
     {
-        return $this->belongsTo(CmsSchema::class, 'default_schema_id');
+        return $this->belongsTo(CmsCustomField::class, 'default_schema_id');
     }
 
     public function posts()

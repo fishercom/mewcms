@@ -46,7 +46,7 @@ export default function AiAssistant({
     onDraft,
     className,
 }: {
-    module: 'articles' | 'posts';
+    module: 'pages' | 'posts';
     input: AssistantInput;
     onApply: (field: AiMetadataField, value: string) => void;
     onDraft: (draft: AiDraft, mode: 'replace' | 'append') => void;

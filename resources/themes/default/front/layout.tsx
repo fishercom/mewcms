@@ -4,7 +4,7 @@ import { isExternalLink, SocialIcon, socialLinkName, type SocialLink } from '@/c
 import { localePath } from '@/lib/locale-path';
 import { escapeHtml, useTexts, withYear } from '@/lib/theme-texts';
 import { cn } from '@/lib/utils';
-import { CmsArticle } from '@/types/models/cms-article';
+import { CmsPage } from '@/types/models/cms-page';
 import { CmsMenu, CmsMenuItem } from '@/types/models/cms-menu';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { ArrowUpRight, ChevronDown, Menu, Search, X } from 'lucide-react';
@@ -12,7 +12,7 @@ import React, { useEffect, useState } from 'react';
 
 interface LayoutProps {
     children: React.ReactNode;
-    navigation: Pick<CmsArticle, 'id' | 'title' | 'slug' | 'url'>[];
+    navigation: Pick<CmsPage, 'id' | 'title' | 'slug' | 'url'>[];
 }
 
 /** A menu entry with its sub-entries, whatever the source (a menu or the page list) */
@@ -56,7 +56,7 @@ export default function FrontLayout({ children, navigation }: LayoutProps) {
     const { t } = useTexts();
     const [menuOpen, setMenuOpen] = useState(false);
 
-    const activeItem = pageProps.article || pageProps.post || null;
+    const activeItem = pageProps.page || pageProps.post || null;
     const seo = activeItem?.metadata || {};
     const siteName = site?.title || name;
 

@@ -1,4 +1,4 @@
-import { CmsArticle } from './cms-article';
+import { CmsPage } from './cms-page';
 
 export interface CmsMenu {
     id: number;
@@ -26,7 +26,7 @@ export interface CmsMenuItem {
     created_at: string;
     updated_at: string;
     resolved_url?: string;
-    article?: CmsArticle | null;
+    article?: CmsPage | null;
     children?: CmsMenuItem[];
 }
 

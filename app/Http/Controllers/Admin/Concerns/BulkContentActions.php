@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Admin\Concerns;
 
 use App\Models\AdmAction;
-use App\Models\CmsArticle;
 use App\Models\CmsMenuItem;
+use App\Models\CmsPage;
 use App\Models\CmsRevision;
 use App\Support\AdminActivity;
 use App\Support\FrontCache;
@@ -86,7 +86,7 @@ trait BulkContentActions
     {
         CmsRevision::where('revisionable_type', (new $model)->getMorphClass())->whereIn('revisionable_id', $ids)->delete();
 
-        if ($model === CmsArticle::class) {
+        if ($model === CmsPage::class) {
             PageMenus::removeItems(CmsMenuItem::whereIn('article_id', $ids)->get());
         }
 

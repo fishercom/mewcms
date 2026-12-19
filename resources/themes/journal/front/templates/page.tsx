@@ -5,38 +5,38 @@ import Blocks from '@/components/blocks';
 import { MediaImage } from '@/components/media-image';
 import { localePath } from '@/lib/locale-path';
 import { useTexts } from '@/lib/theme-texts';
-import { CmsArticle } from '@/types/models/cms-article';
+import { CmsPage } from '@/types/models/cms-page';
 import { Head, Link } from '@inertiajs/react';
 import { ArrowRight } from 'lucide-react';
 import { PostRow, type CardPost } from '../components/post-card';
 import JournalLayout from '../layout';
 
 interface PageProps {
-    article: CmsArticle;
+    page: CmsPage;
     recentPosts?: CardPost[];
 }
 
-export default function Page({ article, recentPosts = [] }: PageProps) {
-    const m = (article.metadata || {}) as Record<string, string | undefined>;
+export default function Page({ page, recentPosts = [] }: PageProps) {
+    const m = (page.metadata || {}) as Record<string, string | undefined>;
     const { t } = useTexts();
 
     return (
         <JournalLayout>
-            <Head title={article.title} />
+            <Head title={page.title} />
 
             <header className="mx-auto max-w-3xl px-5 pt-16 text-center sm:px-8 sm:pt-20">
                 <p className="text-terracotta text-[0.72rem] font-semibold tracking-[0.3em] uppercase">{m.eyebrow || t('page.eyebrow')}</p>
-                <h1 className="text-ink mt-4 text-[2.8rem] leading-[1.05] sm:text-[3.8rem]">{m.subtitle || article.title}</h1>
-                {article.excerpt && (
-                    <p className="font-read text-graphite mx-auto mt-6 max-w-2xl text-[1.3rem] leading-relaxed italic">{article.excerpt}</p>
+                <h1 className="text-ink mt-4 text-[2.8rem] leading-[1.05] sm:text-[3.8rem]">{m.subtitle || page.title}</h1>
+                {page.excerpt && (
+                    <p className="font-read text-graphite mx-auto mt-6 max-w-2xl text-[1.3rem] leading-relaxed italic">{page.excerpt}</p>
                 )}
             </header>
 
-            {article.featured_image && (
+            {page.featured_image && (
                 <div className="mx-auto mt-12 max-w-5xl px-5 sm:px-8">
                     <MediaImage
-                        src={article.featured_image}
-                        fallbackAlt={article.title}
+                        src={page.featured_image}
+                        fallbackAlt={page.title}
                         loading="eager"
                         sizes="(max-width: 1100px) 100vw, 1000px"
                         className="aspect-[21/10] w-full rounded-[2rem] object-cover"
@@ -46,11 +46,11 @@ export default function Page({ article, recentPosts = [] }: PageProps) {
 
             <div className="mx-auto grid max-w-6xl gap-16 px-5 pt-14 sm:px-8 lg:grid-cols-12">
                 <div className="lg:col-span-8">
-                    <Blocks blocks={article.blocks} html={article.content} className="space-y-8" textClassName="journal-prose prose max-w-none" />
+                    <Blocks blocks={page.blocks} html={page.content} className="space-y-8" textClassName="journal-prose prose max-w-none" />
 
-                    {article.children?.length ? (
+                    {page.children?.length ? (
                         <ul className="border-line mt-12 divide-y divide-[var(--color-line)] border-y">
-                            {article.children.map((child) => (
+                            {page.children.map((child) => (
                                 <li key={child.id}>
                                     <Link
                                         href={child.url ?? localePath('/' + child.slug)}

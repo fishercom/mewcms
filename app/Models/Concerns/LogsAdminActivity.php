@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
 trait LogsAdminActivity
 {
     /**
-     * Permission key of the admin module that manages this model, e.g. "articles".
+     * Permission key of the admin module that manages this model, e.g. "pages".
      */
     abstract public function adminActivityModule(): string;
 

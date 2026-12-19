@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Blocks\BlockRegistry;
 use App\Http\Controllers\Controller;
 use App\Models\AdmAction;
-use App\Models\CmsArticle;
+use App\Models\CmsPage;
 use App\Models\CmsPost;
 use App\Models\CmsRevision;
 use App\Support\AdminActivity;
@@ -19,8 +19,8 @@ use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 
 /**
- * Revisions, autosave and preview for pages ("articles") and posts. The routes pass the
- * module as the "module" default, so permissions follow the articles/posts modules.
+ * Revisions, autosave and preview for pages and posts. The routes pass the
+ * module as the "module" default, so permissions follow the pages/posts modules.
  * Route defaults come after the URL parameters, so $module is the last argument.
  */
 class ContentRevisionController extends Controller
@@ -135,12 +135,12 @@ class ContentRevisionController extends Controller
     }
 
     /**
-     * @return CmsArticle|CmsPost
+     * @return CmsPage|CmsPost
      */
     protected function find(string $module, $id): Model
     {
         return match ($module) {
-            'articles' => CmsArticle::withTrashed()->findOrFail($id),
+            'pages' => CmsPage::withTrashed()->findOrFail($id),
             'posts' => CmsPost::withTrashed()->findOrFail($id),
             default => abort(404),
         };

@@ -1,5 +1,5 @@
 import { useTexts } from '@/lib/theme-texts';
-import { CmsArticle } from '@/types/models/cms-article';
+import { CmsPage } from '@/types/models/cms-page';
 import { Head } from '@inertiajs/react';
 import { PageHero } from './components/post-card';
 import ResultList, { TagCloud } from './components/result-list';
@@ -19,7 +19,7 @@ interface TaggedItem {
 interface TagPageProps {
     tag: { id: number; name: string; slug: string };
     items: TaggedItem[];
-    navigation: Pick<CmsArticle, 'id' | 'title' | 'slug'>[];
+    navigation: Pick<CmsPage, 'id' | 'title' | 'slug'>[];
     popularTags?: PopularTag[];
 }
 

@@ -24,7 +24,7 @@ import {
 import { type ReactNode } from 'react';
 
 interface DashboardProps {
-    can: { articles: boolean; posts: boolean; registers: boolean; media: boolean; logs: boolean };
+    can: { pages: boolean; posts: boolean; registers: boolean; media: boolean; logs: boolean };
     kpis: {
         messages: { unread: number; this_week: number; last_week: number } | null;
         published: { total: number; this_month: number; last_month: number } | null;
@@ -83,7 +83,7 @@ export default function Dashboard() {
         kpis.published && (
             <KpiCard
                 key="published"
-                href={can.articles ? '/admin/articles' : '/admin/posts'}
+                href={can.pages ? '/admin/pages' : '/admin/posts'}
                 icon={<FileText className="h-4 w-4" />}
                 label={t('Contenido publicado')}
                 value={kpis.published.total}
@@ -93,7 +93,7 @@ export default function Dashboard() {
         kpis.pipeline && (
             <KpiCard
                 key="pipeline"
-                href={kpis.pipeline.next?.edit_url ?? (can.articles ? '/admin/articles?status=draft' : '/admin/posts')}
+                href={kpis.pipeline.next?.edit_url ?? (can.pages ? '/admin/pages?status=draft' : '/admin/posts')}
                 icon={<CalendarClock className="h-4 w-4" />}
                 label={t('En preparación')}
                 value={kpis.pipeline.drafts + kpis.pipeline.scheduled}
@@ -114,7 +114,7 @@ export default function Dashboard() {
         kpis.seo && (
             <KpiCard
                 key="seo"
-                href={kpis.seo.items[0]?.edit_url ?? '/admin/articles'}
+                href={kpis.seo.items[0]?.edit_url ?? '/admin/pages'}
                 icon={<SearchCheck className="h-4 w-4" />}
                 label={t('Sin descripción SEO')}
                 value={kpis.seo.missing}
@@ -150,8 +150,8 @@ export default function Dashboard() {
                         <p className="text-muted-foreground mt-0.5 text-sm">{summaryLine(kpis)}</p>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                        {can.articles && (
-                            <ActionLink href="/admin/articles/create" primary icon={<Plus className="h-4 w-4" />}>
+                        {can.pages && (
+                            <ActionLink href="/admin/pages/create" primary icon={<Plus className="h-4 w-4" />}>
                                 {t('Nueva página')}
                             </ActionLink>
                         )}
@@ -218,7 +218,7 @@ export default function Dashboard() {
                     )}
 
                     {/* Where work was left */}
-                    {(can.articles || can.posts) && (
+                    {(can.pages || can.posts) && (
                         <Panel
                             className={can.registers ? 'lg:col-span-2' : 'lg:col-span-5'}
                             icon={<FilePen className="h-4 w-4" />}

@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\CmsArticle;
+use App\Models\CmsPage;
 use App\Models\CmsBlockPattern;
 use App\Models\CmsForm;
 use App\Models\CmsMedia;
@@ -8,7 +8,7 @@ use App\Models\CmsMenu;
 use App\Models\CmsMenuItem;
 use App\Models\CmsPost;
 use App\Models\CmsPostType;
-use App\Models\CmsSchema;
+use App\Models\CmsCustomField;
 use App\Models\CmsSite;
 use App\Models\CmsSlider;
 use App\Models\User;
@@ -53,21 +53,21 @@ it('seeds only what the admin needs, with no site content', function (): void {
         ->and(password_verify('pwdMewCMS+77', $admin->password))->toBeTrue()
         ->and($this->site)->not->toBeNull()
         ->and($this->site->theme)->toBe('default')
-        ->and(CmsArticle::withoutGlobalScopes()->count())->toBe(0)
+        ->and(CmsPage::withoutGlobalScopes()->count())->toBe(0)
         ->and(CmsMenu::withoutGlobalScopes()->count())->toBe(0)
         ->and(CmsSlider::withoutGlobalScopes()->count())->toBe(0)
         ->and(CmsForm::withoutGlobalScopes()->count())->toBe(0)
         // Every page template can be chosen in the page editor
-        ->and(CmsSchema::where('front_view', 'front/templates/page')->exists())->toBeTrue();
+        ->and(CmsCustomField::where('front_view', 'front/templates/page')->exists())->toBeTrue();
 });
 
 it('loads the starting content of the default theme', function (): void {
     $this->artisan('cms:content-import', ['source' => 'default', '--force' => true])->assertSuccessful();
 
-    $home = CmsArticle::withoutGlobalScopes()->where('site_id', $this->site->id)->where('slug', 'home')->first();
+    $home = CmsPage::withoutGlobalScopes()->where('site_id', $this->site->id)->where('slug', 'home')->first();
     expect($home)->not->toBeNull()
         ->and(collect($home->blocks)->pluck('type')->first())->toBe('hero')
-        ->and(CmsArticle::withoutGlobalScopes()->pluck('slug')->all())->toContain('funcionalidades', 'nosotros', 'contacto')
+        ->and(CmsPage::withoutGlobalScopes()->pluck('slug')->all())->toContain('funcionalidades', 'nosotros', 'contacto')
         ->and(CmsPost::withoutGlobalScopes()->count())->toBe(4)
         ->and(CmsMedia::count())->toBe(6)
         ->and(CmsMenu::withoutGlobalScopes()->pluck('slug')->all())->toEqualCanonicalizing(['main', 'footer'])
@@ -75,7 +75,7 @@ it('loads the starting content of the default theme', function (): void {
 
     $this->get('/')->assertOk()->assertInertia(fn (Assert $page) => $page
         ->component('front/templates/home')
-        ->where('article.blocks.0.type', 'hero')
+        ->where('page.blocks.0.type', 'hero')
         ->has('recentPosts', 4));
 });
 
@@ -84,16 +84,16 @@ it('reloads a content file only when it changed, with --if-changed', function ()
     $import = fn () => $this->artisan('cms:content-import', ['source' => $file, '--fresh' => true, '--force' => true, '--if-changed' => true]);
 
     $import()->expectsOutputToContain('Content loaded')->assertSuccessful();
-    CmsArticle::withoutGlobalScopes()->where('slug', 'home')->update(['title' => 'Edited in the admin']);
+    CmsPage::withoutGlobalScopes()->where('slug', 'home')->update(['title' => 'Edited in the admin']);
 
     // Same file: nothing is replaced
     $import()->expectsOutputToContain('already loaded')->assertSuccessful();
-    expect(CmsArticle::withoutGlobalScopes()->where('slug', 'home')->value('title'))->toBe('Edited in the admin');
+    expect(CmsPage::withoutGlobalScopes()->where('slug', 'home')->value('title'))->toBe('Edited in the admin');
 
     // A new version of the file replaces the content
     writeContent($this->dir, ['pages' => [['slug' => 'home', 'title' => 'Bienvenidos']]]);
     $import()->expectsOutputToContain('Content loaded')->assertSuccessful();
-    expect(CmsArticle::withoutGlobalScopes()->where('slug', 'home')->value('title'))->toBe('Bienvenidos');
+    expect(CmsPage::withoutGlobalScopes()->where('slug', 'home')->value('title'))->toBe('Bienvenidos');
 });
 
 it('loads a content file into a site: media, field groups, post types, posts and menus', function (): void {
@@ -140,23 +140,23 @@ it('loads a content file into a site: media, field groups, post types, posts and
 
     $type = CmsPostType::where('slug', 'productos')->first();
     expect($type->per_page)->toBe(0)->and($type->order)->toBe('title')
-        ->and($type->default_schema_id)->toBe(CmsSchema::where('name', 'Producto')->value('id'));
+        ->and($type->default_schema_id)->toBe(CmsCustomField::where('name', 'Producto')->value('id'));
 
-    $about = CmsArticle::withoutGlobalScopes()->where('slug', 'quienes-somos')->first();
+    $about = CmsPage::withoutGlobalScopes()->where('slug', 'quienes-somos')->first();
 
     // A page knows its parent, for a breadcrumb
     $this->get('/quienes-somos/historia')->assertOk()->assertInertia(fn (Assert $page) => $page
-        ->where('article.parent.title', 'Quiénes somos')
-        ->where('article.parent.uri', 'quienes-somos'));
+        ->where('page.parent.title', 'Quiénes somos')
+        ->where('page.parent.uri', 'quienes-somos'));
     expect($about->content)->toContain('Más de 70 años en http://')
-        ->and(CmsArticle::withoutGlobalScopes()->where('slug', 'historia')->value('parent_id'))->toBe($about->id)
+        ->and(CmsPage::withoutGlobalScopes()->where('slug', 'historia')->value('parent_id'))->toBe($about->id)
         ->and(CmsMenuItem::whereNotNull('parent_id')->value('title'))->toBe('Historia')
         ->and(CmsPost::withoutGlobalScopes()->where('post_type', 'productos')->count())->toBe(3)
         ->and(CmsSlider::withoutGlobalScopes()->where('key', 'proceso')->first()->slides()->first()->image_url)->toBe('/storage/'.$media->path);
 
     // The home page gets the posts of its "Lista de posts" field, sorted as the post type says
     $this->get('/')->assertOk()->assertInertia(fn (Assert $page) => $page
-        ->where('article.metadata.hero_image', '/storage/'.$media->path)
+        ->where('page.metadata.hero_image', '/storage/'.$media->path)
         ->has('postLists.productos', 2)
         ->where('postLists.productos.0.title', 'Sal de cocina')
         ->where('postLists.productos.1.title', 'Sal de mesa'));
@@ -170,11 +170,11 @@ it('loads a content file into a site: media, field groups, post types, posts and
 
     // Loading it again with --fresh replaces the site's content and reuses the media
     $this->artisan('cms:content-import', ['source' => $file, '--force' => true, '--fresh' => true])->assertSuccessful();
-    expect(CmsArticle::withoutGlobalScopes()->count())->toBe(3)
+    expect(CmsPage::withoutGlobalScopes()->count())->toBe(3)
         ->and(CmsMenu::withoutGlobalScopes()->count())->toBe(1)
         ->and(CmsForm::withoutGlobalScopes()->count())->toBe(1)
         ->and(CmsMedia::where('alt', 'Portada')->count())->toBe(1)
-        ->and(CmsSchema::where('name', 'Inicio Cliente ABC')->count())->toBe(1);
+        ->and(CmsCustomField::where('name', 'Inicio Cliente ABC')->count())->toBe(1);
 });
 
 it('filters a post list by tag', function (): void {
@@ -280,7 +280,7 @@ it('loads slides with their extra media and button, and reusable blocks', functi
         ->where('sliders.banners.slides.0.dark_text', true)
         ->where('sliders.proceso.slides.0.title', 'El mar')
         // The synced reusable block brings its blocks
-        ->where('article.blocks.0.data.blocks.0.data.html', '<p>Escríbenos</p>'));
+        ->where('page.blocks.0.data.blocks.0.data.html', '<p>Escríbenos</p>'));
 
     // Loading again updates the reusable block instead of repeating it
     $this->artisan('cms:content-import', ['source' => $file, '--force' => true, '--fresh' => true])->assertSuccessful();

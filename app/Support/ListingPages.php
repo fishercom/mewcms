@@ -3,8 +3,8 @@
 namespace App\Support;
 
 use App\Blocks\BlockRegistry;
-use App\Models\CmsArticle;
 use App\Models\CmsConfig;
+use App\Models\CmsPage;
 use App\Models\CmsPostType;
 use Illuminate\Support\Facades\Cache;
 
@@ -66,7 +66,7 @@ class ListingPages
     {
         return Cache::remember(FrontCache::key('listings'), FrontCache::ttl(), function (): array {
             $map = [];
-            $pages = CmsArticle::with('schema')->published()->orderBy('position')->orderBy('id')
+            $pages = CmsPage::with('schema')->published()->orderBy('position')->orderBy('id')
                 ->get(['id', 'lang_id', 'schema_id', 'blocks', 'metadata', 'position']);
             foreach ($pages as $page) {
                 foreach (self::listedBy($page) as $type => $limit) {
@@ -83,7 +83,7 @@ class ListingPages
      *
      * @return array<string, int>
      */
-    public static function listedBy(CmsArticle $page): array
+    public static function listedBy(CmsPage $page): array
     {
         $found = [];
         $add = function (mixed $value, array $field) use (&$found): void {
@@ -164,13 +164,13 @@ class ListingPages
     public static function for(string $type, ?int $langId = null): ?array
     {
         $id = self::id($type, $langId);
-        $page = $id ? CmsArticle::published()->find($id) : null;
+        $page = $id ? CmsPage::published()->find($id) : null;
         if (! $page) {
             return null;
         }
 
         if ($langId && $page->lang_id !== $langId && filled($page->translation_group)) {
-            $page = CmsArticle::published()
+            $page = CmsPage::published()
                 ->where('translation_group', $page->translation_group)
                 ->where('lang_id', $langId)
                 ->first() ?? $page;
@@ -197,7 +197,7 @@ class ListingPages
      *
      * @return list<array{type: string, name: string, main: bool}>
      */
-    public static function choicesFor(CmsArticle $page): array
+    public static function choicesFor(CmsPage $page): array
     {
         if (! $page->exists || ! $page->isLive()) {
             return [];
@@ -224,7 +224,7 @@ class ListingPages
         $summary = [];
         foreach ($types as $type) {
             $id = self::id($type);
-            $page = $id ? CmsArticle::find($id, ['id', 'title']) : null;
+            $page = $id ? CmsPage::find($id, ['id', 'title']) : null;
             $summary[$type] = $page ? ['id' => $page->id, 'title' => (string) $page->title] : null;
         }
 

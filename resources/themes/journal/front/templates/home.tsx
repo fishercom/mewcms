@@ -8,7 +8,7 @@ import { isExternalLink } from '@/components/social-icon';
 import { localePath } from '@/lib/locale-path';
 import { tagUrl } from '@/lib/tag-url';
 import { useTexts } from '@/lib/theme-texts';
-import { CmsArticle } from '@/types/models/cms-article';
+import { CmsPage } from '@/types/models/cms-page';
 import { Head, Link } from '@inertiajs/react';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { FeatureCard, PostCard, PostRow, type CardPost } from '../components/post-card';
@@ -35,7 +35,7 @@ interface HomeMetadata {
 }
 
 interface HomeProps {
-    article: CmsArticle;
+    page: CmsPage;
     recentPosts?: CardPost[];
     popularTags?: { id: number; name: string; slug: string; count: number }[];
 }
@@ -52,8 +52,8 @@ function Rule({ children, action }: { children: React.ReactNode; action?: React.
     );
 }
 
-export default function Home({ article, recentPosts = [], popularTags = [] }: HomeProps) {
-    const m = (article.metadata || {}) as HomeMetadata;
+export default function Home({ page, recentPosts = [], popularTags = [] }: HomeProps) {
+    const m = (page.metadata || {}) as HomeMetadata;
     const topics = list<Topic>(m.topics);
     const [lead, ...rest] = recentPosts;
     const grid = rest.slice(0, 3);
@@ -62,7 +62,7 @@ export default function Home({ article, recentPosts = [], popularTags = [] }: Ho
 
     return (
         <JournalLayout>
-            <Head title={article.title} />
+            <Head title={page.title} />
 
             {/* Intro */}
             {(m.intro_title || m.intro_text) && (
@@ -162,9 +162,9 @@ export default function Home({ article, recentPosts = [], popularTags = [] }: Ho
             )}
 
             {/* Editor content */}
-            {Boolean(article.blocks?.length || article.content) && (
+            {Boolean(page.blocks?.length || page.content) && (
                 <section className="mx-auto max-w-3xl px-5 py-10 sm:px-8">
-                    <Blocks blocks={article.blocks} html={article.content} textClassName="journal-prose prose max-w-none" />
+                    <Blocks blocks={page.blocks} html={page.content} textClassName="journal-prose prose max-w-none" />
                 </section>
             )}
 

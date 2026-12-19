@@ -2,13 +2,13 @@
 
 use App\Ai\AiManager;
 use App\Ai\ContentTranslator;
-use App\Models\CmsArticle;
+use App\Models\CmsPage;
 use App\Models\CmsLang;
 use App\Models\CmsMenu;
 use App\Models\CmsMenuItem;
 use App\Models\CmsPost;
-use App\Models\CmsSchema;
-use App\Models\CmsSchemaGroup;
+use App\Models\CmsCustomField;
+use App\Models\CmsCustomFieldGroup;
 use App\Models\CmsSite;
 use App\Models\CmsTranslation;
 use App\Models\User;
@@ -45,8 +45,8 @@ beforeEach(function (): void {
     $this->en = CmsLang::create(['name' => 'English', 'iso' => 'en', 'active' => 1]);
     $this->fr = CmsLang::create(['name' => 'Français', 'iso' => 'fr', 'active' => 1]);
 
-    $group = CmsSchemaGroup::create(['name' => 'Default', 'layout' => 'layout', 'default' => 1, 'active' => 1]);
-    $this->schema = CmsSchema::create(['group_id' => $group->id, 'name' => 'Page', 'type' => 'PAGE', 'active' => 1, 'fields' => [], 'front_view' => 'front/templates/page']);
+    $group = CmsCustomFieldGroup::create(['name' => 'Default', 'layout' => 'layout', 'default' => 1, 'active' => 1]);
+    $this->schema = CmsCustomField::create(['group_id' => $group->id, 'name' => 'Page', 'type' => 'PAGE', 'active' => 1, 'fields' => [], 'front_view' => 'front/templates/page']);
 
     // A Spanish shop that is also in English
     $this->shop = CmsSite::create(['name' => 'Shop', 'domains' => ['shop.test'], 'theme' => 'velvet', 'lang_id' => $this->es->id, 'default' => true, 'active' => true]);
@@ -55,7 +55,7 @@ beforeEach(function (): void {
 
     $this->admin = User::factory()->superAdmin()->create();
 
-    $this->page = fn (CmsLang $lang, string $title, string $slug, array $extra = []) => Sites::as($this->shop->fresh(), fn () => CmsArticle::create([
+    $this->page = fn (CmsLang $lang, string $title, string $slug, array $extra = []) => Sites::as($this->shop->fresh(), fn () => CmsPage::create([
         'schema_id' => $this->schema->id,
         'lang_id' => $lang->id,
         'title' => $title,
@@ -205,9 +205,9 @@ it('builds a language from the main one with the AI, step by step, then publishe
     }
 
     $en = fn (string $class) => $class::withoutGlobalScopes()->where('lang_id', $this->en->id);
-    $banoEn = $en(CmsArticle::class)->where('translation_group', $bano->fresh()->translation_group)->firstOrFail();
-    $serviciosEn = $en(CmsArticle::class)->where('translation_group', $servicios->fresh()->translation_group)->firstOrFail();
-    $homeEn = $en(CmsArticle::class)->where('translation_group', $home->fresh()->translation_group)->firstOrFail();
+    $banoEn = $en(CmsPage::class)->where('translation_group', $bano->fresh()->translation_group)->firstOrFail();
+    $serviciosEn = $en(CmsPage::class)->where('translation_group', $servicios->fresh()->translation_group)->firstOrFail();
+    $homeEn = $en(CmsPage::class)->where('translation_group', $home->fresh()->translation_group)->firstOrFail();
 
     expect($banoEn->title)->toBe('EN Baño')
         ->and($banoEn->status)->toBe('draft')
@@ -217,7 +217,7 @@ it('builds a language from the main one with the AI, step by step, then publishe
         // The link now points at the English version
         ->and($homeEn->content)->toContain('href="/en/en-servicios/en-bano"')
         ->and($en(CmsPost::class)->value('title'))->toBe('EN Hola')
-        ->and($en(CmsArticle::class)->count())->toBe(5)
+        ->and($en(CmsPage::class)->count())->toBe(5)
         ->and($about->fresh()->title)->toBe('About');
 
     $menuEn = CmsMenu::withoutGlobalScopes()->where('lang_id', $this->en->id)->firstOrFail();
@@ -226,7 +226,7 @@ it('builds a language from the main one with the AI, step by step, then publishe
 
     // Running a step again does nothing new
     $this->actingAs($this->admin)->postJson('http://shop.test/admin/sites/'.$this->shop->id.'/languages/'.$this->en->id.'/step', ['type' => 'page', 'id' => $bano->id, 'ai' => true])->assertOk();
-    expect($en(CmsArticle::class)->count())->toBe(5);
+    expect($en(CmsPage::class)->count())->toBe(5);
 
     // Nothing left to do; the drafts of published pages are listed for review
     $this->actingAs($this->admin)->get('http://shop.test/admin/sites/'.$this->shop->id.'/languages/'.$this->en->id)
@@ -237,7 +237,7 @@ it('builds a language from the main one with the AI, step by step, then publishe
 
     $this->actingAs($this->admin)->post('http://shop.test/admin/sites/'.$this->shop->id.'/languages/'.$this->en->id.'/publish')->assertRedirect();
     expect($banoEn->fresh()->status)->toBe('published')
-        ->and($en(CmsArticle::class)->where('translation_group', $draft->fresh()->translation_group)->value('status'))->toBe('draft');
+        ->and($en(CmsPage::class)->where('translation_group', $draft->fresh()->translation_group)->value('status'))->toBe('draft');
 
     $this->get('http://shop.test/en/en-servicios/en-bano')->assertOk();
 });
@@ -267,10 +267,10 @@ it('copies without the AI, and refuses the AI to users without it', function ():
         ->assertInertia(fn (Assert $page): Assert => $page->where('ai', null));
     $this->actingAs($editor)->postJson('http://shop.test/admin/sites/'.$this->shop->id.'/languages/'.$this->en->id.'/step', ['type' => 'texts', 'ai' => true])->assertForbidden();
 
-    $page = CmsArticle::withoutGlobalScopes()->where('title', 'Servicios')->firstOrFail();
+    $page = CmsPage::withoutGlobalScopes()->where('title', 'Servicios')->firstOrFail();
     $this->actingAs($editor)->postJson('http://shop.test/admin/sites/'.$this->shop->id.'/languages/'.$this->en->id.'/step', ['type' => 'page', 'id' => $page->id, 'ai' => false])->assertOk();
 
-    $version = CmsArticle::withoutGlobalScopes()->where('lang_id', $this->en->id)->firstOrFail();
+    $version = CmsPage::withoutGlobalScopes()->where('lang_id', $this->en->id)->firstOrFail();
     expect($version->title)->toBe('Servicios')
         ->and($version->status)->toBe('draft');
 });
@@ -278,8 +278,8 @@ it('copies without the AI, and refuses the AI to users without it', function ():
 it('does not make a second version when two requests translate the same page', function (): void {
     $page = ($this->page)($this->es, 'Inicio', 'home');
     // Both requests loaded the page before either made its version
-    $first = CmsArticle::withoutGlobalScopes()->find($page->id);
-    $second = CmsArticle::withoutGlobalScopes()->find($page->id);
+    $first = CmsPage::withoutGlobalScopes()->find($page->id);
+    $second = CmsPage::withoutGlobalScopes()->find($page->id);
 
     Sites::as($this->shop->fresh(), function () use ($first, $second): void {
         $a = ContentVersions::create($first, $this->en, null, ['title' => 'Home']);
@@ -287,6 +287,6 @@ it('does not make a second version when two requests translate the same page', f
         expect($b->id)->toBe($a->id);
     });
 
-    expect(CmsArticle::withoutGlobalScopes()->where('lang_id', $this->en->id)->count())->toBe(1)
-        ->and($page->fresh()->translation_group)->toBe(CmsArticle::withoutGlobalScopes()->where('lang_id', $this->en->id)->value('translation_group'));
+    expect(CmsPage::withoutGlobalScopes()->where('lang_id', $this->en->id)->count())->toBe(1)
+        ->and($page->fresh()->translation_group)->toBe(CmsPage::withoutGlobalScopes()->where('lang_id', $this->en->id)->value('translation_group'));
 });

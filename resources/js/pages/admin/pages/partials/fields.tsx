@@ -13,8 +13,8 @@ import { Label } from '@/components/ui/label';
 import { useStarterLayout } from '@/hooks/use-starter-layout';
 import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
-import { CmsArticle, CmsArticleForm, JsonValue } from '@/types/models/cms-article';
-import { CmsSchema } from '@/types/models/cms-schema';
+import { CmsPage, CmsPageForm, JsonValue } from '@/types/models/cms-page';
+import { CmsCustomField } from '@/types/models/cms-custom-field';
 import { CmsTag } from '@/types/models/cms-tag';
 import { router, usePage } from '@inertiajs/react';
 import { FileText, Globe, Image as ImageIcon, Settings, Sliders, Trash2 } from 'lucide-react';
@@ -55,15 +55,15 @@ export interface PageTemplate {
 }
 
 interface Props {
-    data: CmsArticleForm;
-    setData: (data: CmsArticleForm) => void;
+    data: CmsPageForm;
+    setData: (data: CmsPageForm) => void;
     errors: Record<string, string>;
     processing: boolean;
-    schema?: CmsSchema & { unique?: boolean };
-    schemas?: (CmsSchema & { unique?: boolean })[];
+    schema?: CmsCustomField & { unique?: boolean };
+    schemas?: (CmsCustomField & { unique?: boolean })[];
     templates?: PageTemplate[];
     menus?: PageMenu[];
-    parents?: CmsArticle[];
+    parents?: CmsPage[];
     tags?: CmsTag[];
     onChangeSchema?: (schemaId: number) => void;
 }
@@ -87,7 +87,7 @@ export default function ArticleFields({
     const [activeTab, setActiveTab] = useState<'content' | 'schema' | 'seo'>(() =>
         typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('tab') === 'seo' ? 'seo' : 'content',
     );
-    const seo = useSeoReview('articles', data);
+    const seo = useSeoReview('pages', data);
 
     useEffect(() => {
         if (schema?.unique && data.parent_id !== null) {
@@ -187,7 +187,7 @@ export default function ArticleFields({
                     </button>
 
                     <AiAssistant
-                        module="articles"
+                        module="pages"
                         input={data}
                         className="ml-auto"
                         onApply={(field, value) =>
@@ -397,7 +397,7 @@ export default function ArticleFields({
                             <p className="text-muted-foreground text-xs">
                                 {t('Esta plantilla no tiene campos personalizados.')}{' '}
                                 <a
-                                    href={`/admin/schemas/${schema.id}/edit`}
+                                    href={`/admin/custom-fields/${schema.id}/edit`}
                                     target="_blank"
                                     rel="noreferrer"
                                     className="hover:text-foreground underline"
@@ -591,7 +591,7 @@ export default function ArticleFields({
                                         className="h-8 text-xs"
                                         onClick={() =>
                                             router.post(
-                                                route('articles.listing', data.id ?? 0),
+                                                route('pages.listing', data.id ?? 0),
                                                 { type: choice.type },
                                                 { preserveScroll: true, preserveState: true },
                                             )

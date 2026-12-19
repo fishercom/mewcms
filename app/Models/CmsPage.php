@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Rutorika\Sortable\SortableTrait;
 
-class CmsArticle extends Model
+class CmsPage extends Model
 {
     use BelongsToSite;
     use FlushesFrontCache;
@@ -190,7 +190,7 @@ class CmsArticle extends Model
 
     public function parent()
     {
-        return $this->belongsTo(CmsArticle::class, 'parent_id');
+        return $this->belongsTo(CmsPage::class, 'parent_id');
     }
 
     public function lang()
@@ -200,17 +200,17 @@ class CmsArticle extends Model
 
     public function schema()
     {
-        return $this->belongsTo(CmsSchema::class, 'schema_id');
+        return $this->belongsTo(CmsCustomField::class, 'schema_id');
     }
 
     public function schemas()
     {
-        return $this->hasMany(CmsSchema::class, 'id', 'schema_id');
+        return $this->hasMany(CmsCustomField::class, 'id', 'schema_id');
     }
 
     public function page_schemas()
     {
-        return $this->hasMany(CmsSchema::class, 'id', 'schema_id')
+        return $this->hasMany(CmsCustomField::class, 'id', 'schema_id')
             ->where('type', 'PAGE')
             ->where('active', '1')
             ->orderBy('position');
@@ -218,16 +218,16 @@ class CmsArticle extends Model
 
     public function children()
     {
-        return $this->hasMany(CmsArticle::class, 'parent_id', 'id')
+        return $this->hasMany(CmsPage::class, 'parent_id', 'id')
             ->where('active', '1')
             ->orderBy('position');
     }
 
     public function submenu()
     {
-        return $this->hasMany(CmsArticle::class, 'parent_id', 'id')
+        return $this->hasMany(CmsPage::class, 'parent_id', 'id')
             ->where(function ($query): void {
-                $query->whereIn('schema_id', CmsSchema::select('id')->where('type', 'PAGE')->get()->toArray())
+                $query->whereIn('schema_id', CmsCustomField::select('id')->where('type', 'PAGE')->get()->toArray())
                     ->orWhereNull('schema_id');
             })
             ->where('active', '1')
@@ -236,7 +236,7 @@ class CmsArticle extends Model
 
     public function find_template($front_view)
     {
-        return $this->hasOne(CmsArticle::class, 'parent_id', 'id')
+        return $this->hasOne(CmsPage::class, 'parent_id', 'id')
             ->whereHas('schemas', function ($query) use ($front_view): void {
                 $query->where('front_view', $front_view);
             });
@@ -244,7 +244,7 @@ class CmsArticle extends Model
 
     public function child_template($front_view)
     {
-        return $this->hasMany(CmsArticle::class, 'parent_id', 'id')
+        return $this->hasMany(CmsPage::class, 'parent_id', 'id')
             ->whereHas('schemas', function ($query) use ($front_view): void {
                 $query->where('front_view', $front_view);
             })
@@ -299,6 +299,6 @@ class CmsArticle extends Model
 
     public function adminActivityModule(): string
     {
-        return 'articles';
+        return 'pages';
     }
 }

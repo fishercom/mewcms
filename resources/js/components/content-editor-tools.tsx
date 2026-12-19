@@ -16,7 +16,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 /** Seconds between autosaves while the form has unsaved changes. */
 const AUTOSAVE_SECONDS = 30;
 
-type ContentModule = 'articles' | 'posts';
+type ContentModule = 'pages' | 'posts';
 
 /** Editor state a revision stores. */
 export interface RevisionData {

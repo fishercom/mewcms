@@ -25,7 +25,7 @@ export default function ContentTranslations({
     translations = [],
     editUrl,
 }: {
-    module: 'articles' | 'posts';
+    module: 'pages' | 'posts';
     translations?: ContentTranslation[];
     editUrl: (id: number) => string;
 }) {

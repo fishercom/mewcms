@@ -38,7 +38,7 @@ export default function AiDraftPanel({
     hasContent,
     onDraft,
 }: {
-    module: 'articles' | 'posts';
+    module: 'pages' | 'posts';
     langId?: number | null;
     schemaId?: number | null;
     hasContent: boolean;

@@ -12,9 +12,9 @@ import { Label } from '@/components/ui/label';
 import { useStarterLayout } from '@/hooks/use-starter-layout';
 import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
-import { JsonValue } from '@/types/models/cms-article';
+import { JsonValue } from '@/types/models/cms-page';
 import { CmsPost } from '@/types/models/cms-post';
-import { CmsSchema } from '@/types/models/cms-schema';
+import { CmsCustomField } from '@/types/models/cms-custom-field';
 import { CmsTag } from '@/types/models/cms-tag';
 import { usePage } from '@inertiajs/react';
 import { Calendar, Eye, FileText, Globe, Image as ImageIcon, Sliders, Trash2, User } from 'lucide-react';
@@ -27,10 +27,10 @@ interface Props {
     setData: (data: any) => void;
     errors: Record<string, string>;
     processing: boolean;
-    schemas: CmsSchema[];
+    schemas: CmsCustomField[];
     authors: { id: number; name: string; username: string }[];
     tags: CmsTag[];
-    schema: CmsSchema | null;
+    schema: CmsCustomField | null;
     onChangeSchema: (schemaId: number) => void;
     cptLabelSingular: string;
     /** The post type being edited; drives the URL prefix shown before the slug. */

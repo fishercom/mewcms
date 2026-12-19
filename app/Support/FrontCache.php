@@ -2,9 +2,9 @@
 
 namespace App\Support;
 
-use App\Models\CmsArticle;
 use App\Models\CmsConfig;
 use App\Models\CmsMenu;
+use App\Models\CmsPage;
 use App\Models\CmsPost;
 use App\Models\CmsTag;
 use Closure;
@@ -29,7 +29,7 @@ class FrontCache
     {
         return Cache::remember(self::key('shared'), self::ttl(...), fn (): array => [
             // Root navigation links (all published top-level pages)
-            'navigation' => CmsArticle::published()
+            'navigation' => CmsPage::published()
                 ->tap(fn ($query) => Locales::scope($query))
                 ->whereNull('parent_id')
                 ->orderBy('position')
@@ -46,7 +46,7 @@ class FrontCache
                 ->values()
                 ->all(),
             // Recent published articles (except home page)
-            'recentArticles' => CmsArticle::published()
+            'recentArticles' => CmsPage::published()
                 ->tap(fn ($query) => Locales::scope($query))
                 ->where('slug', '!=', 'home-page')
                 ->latest()
@@ -141,7 +141,7 @@ class FrontCache
      */
     public static function ttl(): int
     {
-        $next = collect([CmsArticle::class, CmsPost::class])
+        $next = collect([CmsPage::class, CmsPost::class])
             ->map(fn (string $model) => $model::query()
                 ->where('status', 'published')
                 ->where('active', true)

@@ -3,12 +3,12 @@
 use App\Blocks\BlockRegistry;
 use App\Blocks\FeaturesBlock;
 use App\Blocks\VideoBlock;
-use App\Models\CmsArticle;
+use App\Models\CmsPage;
 use App\Models\CmsForm;
 use App\Models\CmsLang;
 use App\Models\CmsMedia;
-use App\Models\CmsSchema;
-use App\Models\CmsSchemaGroup;
+use App\Models\CmsCustomField;
+use App\Models\CmsCustomFieldGroup;
 use App\Models\CmsSlide;
 use App\Models\CmsSlider;
 use App\Models\User;
@@ -20,15 +20,15 @@ use Inertia\Testing\AssertableInertia as Assert;
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    $group = CmsSchemaGroup::create(['name' => 'Default', 'layout' => 'layout', 'default' => 1, 'active' => 1]);
+    $group = CmsCustomFieldGroup::create(['name' => 'Default', 'layout' => 'layout', 'default' => 1, 'active' => 1]);
     $this->lang = CmsLang::create(['name' => 'Español', 'iso' => 'es', 'active' => 1]);
-    $this->schema = CmsSchema::create(['group_id' => $group->id, 'name' => 'Page', 'type' => 'PAGE', 'active' => 1, 'fields' => [], 'front_view' => 'front/templates/page']);
+    $this->schema = CmsCustomField::create(['group_id' => $group->id, 'name' => 'Page', 'type' => 'PAGE', 'active' => 1, 'fields' => [], 'front_view' => 'front/templates/page']);
     $this->admin = User::factory()->superAdmin()->create();
 });
 
-function blocksPage(array $blocks, string $slug = 'bloques'): CmsArticle
+function blocksPage(array $blocks, string $slug = 'bloques'): CmsPage
 {
-    return CmsArticle::create(['schema_id' => test()->schema->id, 'lang_id' => test()->lang->id, 'title' => 'Bloques', 'slug' => $slug, 'active' => 1, 'blocks' => $blocks]);
+    return CmsPage::create(['schema_id' => test()->schema->id, 'lang_id' => test()->lang->id, 'title' => 'Bloques', 'slug' => $slug, 'active' => 1, 'blocks' => $blocks]);
 }
 
 it('offers the same icons in PHP and React', function (): void {
@@ -140,11 +140,11 @@ it('renders sliders, forms and library images inside nested blocks', function ()
     ]);
 
     $this->get('/bloques')->assertOk()->assertInertia(fn (Assert $page): Assert => $page
-        ->where('article.blocks.0.data.slider.key', 'portada')
-        ->has('article.blocks.0.data.slider.slides', 1)
-        ->where('article.blocks.0.data.slider.slides.0.title', 'Activa')
-        ->where('article.blocks.1.data.columns.0.blocks.0.data.html', fn (string $html): bool => str_contains($html, 'alt="Foto del equipo"') && str_contains($html, 'srcset='))
-        ->where('article.blocks.2.data.embed', 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ')
+        ->where('page.blocks.0.data.slider.key', 'portada')
+        ->has('page.blocks.0.data.slider.slides', 1)
+        ->where('page.blocks.0.data.slider.slides.0.title', 'Activa')
+        ->where('page.blocks.1.data.columns.0.blocks.0.data.html', fn (string $html): bool => str_contains($html, 'alt="Foto del equipo"') && str_contains($html, 'srcset='))
+        ->where('page.blocks.2.data.embed', 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ')
         ->where('media', fn ($map): bool => ($map[$media->url]['alt'] ?? null) === 'Foto del equipo'));
 });
 

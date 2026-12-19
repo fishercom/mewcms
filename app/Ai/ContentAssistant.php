@@ -3,10 +3,10 @@
 namespace App\Ai;
 
 use App\Blocks\BlockRegistry;
-use App\Models\CmsArticle;
+use App\Models\CmsCustomField;
 use App\Models\CmsLang;
+use App\Models\CmsPage;
 use App\Models\CmsPost;
-use App\Models\CmsSchema;
 use App\Models\User;
 use App\Support\SeoAnalyzer;
 use App\Support\Themes;
@@ -47,7 +47,7 @@ class ContentAssistant
      * Three options each for the SEO title, meta description and slug.
      *
      * @param  array{id?: mixed, lang_id?: mixed, title?: ?string, content?: ?string, blocks?: mixed, metadata?: mixed}  $item
-     * @param  'articles'|'posts'  $module
+     * @param  'pages'|'posts'  $module
      * @return array{keyword: ?string, titles: list<string>, descriptions: list<string>, slugs: list<string>}
      *
      * @throws AiException
@@ -241,7 +241,7 @@ class ContentAssistant
     protected function draftTypes(mixed $schemaId): array
     {
         $types = self::DRAFT_TYPES;
-        $allowed = is_numeric($schemaId) ? CmsSchema::find($schemaId)?->allowed_blocks : null;
+        $allowed = is_numeric($schemaId) ? CmsCustomField::find($schemaId)?->allowed_blocks : null;
         if (is_array($allowed)) {
             $types = array_intersect($types, $allowed);
         }
@@ -419,7 +419,7 @@ class ContentAssistant
     {
         $settings = AiSettings::all();
         $language = is_numeric($langId) ? CmsLang::find($langId)?->name : null;
-        $pages = CmsArticle::query()->where('active', 1)->orderBy('id')->limit(15)->pluck('title')
+        $pages = CmsPage::query()->where('active', 1)->orderBy('id')->limit(15)->pluck('title')
             ->merge(CmsPost::query()->where('active', 1)->orderBy('id')->limit(10)->pluck('title'))
             ->filter()
             ->implode('; ');

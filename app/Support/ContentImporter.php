@@ -2,19 +2,19 @@
 
 namespace App\Support;
 
-use App\Models\CmsArticle;
 use App\Models\CmsBlockPattern;
 use App\Models\CmsConfig;
+use App\Models\CmsCustomField;
+use App\Models\CmsCustomFieldGroup;
 use App\Models\CmsForm;
 use App\Models\CmsFormField;
 use App\Models\CmsLang;
 use App\Models\CmsMedia;
 use App\Models\CmsMenu;
 use App\Models\CmsMenuItem;
+use App\Models\CmsPage;
 use App\Models\CmsPost;
 use App\Models\CmsPostType;
-use App\Models\CmsSchema;
-use App\Models\CmsSchemaGroup;
 use App\Models\CmsSite;
 use App\Models\CmsSlide;
 use App\Models\CmsSlider;
@@ -60,7 +60,7 @@ class ContentImporter
     /** @var array<string, CmsTag> */
     private array $tags = [];
 
-    /** @var array<string, CmsArticle> page slug => page */
+    /** @var array<string, CmsPage> page slug => page */
     private array $pages = [];
 
     /** @var list<CmsPost> */
@@ -154,7 +154,7 @@ class ContentImporter
             DB::table('cms_article_term')->whereIn('article_id', $articles)->delete();
             DB::table('cms_post_term')->whereIn('post_id', $posts)->delete();
             DB::table('cms_revisions')->where(fn ($query) => $query
-                ->where(fn ($q) => $q->where('revisionable_type', (new CmsArticle)->getMorphClass())->whereIn('revisionable_id', $articles))
+                ->where(fn ($q) => $q->where('revisionable_type', (new CmsPage)->getMorphClass())->whereIn('revisionable_id', $articles))
                 ->orWhere(fn ($q) => $q->where('revisionable_type', (new CmsPost)->getMorphClass())->whereIn('revisionable_id', $posts)))
                 ->delete();
             DB::table('cms_menu_items')->whereIn('menu_id', DB::table('cms_menus')->where('site_id', $site->id)->pluck('id'))->delete();
@@ -207,7 +207,7 @@ class ContentImporter
     }
 
     /**
-     * @return array<string, CmsArticle> page slug => page
+     * @return array<string, CmsPage> page slug => page
      */
     public function pages(): array
     {
@@ -344,16 +344,16 @@ class ContentImporter
      */
     private function importSchemas(): void
     {
-        $schemas = (array) ($this->data['schemas'] ?? []);
+        $schemas = (array) ($this->data['custom_fields'] ?? $this->data['schemas'] ?? []);
         if ($schemas === []) {
             return;
         }
 
-        $groupId = CmsSchemaGroup::orderByDesc('default')->orderBy('id')->value('id')
-            ?? CmsSchemaGroup::create(['name' => 'Templates', 'layout' => 'front', 'default' => true, 'active' => true])->id;
+        $groupId = CmsCustomFieldGroup::orderByDesc('default')->orderBy('id')->value('id')
+            ?? CmsCustomFieldGroup::create(['name' => 'Templates', 'layout' => 'front', 'default' => true, 'active' => true])->id;
 
         foreach ($schemas as $key => $schema) {
-            $model = CmsSchema::firstOrNew(['group_id' => $groupId, 'name' => $schema['name'] ?? Str::headline((string) $key)]);
+            $model = CmsCustomField::firstOrNew(['group_id' => $groupId, 'name' => $schema['name'] ?? Str::headline((string) $key)]);
             $model->fill([
                 'fields' => $schema['fields'] ?? [],
                 'front_view' => $schema['template'] ?? null,
@@ -474,7 +474,7 @@ class ContentImporter
     {
         $pages = (array) ($this->data['pages'] ?? []);
         foreach (array_values($pages) as $position => $page) {
-            $article = new CmsArticle([
+            $article = new CmsPage([
                 'schema_id' => isset($page['schema']) ? $this->schemaId($page['schema']) : null,
                 'parent_id' => isset($page['parent']) ? ($this->pages[$page['parent']]->id ?? null) : null,
                 'lang_id' => $langId,
@@ -617,7 +617,7 @@ class ContentImporter
         }
 
         // A field group the file does not define: one the CMS already has, by name or template
-        $id = CmsSchema::where('name', $key)->orWhere('front_view', $key)->value('id');
+        $id = CmsCustomField::where('name', $key)->orWhere('front_view', $key)->value('id');
         if (! $id) {
             throw new RuntimeException("The field group \"{$key}\" is not in the file's \"schemas\".");
         }

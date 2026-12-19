@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\CmsArticle;
+use App\Models\CmsPage;
 use App\Models\CmsLang;
 use App\Models\CmsRedirect;
 use App\Models\User;
@@ -15,9 +15,9 @@ beforeEach(function (): void {
     $this->admin = User::factory()->superAdmin()->create();
 });
 
-function uriPage(string $title, ?CmsArticle $parent = null, array $attributes = []): CmsArticle
+function uriPage(string $title, ?CmsPage $parent = null, array $attributes = []): CmsPage
 {
-    return CmsArticle::create(['lang_id' => test()->lang->id, 'title' => $title, 'parent_id' => $parent?->id, 'active' => true, ...$attributes]);
+    return CmsPage::create(['lang_id' => test()->lang->id, 'title' => $title, 'parent_id' => $parent?->id, 'active' => true, ...$attributes]);
 }
 
 it('builds the uri from the parent chain and keeps the slug as the last segment', function (): void {
@@ -113,7 +113,7 @@ it('resolves nested pages by uri only when every ancestor is published', functio
     $history = uriPage('Historia', $about);
     uriPage('Orígenes', $history);
 
-    $this->get('/nosotros/historia/origenes')->assertOk()->assertInertia(fn (Assert $p): Assert => $p->where('article.uri', 'nosotros/historia/origenes'));
+    $this->get('/nosotros/historia/origenes')->assertOk()->assertInertia(fn (Assert $p): Assert => $p->where('page.uri', 'nosotros/historia/origenes'));
     $this->get('/origenes')->assertNotFound();
 
     $about->update(['status' => 'draft']);
@@ -172,7 +172,7 @@ it('changes a page address from the editor and redirects the old one', function 
     $history = uriPage('Historia', $about);
 
     $this->actingAs($this->admin)
-        ->put("/admin/articles/{$about->id}", ['title' => 'Nosotros', 'slug' => 'Quiénes Somos', 'lang_id' => $this->lang->id, 'status' => 'published', 'active' => true])
+        ->put("/admin/pages/{$about->id}", ['title' => 'Nosotros', 'slug' => 'Quiénes Somos', 'lang_id' => $this->lang->id, 'status' => 'published', 'active' => true])
         ->assertSessionHasNoErrors();
 
     expect($about->fresh()->uri)->toBe('quienes-somos')

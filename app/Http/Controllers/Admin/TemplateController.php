@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\CmsSchema;
+use App\Models\CmsCustomField;
 use App\Support\Themes;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,7 +22,7 @@ class TemplateController extends Controller
      */
     public function index(Request $request): Response
     {
-        $templates = CmsSchema::getAvailableTemplates();
+        $templates = CmsCustomField::getAvailableTemplates();
 
         return Inertia::render('admin/templates/index', [
             'items' => $templates,
@@ -41,17 +41,17 @@ class TemplateController extends Controller
         $defaultBoilerplate = "import React from 'react';\n"
             ."import FrontLayout from '../layout';\n"
             ."import { Head } from '@inertiajs/react';\n"
-            ."import { CmsArticle } from '@/types/models/cms-article';\n\n"
+            ."import { CmsPage } from '@/types/models/cms-page';\n\n"
             ."interface Props {\n"
-            ."    article: CmsArticle;\n"
-            ."    navigation: Pick<CmsArticle, 'id' | 'title' | 'slug'>[];\n"
+            ."    page: CmsPage;\n"
+            ."    navigation: Pick<CmsPage, 'id' | 'title' | 'slug'>[];\n"
             ."}\n\n"
-            ."export default function CustomTemplate({ article, navigation }: Props) {\n"
+            ."export default function CustomTemplate({ page, navigation }: Props) {\n"
             ."    return (\n"
             ."        <FrontLayout navigation={navigation}>\n"
-            ."            <Head title={article.title} />\n"
+            ."            <Head title={page.title} />\n"
             ."            <div className=\"max-w-4xl mx-auto py-12 px-4 space-y-6\">\n"
-            ."                <h1 className=\"text-3xl font-extrabold tracking-tight sm:text-4xl capitalize\">{article.title}</h1>\n"
+            ."                <h1 className=\"text-3xl font-extrabold tracking-tight sm:text-4xl capitalize\">{page.title}</h1>\n"
             ."                <div className=\"prose dark:prose-invert max-w-none text-sm leading-relaxed\">\n"
             ."                    <p>Welcome to your new custom template!</p>\n"
             ."                </div>\n"
@@ -195,7 +195,7 @@ class TemplateController extends Controller
 
         // Check if any schema uses it
         $frontViewPath = 'front/templates/'.$baseName;
-        $inUse = CmsSchema::where('front_view', $frontViewPath)->exists();
+        $inUse = CmsCustomField::where('front_view', $frontViewPath)->exists();
         if ($inUse) {
             return back()->withErrors(['error' => __('Esta plantilla está en uso por un esquema y no se puede eliminar.')]);
         }

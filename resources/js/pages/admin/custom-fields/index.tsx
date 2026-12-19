@@ -1,4 +1,4 @@
-import { deleteSchema } from '@/services/schemas';
+import { deleteCustomField } from '@/services/custom-fields';
 import { router, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 
@@ -9,16 +9,16 @@ import { PaginationNav } from '@/components/ui/pagination-nav';
 import ModuleLayout from '@/layouts/module/layout';
 import { t } from '@/lib/i18n';
 import { Pagination } from '@/types';
-import { CmsSchema } from '@/types/models/cms-schema';
-import { CmsSchemaGroup } from '@/types/models/cms-schema-group';
+import { CmsCustomField } from '@/types/models/cms-custom-field';
+import { CmsCustomFieldGroup } from '@/types/models/cms-custom-field-group';
 import { Input } from '@headlessui/react';
 import { format } from 'date-fns';
 import { Check, ChevronDown, Edit, Plus, Search, Trash2 } from 'lucide-react';
 
 export default function Index() {
     const { items, groups, group_id, errors } = usePage<{
-        items: Pagination<CmsSchema>;
-        groups: CmsSchemaGroup[];
+        items: Pagination<CmsCustomField>;
+        groups: CmsCustomFieldGroup[];
         group_id: number;
         errors: Record<string, string>;
     }>().props;
@@ -26,7 +26,7 @@ export default function Index() {
 
     useEffect(() => {
         if (query.s) {
-            router.get(route('schemas.index'), query, {
+            router.get(route('custom-fields.index'), query, {
                 preserveState: true,
                 replace: true,
             });
@@ -38,8 +38,8 @@ export default function Index() {
         setQuery({ s: value });
     };
 
-    const deleteSchemaHandler = (id: number) => {
-        deleteSchema(id);
+    const deleteCustomFieldHandler = (id: number) => {
+        deleteCustomField(id);
     };
 
     return (
@@ -85,7 +85,7 @@ export default function Index() {
                                             <DropdownMenuItem key={e.id} asChild>
                                                 <Button
                                                     className="block w-full"
-                                                    onClick={() => router.visit(route('schemas.index', { group_id: e.id }))}
+                                                    onClick={() => router.visit(route('custom-fields.index', { group_id: e.id }))}
                                                     variant="ghost"
                                                 >
                                                     {e.name}
@@ -99,7 +99,7 @@ export default function Index() {
                     </div>
                     <div className="flex w-full justify-end md:w-auto">
                         <Button
-                            onClick={() => router.visit(route('schemas.create', { group_id: group_id }))}
+                            onClick={() => router.visit(route('custom-fields.create', { group_id: group_id }))}
                             className="bg-primary text-primary-foreground hover:bg-primary/90 flex items-center gap-1.5"
                         >
                             <Plus className="h-4 w-4" />
@@ -130,11 +130,11 @@ export default function Index() {
                             </tr>
                         </thead>
                         <tbody>
-                            {items.data.map((item: CmsSchema) => {
+                            {items.data.map((item: CmsCustomField) => {
                                 return (
                                     <tr key={item.id} className="border-b">
                                         <th scope="row" className="text-foreground px-4 py-3 font-medium whitespace-nowrap">
-                                            <a href={route('schemas.edit', item.id)} className="hover:underline">
+                                            <a href={route('custom-fields.edit', item.id)} className="hover:underline">
                                                 {item.name}
                                             </a>
                                         </th>
@@ -153,7 +153,7 @@ export default function Index() {
                                                 variant="outline"
                                                 size="sm"
                                                 className="flex h-8 items-center gap-1 px-2.5"
-                                                onClick={() => router.visit(route('schemas.edit', item.id))}
+                                                onClick={() => router.visit(route('custom-fields.edit', item.id))}
                                             >
                                                 <Edit className="h-3.5 w-3.5" />
                                                 <span>{t('Editar')}</span>
@@ -162,11 +162,11 @@ export default function Index() {
                                             <Button
                                                 variant="ghost"
                                                 size="sm"
-                                                disabled={item.articles_count !== undefined && item.articles_count > 0}
+                                                disabled={item.pages_count !== undefined && item.pages_count > 0}
                                                 className="text-destructive hover:bg-destructive/10 hover:text-destructive disabled:text-muted-foreground flex h-8 items-center gap-1 px-2.5 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
-                                                onClick={() => deleteSchemaHandler(item.id)}
+                                                onClick={() => deleteCustomFieldHandler(item.id)}
                                                 title={
-                                                    item.articles_count !== undefined && item.articles_count > 0
+                                                    item.pages_count !== undefined && item.pages_count > 0
                                                         ? t('No se puede eliminar porque está asignado a uno o más artículos')
                                                         : t('Eliminar campo personalizado')
                                                 }

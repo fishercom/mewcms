@@ -6,15 +6,15 @@ import { MediaImage } from '@/components/media-image';
 import { localePath } from '@/lib/locale-path';
 import { tagUrl } from '@/lib/tag-url';
 import { useTexts } from '@/lib/theme-texts';
-import { CmsArticle } from '@/types/models/cms-article';
+import { CmsPage } from '@/types/models/cms-page';
 import { Head, Link } from '@inertiajs/react';
 import { ArrowRight } from 'lucide-react';
 import { PageHero } from '../components/post-card';
 import FrontLayout from '../layout';
 
 interface PageProps {
-    article: CmsArticle;
-    navigation: Pick<CmsArticle, 'id' | 'title' | 'slug'>[];
+    page: CmsPage;
+    navigation: Pick<CmsPage, 'id' | 'title' | 'slug'>[];
 }
 
 const isImageUrl = (value: string) => /\.(jpe?g|gif|png|webp|avif|svg)(\?|$)/i.test(value) && (value.startsWith('http') || value.startsWith('/'));
@@ -92,17 +92,17 @@ function CustomFields({ meta }: { meta: Record<string, unknown> }) {
     );
 }
 
-export default function Page({ article, navigation }: PageProps) {
+export default function Page({ page, navigation }: PageProps) {
     const { t } = useTexts();
-    const tags = article.tags ?? [];
+    const tags = page.tags ?? [];
     const childUrl = (item: { url?: string; slug: string }) => item.url ?? localePath('/' + item.slug);
 
     return (
         <FrontLayout navigation={navigation}>
-            <Head title={article.title} />
+            <Head title={page.title} />
 
             <div className="space-y-12">
-                <PageHero eyebrow={article.parent?.title} title={article.title} text={article.excerpt}>
+                <PageHero eyebrow={page.parent?.title} title={page.title} text={page.excerpt}>
                     {tags.length > 0 && (
                         <div className="flex flex-wrap gap-2 pt-2">
                             {tags.map((tag) => (
@@ -118,22 +118,22 @@ export default function Page({ article, navigation }: PageProps) {
                     )}
                 </PageHero>
 
-                {article.featured_image && (
+                {page.featured_image && (
                     <div className="aspect-video overflow-hidden rounded-[2rem] md:aspect-[21/9]">
-                        <MediaImage src={article.featured_image} fallbackAlt={article.title} loading="eager" className="h-full w-full object-cover" />
+                        <MediaImage src={page.featured_image} fallbackAlt={page.title} loading="eager" className="h-full w-full object-cover" />
                     </div>
                 )}
 
                 <div className="mx-auto max-w-4xl space-y-12">
-                    <Blocks blocks={article.blocks} html={article.content} className="space-y-12" textClassName="*:prose-lg leading-relaxed" />
+                    <Blocks blocks={page.blocks} html={page.content} className="space-y-12" textClassName="*:prose-lg leading-relaxed" />
 
-                    <CustomFields meta={(article.metadata || {}) as Record<string, unknown>} />
+                    <CustomFields meta={(page.metadata || {}) as Record<string, unknown>} />
 
-                    {article.children?.length ? (
+                    {page.children?.length ? (
                         <section className="space-y-5 border-t border-(--theme-line) pt-10">
                             <h2 className="text-2xl font-bold tracking-tight">{t('page.children')}</h2>
                             <ul className="grid gap-4 sm:grid-cols-2">
-                                {article.children.map((child) => (
+                                {page.children.map((child) => (
                                     <li key={child.id}>
                                         <Link
                                             href={childUrl(child)}

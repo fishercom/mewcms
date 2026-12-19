@@ -6,7 +6,7 @@ import FormLayout from '@/layouts/module/Form';
 import ModuleLayout from '@/layouts/module/layout';
 import { t } from '@/lib/i18n';
 import { createMenuItem, deleteMenuItem, updateMenu } from '@/services/menus';
-import { CmsArticle } from '@/types/models/cms-article';
+import { CmsPage } from '@/types/models/cms-page';
 import { CmsMenu, CmsMenuItem, CmsMenuItemForm } from '@/types/models/cms-menu';
 import { Link, usePage } from '@inertiajs/react';
 import axios from 'axios';
@@ -17,7 +17,7 @@ import MenuFormFields from './partials/fields';
 
 interface PageProps {
     item: CmsMenu;
-    articles: CmsArticle[];
+    articles: CmsPage[];
     [key: string]: unknown;
 }
 

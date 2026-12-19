@@ -1,7 +1,7 @@
 import { LanguageFilter } from '@/components/language-switcher';
 import { useEffect, useState } from 'react';
 
-import { deleteArticle, getArticles } from '@/services/articles';
+import { deletePage, getPages } from '@/services/pages';
 import { router, usePage } from '@inertiajs/react';
 
 import {
@@ -20,16 +20,16 @@ import { PaginationNav } from '@/components/ui/pagination-nav';
 import ModuleLayout from '@/layouts/module/layout';
 import { t } from '@/lib/i18n';
 import { Pagination } from '@/types';
-import { CmsArticle } from '@/types/models/cms-article';
+import { CmsPage } from '@/types/models/cms-page';
 import { Input } from '@headlessui/react';
 import { format } from 'date-fns';
 import { Check, ChevronDown, ChevronRight, Edit, FileText, ListOrdered, Plus, Search, Trash2 } from 'lucide-react';
-import SortableArticlesModal from './partials/SortableArticlesModal';
+import SortablePagesModal from './partials/SortablePagesModal';
 
 export default function Index() {
     const { items, paging, filters, trashCount } = usePage<{
-        items: CmsArticle[];
-        paging: Pagination<CmsArticle>;
+        items: CmsPage[];
+        paging: Pagination<CmsPage>;
         filters: { s?: string; trash?: string };
         trashCount: number;
     }>().props;
@@ -43,7 +43,7 @@ export default function Index() {
         setCollapsedPageIds((prev) => (prev.includes(id) ? prev.filter((pId) => pId !== id) : [...prev, id]));
     };
 
-    const isRowVisible = (item: CmsArticle) => {
+    const isRowVisible = (item: CmsPage) => {
         let current = item;
         while (current.parent_id) {
             if (collapsedPageIds.includes(current.parent_id)) {
@@ -58,18 +58,18 @@ export default function Index() {
 
     const handleCloseSortableModal = () => {
         setSortableModalOpen(false);
-        getArticles({ ...query, trash: trash ? 1 : undefined });
+        getPages({ ...query, trash: trash ? 1 : undefined });
     };
 
     useEffect(() => {
         if (query.s) {
-            getArticles({ ...query, trash: trash ? 1 : undefined });
+            getPages({ ...query, trash: trash ? 1 : undefined });
         }
     }, [query, trash]);
 
     const handleTrashToggle = (showTrash: boolean) => {
         selection.clear();
-        getArticles({ s: query.s || undefined, trash: showTrash ? 1 : undefined });
+        getPages({ s: query.s || undefined, trash: showTrash ? 1 : undefined });
     };
 
     const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -77,12 +77,12 @@ export default function Index() {
         setQuery({ s: value });
     };
 
-    const deleteArticleHandler = (id: number) => {
-        deleteArticle(id);
+    const deletePageHandler = (id: number) => {
+        deletePage(id);
     };
 
     const handleCreateClick = () => {
-        router.visit(route('articles.create'));
+        router.visit(route('pages.create'));
     };
 
     return (
@@ -124,7 +124,7 @@ export default function Index() {
                     </div>
                 </div>
 
-                <BulkActionsBar routeName="articles.bulk" selected={selection.selected} trash={trash} onClear={selection.clear} />
+                <BulkActionsBar routeName="pages.bulk" selected={selection.selected} trash={trash} onClear={selection.clear} />
 
                 <div>
                     <div className="overflow-x-auto">
@@ -157,7 +157,7 @@ export default function Index() {
                             </thead>
                             <tbody>
                                 {paging.data.length > 0 ? (
-                                    paging.data.map((item: CmsArticle) => {
+                                    paging.data.map((item: CmsPage) => {
                                         if (!trash && !isRowVisible(item)) {
                                             return null;
                                         }
@@ -243,14 +243,14 @@ export default function Index() {
                                                 </td>
                                                 <td className="px-4 py-3">
                                                     {trash ? (
-                                                        <TrashRowActions routeName="articles.bulk" id={item.id} />
+                                                        <TrashRowActions routeName="pages.bulk" id={item.id} />
                                                     ) : (
                                                         <div className="flex items-center justify-end gap-2">
                                                             <Button
                                                                 variant="outline"
                                                                 size="sm"
                                                                 className="flex h-8 items-center gap-1 px-2.5"
-                                                                onClick={() => router.visit(route('articles.edit', item.id))}
+                                                                onClick={() => router.visit(route('pages.edit', item.id))}
                                                             >
                                                                 <Edit className="h-3.5 w-3.5" />
                                                                 <span>{t('Editar')}</span>
@@ -260,7 +260,7 @@ export default function Index() {
                                                                 variant="ghost"
                                                                 size="sm"
                                                                 className="text-destructive hover:bg-destructive/10 hover:text-destructive flex h-8 items-center gap-1 px-2.5"
-                                                                onClick={() => deleteArticleHandler(item.id)}
+                                                                onClick={() => deletePageHandler(item.id)}
                                                             >
                                                                 <Trash2 className="h-3.5 w-3.5" />
                                                                 <span>{t('Eliminar')}</span>
@@ -298,7 +298,7 @@ export default function Index() {
                                                         !query.s
                                                             ? {
                                                                   label: t('Crear Primera Página'),
-                                                                  href: route('articles.create'),
+                                                                  href: route('pages.create'),
                                                                   icon: Plus,
                                                               }
                                                             : undefined
@@ -315,7 +315,7 @@ export default function Index() {
 
                 {paging.links && <PaginationNav data={paging} />}
             </div>
-            <SortableArticlesModal isOpen={isSortableModalOpen} onClose={handleCloseSortableModal} articles={items} />
+            <SortablePagesModal isOpen={isSortableModalOpen} onClose={handleCloseSortableModal} pages={items} />
         </ModuleLayout>
     );
 }

@@ -8,9 +8,9 @@ use App\Http\Controllers\Admin\Concerns\ContentLanguage;
 use App\Http\Controllers\Admin\Concerns\TranslatesContent;
 use App\Http\Controllers\Controller;
 use App\Models\CmsBlockPattern;
+use App\Models\CmsCustomField;
 use App\Models\CmsPost;
 use App\Models\CmsPostType;
-use App\Models\CmsSchema;
 use App\Models\CmsTag;
 use App\Models\User;
 use App\Support\ContentVersions;
@@ -81,7 +81,7 @@ class PostController extends Controller
 
     public function create(Request $request): Response
     {
-        $schemas = CmsSchema::where('active', 1)->get(['id', 'name']);
+        $schemas = CmsCustomField::where('active', 1)->get(['id', 'name']);
         $authors = User::where('active', 1)->get(['id', 'name', 'username']);
 
         $cpt = null;
@@ -94,7 +94,7 @@ class PostController extends Controller
         }
 
         $schemaId = $request->get('schema_id', $defaultSchemaId);
-        $schema = $schemaId ? CmsSchema::find($schemaId) : null;
+        $schema = $schemaId ? CmsCustomField::find($schemaId) : null;
 
         $args = [
             'id' => null,
@@ -175,11 +175,11 @@ class PostController extends Controller
         // The editor works in the post's language
         $this->editIn($request, $item->lang_id);
 
-        $schemas = CmsSchema::where('active', 1)->get(['id', 'name']);
+        $schemas = CmsCustomField::where('active', 1)->get(['id', 'name']);
         $authors = User::where('active', 1)->get(['id', 'name', 'username']);
 
         $schemaId = $request->get('schema_id', $item->schema_id);
-        $schema = $schemaId ? CmsSchema::find($schemaId) : null;
+        $schema = $schemaId ? CmsCustomField::find($schemaId) : null;
 
         $cpt = null;
         if ($this->post_type !== 'post') {

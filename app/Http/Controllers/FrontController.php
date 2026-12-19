@@ -3,9 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Blocks\BlockRegistry;
-use App\Models\CmsArticle;
 use App\Models\CmsForm;
 use App\Models\CmsFormField;
+use App\Models\CmsPage;
 use App\Models\CmsPost;
 use App\Models\CmsPostType;
 use App\Models\CmsRegister;
@@ -64,30 +64,30 @@ class FrontController extends Controller
             $inSiteLang = fn ($query) => $siteLang ? Locales::scope($query)->orderByRaw('lang_id = ? desc', [$siteLang]) : $query;
 
             // Find the Home page article
-            $article = CmsArticle::whereHas('schema', function ($query): void {
+            $article = CmsPage::whereHas('schema', function ($query): void {
                 $query->whereIn('type', ['HOME', 'PAGE']);
             })->where('slug', 'home')->published()->tap($inSiteLang)->first();
 
             if (! $article) {
-                $article = CmsArticle::whereHas('schema', function ($query): void {
+                $article = CmsPage::whereHas('schema', function ($query): void {
                     $query->where('type', 'HOME');
                 })->published()->tap($inSiteLang)->first();
             }
 
             // Fallback to first published article if still not found
             if (! $article) {
-                $article = CmsArticle::published()->tap(fn ($query) => Locales::scope($query))->orderBy('position')->first();
+                $article = CmsPage::published()->tap(fn ($query) => Locales::scope($query))->orderBy('position')->first();
             }
         } else {
             // Pages are found by their full path
             $uri = trim($slug, '/');
-            $article = CmsArticle::where('uri', $uri)->published()->tap(fn ($query) => Locales::scope($query))->first();
+            $article = CmsPage::where('uri', $uri)->published()->tap(fn ($query) => Locales::scope($query))->first();
 
             // Every page above it must be published too (one query for all ancestors)
             $segments = explode('/', $uri);
             if ($article && count($segments) > 1) {
                 $ancestors = collect(range(1, count($segments) - 1))->map(fn (int $depth): string => implode('/', array_slice($segments, 0, $depth)));
-                if (CmsArticle::published()->where('lang_id', $article->lang_id)->whereIn('uri', $ancestors)->count() !== $ancestors->count()) {
+                if (CmsPage::published()->where('lang_id', $article->lang_id)->whereIn('uri', $ancestors)->count() !== $ancestors->count()) {
                     $article = null;
                 }
             }
@@ -137,7 +137,7 @@ class FrontController extends Controller
      */
     protected function previewArticle(array $data): Response
     {
-        $article = ! empty($data['id']) ? CmsArticle::withTrashed()->findOrFail($data['id']) : new CmsArticle;
+        $article = ! empty($data['id']) ? CmsPage::withTrashed()->findOrFail($data['id']) : new CmsPage;
         $article->forceFill([
             ...$this->previewFields($data, ['title', 'excerpt', 'featured_image', 'schema_id', 'parent_id', 'status', 'published_at']),
             ...$this->previewContent($data),
@@ -211,7 +211,7 @@ class FrontController extends Controller
      * Render a page with the template of its schema. Also used by the editor preview,
      * with an unsaved article.
      */
-    public function renderArticle(CmsArticle $article): Response
+    public function renderArticle(CmsPage $article): Response
     {
 
         // Get template name from schema
@@ -274,7 +274,7 @@ class FrontController extends Controller
         $postLists = PostLists::resolve($article->schema?->fields, is_array($metadata) ? $metadata : []);
 
         return Inertia::render($template, [
-            'article' => $article,
+            'page' => $article,
             // Templates may list the recent posts, so their featured images get srcsets too
             'media' => $this->mediaFor($article, $article->metadata)
                 + MediaLibrary::lookup(collect($pageSliders)->push($slider)->filter()->flatMap(fn (CmsSlider $item) => $item->slides->flatMap(fn ($slide) => [$slide->image_url, $slide->image_mobile_url, $slide->secondary_image_url]))->filter()->unique()->values())
@@ -296,7 +296,7 @@ class FrontController extends Controller
         $tag = CmsTag::where('slug', $slug)->where('active', true)->firstOrFail();
 
         $pages = $tag->articles()->published()->tap(fn ($query) => Locales::scope($query))->latest('cms_articles.published_at')->get()
-            ->map(fn (CmsArticle $article): array => [
+            ->map(fn (CmsPage $article): array => [
                 'id' => 'page-'.$article->id,
                 'type' => 'Página',
                 'title' => $article->title,
@@ -620,7 +620,7 @@ class FrontController extends Controller
 
         if (! empty($query)) {
             // 1. Search in Articles (Pages)
-            $articles = CmsArticle::published()
+            $articles = CmsPage::published()
                 ->tap(fn ($query) => Locales::scope($query))
                 ->where('slug', '!=', 'home-page')
                 ->where(function ($q) use ($cleanQuery): void {
@@ -734,7 +734,7 @@ class FrontController extends Controller
         ];
 
         // 2. Add Pages (Articles)
-        $articles = CmsArticle::published()->tap(fn ($query) => Locales::scope($query))->where('slug', '!=', 'home-page')->get();
+        $articles = CmsPage::published()->tap(fn ($query) => Locales::scope($query))->where('slug', '!=', 'home-page')->get();
         foreach ($articles as $art) {
             // The home page is already listed as the site root
             if ($art->path() === '/') {

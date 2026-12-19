@@ -42,6 +42,6 @@ test('registered users get no admin access', function (): void {
     expect(User::first()->profile_id)->toBeNull();
 
     $this->get('/admin')->assertForbidden();
-    $this->get('/admin/articles')->assertForbidden();
+    $this->get('/admin/pages')->assertForbidden();
     $this->get('/laravel-filemanager/jsonitems?type=Images&working_dir=/')->assertForbidden();
 });

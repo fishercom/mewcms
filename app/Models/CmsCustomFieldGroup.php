@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class CmsSchemaGroup extends Model
+class CmsCustomFieldGroup extends Model
 {
     protected $table = 'cms_schema_groups';
 

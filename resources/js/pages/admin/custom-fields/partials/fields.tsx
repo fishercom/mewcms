@@ -2,23 +2,23 @@ import { type BlockDefinition } from '@/blocks/types';
 import BlockEditor from '@/components/block-editor';
 import InputError from '@/components/input-error';
 import { Checkbox } from '@/components/ui/checkbox';
-import { CmsSchemaForm } from '@/types/models/cms-schema';
+import { CmsCustomFieldForm } from '@/types/models/cms-custom-field';
 
 import CustomFieldManager from '@/components/custom-field-manager';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { t } from '@/lib/i18n';
-import { CmsSchemaGroup } from '@/types/models/cms-schema-group';
+import { CmsCustomFieldGroup } from '@/types/models/cms-custom-field-group';
 import { usePage } from '@inertiajs/react';
 import { DynamicIcon, type IconName } from 'lucide-react/dynamic';
 
 interface Props {
-    data: CmsSchemaForm;
-    setData: (data: CmsSchemaForm) => void;
+    data: CmsCustomFieldForm;
+    setData: (data: CmsCustomFieldForm) => void;
     errors: Record<string, string>;
     processing: boolean;
-    groups: CmsSchemaGroup[];
+    groups: CmsCustomFieldGroup[];
     templates?: { name: string; value: string }[];
 }
 

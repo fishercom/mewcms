@@ -2,10 +2,10 @@
 
 namespace App\Support;
 
-use App\Models\CmsArticle;
 use App\Models\CmsLang;
 use App\Models\CmsMenu;
 use App\Models\CmsMenuItem;
+use App\Models\CmsPage;
 use Closure;
 
 /**
@@ -60,7 +60,7 @@ class MenuCopier
     /**
      * The version of $page in $lang, if it has one.
      */
-    public static function versionIn(CmsArticle $page, CmsLang $lang): ?CmsArticle
+    public static function versionIn(CmsPage $page, CmsLang $lang): ?CmsPage
     {
         return Locales::forContent($page->lang_id)?->id === $lang->id ? $page : $page->translationIn($lang->id);
     }

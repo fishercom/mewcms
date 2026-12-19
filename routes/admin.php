@@ -1,22 +1,22 @@
 <?php
 
 use App\Http\Controllers\Admin\AiController;
-use App\Http\Controllers\Admin\ArticleController;
 use App\Http\Controllers\Admin\BlockPatternController;
 use App\Http\Controllers\Admin\BlockPreviewController;
 use App\Http\Controllers\Admin\ContentRevisionController;
+use App\Http\Controllers\Admin\CustomFieldController;
 use App\Http\Controllers\Admin\FormController;
 use App\Http\Controllers\Admin\LangController;
 use App\Http\Controllers\Admin\LayoutController;
 use App\Http\Controllers\Admin\LogController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\MenuController;
+use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\PostController;
 use App\Http\Controllers\Admin\PostTypeController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\RedirectController;
 use App\Http\Controllers\Admin\RegisterController;
-use App\Http\Controllers\Admin\SchemaController;
 use App\Http\Controllers\Admin\SeoReviewController;
 use App\Http\Controllers\Admin\SiteController;
 use App\Http\Controllers\Admin\SiteLanguageController;
@@ -50,8 +50,8 @@ Route::middleware(['auth', 'admin.permission:sites'])->prefix('admin/sites/theme
 
 Route::middleware(['auth', 'admin.permission'])->prefix('admin')->group(function (): void {
 
-    Route::get('schemas/root', [SchemaController::class, 'root'])->name('schemas.root');
-    Route::get('schemas/{schema}/children', [SchemaController::class, 'children'])->name('schemas.children');
+    Route::get('custom-fields/root', [CustomFieldController::class, 'root'])->name('custom-fields.root');
+    Route::get('custom-fields/{custom_field}/children', [CustomFieldController::class, 'children'])->name('custom-fields.children');
 
     Route::resource('profiles', ProfileController::class);
     Route::resource('users', UserController::class);
@@ -79,11 +79,11 @@ Route::middleware(['auth', 'admin.permission'])->prefix('admin')->group(function
     Route::post('sites/{site}/languages/{lang}/step', [SiteLanguageController::class, 'step'])->whereNumber(['site', 'lang'])->name('sites.languages.step');
     Route::post('sites/{site}/languages/{lang}/publish', [SiteLanguageController::class, 'publish'])->whereNumber(['site', 'lang'])->name('sites.languages.publish');
     Route::resource('sites', SiteController::class);
-    Route::resource('schemas', SchemaController::class);
+    Route::resource('custom-fields', CustomFieldController::class);
     Route::resource('forms', FormController::class);
     Route::resource('registers', RegisterController::class);
     // Revisions, autosave and preview of pages and posts (permissions follow each module)
-    foreach (['articles', 'posts'] as $contentModule) {
+    foreach (['pages', 'posts'] as $contentModule) {
         Route::prefix($contentModule)->name($contentModule.'.')->group(function () use ($contentModule): void {
             Route::post('preview', [ContentRevisionController::class, 'preview'])->name('preview')->defaults('module', $contentModule);
             Route::post('seo-review', [SeoReviewController::class, 'review'])->name('seo-review')->defaults('module', $contentModule);
@@ -95,11 +95,11 @@ Route::middleware(['auth', 'admin.permission'])->prefix('admin')->group(function
         });
     }
 
-    Route::post('articles/bulk', [ArticleController::class, 'bulk'])->name('articles.bulk');
-    Route::post('articles/{article}/translate/{lang}', [ArticleController::class, 'translate'])->whereNumber(['article', 'lang'])->name('articles.translate');
-    Route::post('articles/{article}/listing', [ArticleController::class, 'listing'])->whereNumber('article')->name('articles.listing');
-    Route::resource('articles', ArticleController::class);
-    Route::post('articles/sort', [ArticleController::class, 'sort'])->name('articles.sort');
+    Route::post('pages/bulk', [PageController::class, 'bulk'])->name('pages.bulk');
+    Route::post('pages/{page}/translate/{lang}', [PageController::class, 'translate'])->whereNumber(['page', 'lang'])->name('pages.translate');
+    Route::post('pages/{page}/listing', [PageController::class, 'listing'])->whereNumber('page')->name('pages.listing');
+    Route::resource('pages', PageController::class);
+    Route::post('pages/sort', [PageController::class, 'sort'])->name('pages.sort');
     Route::post('tags/quick', [TagController::class, 'quickStore'])->name('tags.quick');
     Route::resource('tags', TagController::class)->only(['index', 'store', 'update', 'destroy']);
 

@@ -6,7 +6,7 @@ import FormLayout from '@/layouts/module/Form';
 import ModuleLayout from '@/layouts/module/layout';
 import { t } from '@/lib/i18n';
 import { CmsPost, CmsPostType } from '@/types/models/cms-post';
-import { CmsSchema } from '@/types/models/cms-schema';
+import { CmsCustomField } from '@/types/models/cms-custom-field';
 import { CmsTag } from '@/types/models/cms-tag';
 import { Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
@@ -36,8 +36,8 @@ function EditForm() {
         translations = [],
     } = usePage<{
         item: CmsPost & { tag_ids?: number[] };
-        schema: CmsSchema | null;
-        schemas: CmsSchema[];
+        schema: CmsCustomField | null;
+        schemas: CmsCustomField[];
         authors: { id: number; name: string; username: string }[];
         tags: CmsTag[];
         cpt: CmsPostType | null;
@@ -65,7 +65,7 @@ function EditForm() {
         tag_ids: item.tag_ids || [],
     });
     const [data, setData] = useState(initial);
-    const [activeSchema, setActiveSchema] = useState<CmsSchema | null>(schema);
+    const [activeSchema, setActiveSchema] = useState<CmsCustomField | null>(schema);
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [processing, setProcessing] = useState(false);
 

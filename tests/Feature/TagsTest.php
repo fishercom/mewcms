@@ -1,7 +1,7 @@
 <?php
 
 use App\Models\AdmLog;
-use App\Models\CmsArticle;
+use App\Models\CmsPage;
 use App\Models\CmsLang;
 use App\Models\CmsPost;
 use App\Models\CmsTag;
@@ -17,9 +17,9 @@ beforeEach(function (): void {
     $this->admin = User::factory()->superAdmin()->create();
 });
 
-function tagPage(array $attributes = []): CmsArticle
+function tagPage(array $attributes = []): CmsPage
 {
-    return CmsArticle::create(['lang_id' => test()->lang->id, 'title' => 'Page', 'active' => true, ...$attributes]);
+    return CmsPage::create(['lang_id' => test()->lang->id, 'title' => 'Page', 'active' => true, ...$attributes]);
 }
 
 function tagPost(array $attributes = []): CmsPost
@@ -91,7 +91,7 @@ it('quick-creates tags from the editors, reusing existing names', function (): v
 
 it('requires the manage permission on tags to create them', function (): void {
     $editor = User::factory()->create();
-    grantPermissions($editor, ['articles' => 'administrar', 'tags' => 'listar']);
+    grantPermissions($editor, ['pages' => 'administrar', 'tags' => 'listar']);
 
     $this->actingAs($editor)->postJson('/admin/tags/quick', ['name' => 'Nope'])->assertForbidden();
     $this->actingAs($editor)->post('/admin/tags', ['name' => 'Nope'])->assertForbidden();
@@ -111,14 +111,14 @@ it('saves the tags chosen in the page editor', function (): void {
     [$a, $b] = [CmsTag::create(['name' => 'A']), CmsTag::create(['name' => 'B'])];
 
     $this->actingAs($this->admin)
-        ->post('/admin/articles', ['title' => 'Tagged page', 'lang_id' => $this->lang->id, 'status' => 'published', 'active' => true, 'tag_ids' => [$a->id, $b->id]])
+        ->post('/admin/pages', ['title' => 'Tagged page', 'lang_id' => $this->lang->id, 'status' => 'published', 'active' => true, 'tag_ids' => [$a->id, $b->id]])
         ->assertRedirect();
-    $page = CmsArticle::where('title', 'Tagged page')->firstOrFail();
+    $page = CmsPage::where('title', 'Tagged page')->firstOrFail();
     expect($page->tags->pluck('id')->sort()->values()->all())->toBe([$a->id, $b->id]);
 
     // Saving without tags clears them
     $this->actingAs($this->admin)
-        ->put("/admin/articles/{$page->id}", ['title' => 'Tagged page', 'lang_id' => $this->lang->id, 'status' => 'published', 'active' => true])
+        ->put("/admin/pages/{$page->id}", ['title' => 'Tagged page', 'lang_id' => $this->lang->id, 'status' => 'published', 'active' => true])
         ->assertRedirect();
     expect($page->tags()->count())->toBe(0);
 });

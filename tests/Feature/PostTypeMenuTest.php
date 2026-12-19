@@ -10,7 +10,7 @@ uses(RefreshDatabase::class);
 beforeEach(function (): void {
     // As the installer creates them
     $this->content = AdmMenu::forceCreate(['name' => 'Contenido', 'position' => 1, 'visible' => true]);
-    foreach ([['Páginas', '/admin/articles', 'articles.index'], ['Posts', '/admin/posts', 'posts.index'], ['Etiquetas', '/admin/tags', 'tags.index']] as $i => [$name, $url, $route]) {
+    foreach ([['Páginas', '/admin/pages', 'pages.index'], ['Posts', '/admin/posts', 'posts.index'], ['Etiquetas', '/admin/tags', 'tags.index']] as $i => [$name, $url, $route]) {
         $module = new AdmModule(['name' => $name, 'url' => $url, 'route' => $route, 'visible' => true]);
         $module->menu_id = $this->content->id;
         $module->position = $i + 1;

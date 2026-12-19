@@ -1,13 +1,13 @@
 <?php
 
 use App\Blocks\BlockRegistry;
-use App\Models\CmsArticle;
+use App\Models\CmsPage;
 use App\Models\CmsConfig;
 use App\Models\CmsLang;
 use App\Models\CmsPost;
 use App\Models\CmsPostType;
-use App\Models\CmsSchema;
-use App\Models\CmsSchemaGroup;
+use App\Models\CmsCustomField;
+use App\Models\CmsCustomFieldGroup;
 use App\Models\CmsSite;
 use App\Models\User;
 use App\Support\ListingPages;
@@ -22,9 +22,9 @@ beforeEach(function (): void {
     $this->user = User::factory()->superAdmin()->create();
     $this->lang = CmsLang::create(['name' => 'Español', 'iso' => 'es', 'active' => true]);
     $this->type = CmsPostType::create(['name' => 'Productos', 'singular_name' => 'Producto', 'slug' => 'productos', 'active' => true]);
-    $group = CmsSchemaGroup::create(['name' => 'Default', 'layout' => 'layout', 'default' => 1, 'active' => 1]);
+    $group = CmsCustomFieldGroup::create(['name' => 'Default', 'layout' => 'layout', 'default' => 1, 'active' => 1]);
     // A template with a "Lista de posts" field
-    $this->listSchema = CmsSchema::create(['group_id' => $group->id, 'name' => 'Listado', 'type' => 'PAGE', 'active' => 1, 'front_view' => 'front/templates/page', 'fields' => [
+    $this->listSchema = CmsCustomField::create(['group_id' => $group->id, 'name' => 'Listado', 'type' => 'PAGE', 'active' => 1, 'front_view' => 'front/templates/page', 'fields' => [
         ['key' => 'list', 'label' => 'Lista', 'type' => 'posts', 'post_type' => 'post'],
     ]]);
     $this->catalog = listingPage('Nuestros productos', 'nuestros-productos', ['list' => ['post_type' => 'productos', 'limit' => 50]], [
@@ -32,9 +32,9 @@ beforeEach(function (): void {
     ]);
 });
 
-function listingPage(string $title, string $slug, array $metadata = [], array $attributes = []): CmsArticle
+function listingPage(string $title, string $slug, array $metadata = [], array $attributes = []): CmsPage
 {
-    return CmsArticle::create([
+    return CmsPage::create([
         'schema_id' => test()->listSchema->id, 'lang_id' => test()->lang->id, 'title' => $title, 'slug' => $slug,
         'metadata' => $metadata, 'active' => true, ...$attributes,
     ]);
@@ -77,7 +77,7 @@ it('finds a theme block that lists posts, also inside columns', function (): voi
     try {
         $site = CmsSite::create(['name' => 'B', 'domains' => ['b.test'], 'theme' => 'velvet', 'lang_id' => $this->lang->id, 'active' => true]);
         Sites::as($site, function (): void {
-            $page = CmsArticle::create(['lang_id' => $this->lang->id, 'title' => 'Tienda', 'slug' => 'tienda', 'active' => true, 'blocks' => [
+            $page = CmsPage::create(['lang_id' => $this->lang->id, 'title' => 'Tienda', 'slug' => 'tienda', 'active' => true, 'blocks' => [
                 ['type' => 'columns', 'data' => ['layout' => '50-50', 'columns' => [
                     ['blocks' => [['type' => 'zz_catalog', 'data' => ['products' => ['post_type' => 'productos']]]]],
                     ['blocks' => []],
@@ -102,19 +102,19 @@ it('prefers the page that shows the most, and lets the editor pick the main one'
     expect(ListingPages::id('productos'))->toBe($this->catalog->id);
 
     // Only the pages that share a listing get the choice
-    $this->actingAs($this->user)->get(route('articles.edit', $home->id))->assertInertia(fn (Assert $page): Assert => $page
+    $this->actingAs($this->user)->get(route('pages.edit', $home->id))->assertInertia(fn (Assert $page): Assert => $page
         ->where('listingChoices', [['type' => 'productos', 'name' => 'Productos', 'main' => false]]));
-    $this->actingAs($this->user)->get(route('articles.edit', $about->id))->assertInertia(fn (Assert $page): Assert => $page
+    $this->actingAs($this->user)->get(route('pages.edit', $about->id))->assertInertia(fn (Assert $page): Assert => $page
         ->where('listingChoices', []));
 
-    $this->actingAs($this->user)->post(route('articles.listing', $home->id), ['type' => 'productos'])->assertRedirect();
+    $this->actingAs($this->user)->post(route('pages.listing', $home->id), ['type' => 'productos'])->assertRedirect();
     expect(ListingPages::id('productos'))->toBe($home->id);
 
-    $this->actingAs($this->user)->get(route('articles.edit', $this->catalog->id))->assertInertia(fn (Assert $page): Assert => $page
+    $this->actingAs($this->user)->get(route('pages.edit', $this->catalog->id))->assertInertia(fn (Assert $page): Assert => $page
         ->where('listingChoices.0.main', false));
 
     // A page that does not list that kind of entry cannot be its main listing
-    $this->actingAs($this->user)->post(route('articles.listing', $about->id), ['type' => 'productos'])->assertStatus(422);
+    $this->actingAs($this->user)->post(route('pages.listing', $about->id), ['type' => 'productos'])->assertStatus(422);
 });
 
 it('keeps the choice when the post type changes its slug, and shows the page in Tipos de contenido', function (): void {
@@ -140,5 +140,5 @@ it('looks for the listing among the pages of each site', function (): void {
 });
 
 it('keeps the choice away from a profile that cannot manage pages', function (): void {
-    $this->actingAs(User::factory()->create())->post(route('articles.listing', $this->catalog->id), ['type' => 'productos'])->assertForbidden();
+    $this->actingAs(User::factory()->create())->post(route('pages.listing', $this->catalog->id), ['type' => 'productos'])->assertForbidden();
 });

@@ -1,5 +1,5 @@
 import { type BlockData } from '@/blocks/types';
-import { CmsSchema } from './cms-schema';
+import { CmsCustomField } from './cms-custom-field';
 import { CmsTag } from './cms-tag';
 
 export interface CmsPostType {
@@ -17,7 +17,7 @@ export interface CmsPostType {
     active: boolean;
     created_at?: string;
     updated_at?: string;
-    default_schema?: CmsSchema;
+    default_schema?: CmsCustomField;
     /** Form only: the page of the current site that lists these entries */
 }
 
@@ -51,7 +51,7 @@ export interface CmsPost {
     created_at: string;
     updated_at: string;
     user?: { id: number; name: string; username: string };
-    schema?: CmsSchema;
+    schema?: CmsCustomField;
     tags?: CmsTag[];
     tag_ids?: number[];
 }

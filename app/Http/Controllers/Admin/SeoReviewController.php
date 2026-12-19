@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 
 /**
  * SEO review of the page or post being edited, unsaved changes included. The routes pass
- * the module as the "module" default, so permissions follow the articles/posts modules.
+ * the module as the "module" default, so permissions follow the pages/posts modules.
  */
 class SeoReviewController extends Controller
 {

@@ -1,6 +1,6 @@
 import { t } from '@/lib/i18n';
-import { getSchemas } from '@/services/schemas';
-import { CmsSchema } from '@/types/models/cms-schema';
+import { getCustomFields } from '@/services/custom-fields';
+import { CmsCustomField } from '@/types/models/cms-custom-field';
 import { Link } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 
@@ -10,14 +10,14 @@ interface Props {
     parentSchemaId: number | undefined;
 }
 
-export default function SchemaSelectorModal({ isOpen, onClose, parentSchemaId }: Props) {
-    const [schemas, setSchemas] = useState<CmsSchema[]>([]);
+export default function CustomFieldSelectorModal({ isOpen, onClose, parentSchemaId }: Props) {
+    const [schemas, setSchemas] = useState<CmsCustomField[]>([]);
     const [loading, setLoading] = useState(false);
 
     useEffect(() => {
         if (isOpen) {
             setLoading(true);
-            getSchemas(parentSchemaId)
+            getCustomFields(parentSchemaId)
                 .then((response) => {
                     setSchemas(response.data);
                 })
@@ -51,7 +51,7 @@ export default function SchemaSelectorModal({ isOpen, onClose, parentSchemaId }:
                             {schemas.map((schema) => (
                                 <li key={schema.id}>
                                     <Link
-                                        href={`/admin/articles/create?schema_id=${schema.id}`}
+                                        href={`/admin/pages/create?schema_id=${schema.id}`}
                                         className="text-foreground hover:bg-muted block rounded-md px-4 py-2 text-sm"
                                         onClick={onClose}
                                     >

@@ -1,22 +1,22 @@
 <?php
 
-use App\Models\CmsArticle;
+use App\Models\CmsPage;
 use App\Models\CmsLang;
-use App\Models\CmsSchema;
-use App\Models\CmsSchemaGroup;
+use App\Models\CmsCustomField;
+use App\Models\CmsCustomFieldGroup;
 use App\Models\User;
 use App\Support\SeoAnalyzer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
-function seoPage(array $attributes): CmsArticle
+function seoPage(array $attributes): CmsPage
 {
-    $group = CmsSchemaGroup::firstOrCreate(['name' => 'Default'], ['layout' => 'layout', 'default' => 1, 'active' => 1]);
-    $schema = CmsSchema::firstOrCreate(['name' => 'Page'], ['group_id' => $group->id, 'active' => 1, 'fields' => [], 'front_view' => 'front/templates/page']);
+    $group = CmsCustomFieldGroup::firstOrCreate(['name' => 'Default'], ['layout' => 'layout', 'default' => 1, 'active' => 1]);
+    $schema = CmsCustomField::firstOrCreate(['name' => 'Page'], ['group_id' => $group->id, 'active' => 1, 'fields' => [], 'front_view' => 'front/templates/page']);
     $lang = CmsLang::firstOrCreate(['iso' => 'es'], ['name' => 'Español', 'active' => 1]);
 
-    return CmsArticle::create([
+    return CmsPage::create([
         'schema_id' => $schema->id,
         'lang_id' => $lang->id,
         'slug' => str($attributes['title'])->slug()->toString(),
@@ -59,7 +59,7 @@ function checkStatuses(array $result): array
 }
 
 test('a page that follows every rule scores 100', function (): void {
-    $result = SeoAnalyzer::analyze(strongPage(), 'articles');
+    $result = SeoAnalyzer::analyze(strongPage(), 'pages');
 
     expect(checkStatuses($result))->each->toBe('pass')
         ->and($result['score'])->toBe(100)
@@ -67,7 +67,7 @@ test('a page that follows every rule scores 100', function (): void {
 });
 
 test('an empty page fails the basics and skips what it cannot judge', function (): void {
-    $result = SeoAnalyzer::analyze(['title' => 'Hola', 'content' => '<p>Pronto.</p>'], 'articles');
+    $result = SeoAnalyzer::analyze(['title' => 'Hola', 'content' => '<p>Pronto.</p>'], 'pages');
 
     expect(checkStatuses($result))->toMatchArray([
         'title' => 'fail',
@@ -86,7 +86,7 @@ test('the review explains what to fix', function (): void {
     $page['content'] = '<h1>Otro título</h1>'.$page['content'];
     $page['metadata']['seo_description'] = 'Muy corta.';
 
-    $checks = collect(SeoAnalyzer::analyze($page, 'articles')['checks'])->keyBy('key');
+    $checks = collect(SeoAnalyzer::analyze($page, 'pages')['checks'])->keyBy('key');
 
     expect($checks['headings']['status'])->toBe('fail')
         ->and($checks['headings']['message'])->toContain('1 H1')
@@ -101,7 +101,7 @@ test('keyword stuffing is flagged', function (): void {
     $page = strongPage();
     $page['content'] .= '<p>'.str_repeat('diseño web ', 40).'</p>';
 
-    $checks = collect(SeoAnalyzer::analyze($page, 'articles')['checks'])->keyBy('key');
+    $checks = collect(SeoAnalyzer::analyze($page, 'pages')['checks'])->keyBy('key');
 
     expect($checks['keyword']['status'])->toBe('fail')
         ->and($checks['keyword']['message'])->toContain('demasiado');
@@ -110,18 +110,18 @@ test('keyword stuffing is flagged', function (): void {
 test('a title or keyword already used by another page is flagged, but not the page itself', function (): void {
     $other = seoPage(['title' => 'Servicios', 'metadata' => ['seo_title' => 'Diseño web profesional para pequeñas empresas']]);
 
-    expect(checkStatuses(SeoAnalyzer::analyze(strongPage(), 'articles'))['duplicates'])->toBe('fail')
-        ->and(checkStatuses(SeoAnalyzer::analyze([...strongPage(), 'id' => $other->id], 'articles'))['duplicates'])->toBe('pass');
+    expect(checkStatuses(SeoAnalyzer::analyze(strongPage(), 'pages'))['duplicates'])->toBe('fail')
+        ->and(checkStatuses(SeoAnalyzer::analyze([...strongPage(), 'id' => $other->id], 'pages'))['duplicates'])->toBe('pass');
 
     $other->update(['metadata' => ['seo_keywords' => 'diseño web, agencia']]);
 
-    expect(checkStatuses(SeoAnalyzer::analyze(strongPage(), 'articles'))['duplicates'])->toBe('fail');
+    expect(checkStatuses(SeoAnalyzer::analyze(strongPage(), 'pages'))['duplicates'])->toBe('fail');
 });
 
 test('the editor gets the review of its unsaved changes', function (): void {
     $this->actingAs(User::factory()->superAdmin()->create());
 
-    $this->postJson(route('articles.seo-review'), strongPage())
+    $this->postJson(route('pages.seo-review'), strongPage())
         ->assertOk()
         ->assertJsonPath('score', 100)
         ->assertJsonCount(8, 'checks');
@@ -129,7 +129,7 @@ test('the editor gets the review of its unsaved changes', function (): void {
 
 test('the review follows the module permission', function (): void {
     $user = User::factory()->create();
-    grantPermissions($user, ['articles' => 'listar']);
+    grantPermissions($user, ['pages' => 'listar']);
 
-    $this->actingAs($user)->postJson(route('articles.seo-review'), strongPage())->assertForbidden();
+    $this->actingAs($user)->postJson(route('pages.seo-review'), strongPage())->assertForbidden();
 });

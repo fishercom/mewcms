@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\CmsCustomField;
 use App\Models\CmsPostType;
-use App\Models\CmsSchema;
 use App\Support\ListingPages;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -37,7 +37,7 @@ class PostTypeController extends Controller
 
     public function create(): Response
     {
-        $schemas = CmsSchema::where('active', 1)->get(['id', 'name']);
+        $schemas = CmsCustomField::where('active', 1)->get(['id', 'name']);
 
         return Inertia::render('admin/post-types/create', [
             'schemas' => $schemas,
@@ -67,7 +67,7 @@ class PostTypeController extends Controller
     public function edit($id): Response
     {
         $item = CmsPostType::findOrFail($id);
-        $schemas = CmsSchema::where('active', 1)->get(['id', 'name']);
+        $schemas = CmsCustomField::where('active', 1)->get(['id', 'name']);
 
         return Inertia::render('admin/post-types/edit', [
             'item' => $item,

@@ -1,13 +1,13 @@
 <?php
 
 use App\Models\AdmLog;
-use App\Models\CmsArticle;
+use App\Models\CmsPage;
 use App\Models\CmsLang;
 use App\Models\CmsMenu;
 use App\Models\CmsMenuItem;
 use App\Models\CmsPost;
-use App\Models\CmsSchema;
-use App\Models\CmsSchemaGroup;
+use App\Models\CmsCustomField;
+use App\Models\CmsCustomFieldGroup;
 use App\Models\CmsTag;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -16,9 +16,9 @@ use Inertia\Testing\AssertableInertia as Assert;
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    $group = CmsSchemaGroup::create(['name' => 'Default Group', 'layout' => 'layout', 'default' => 1, 'active' => 1]);
+    $group = CmsCustomFieldGroup::create(['name' => 'Default Group', 'layout' => 'layout', 'default' => 1, 'active' => 1]);
     $this->lang = CmsLang::create(['name' => 'Español', 'iso' => 'es', 'active' => 1]);
-    $this->schema = CmsSchema::create([
+    $this->schema = CmsCustomField::create([
         'group_id' => $group->id,
         'name' => 'Page Schema',
         'type' => 'PAGE',
@@ -29,9 +29,9 @@ beforeEach(function (): void {
     $this->admin = User::factory()->superAdmin()->create();
 });
 
-function makePage(array $attributes = []): CmsArticle
+function makePage(array $attributes = []): CmsPage
 {
-    return CmsArticle::create([
+    return CmsPage::create([
         'schema_id' => test()->schema->id,
         'lang_id' => test()->lang->id,
         'title' => 'Page',
@@ -117,7 +117,7 @@ it('hides menu items that point to unpublished pages', function (): void {
 it('shows a scheduled badge flag in the admin list', function (): void {
     makePage(['title' => 'Soon', 'slug' => 'soon', 'published_at' => now()->addDay()]);
 
-    $this->actingAs($this->admin)->get('/admin/articles')->assertInertia(fn (Assert $page): Assert => $page
+    $this->actingAs($this->admin)->get('/admin/pages')->assertInertia(fn (Assert $page): Assert => $page
         ->where('paging.data.0.is_scheduled', true)
     );
 });
@@ -125,18 +125,18 @@ it('shows a scheduled badge flag in the admin list', function (): void {
 it('moves deleted pages to the trash and restores them', function (): void {
     $page = makePage(['title' => 'Temp', 'slug' => 'temp']);
 
-    $this->actingAs($this->admin)->delete("/admin/articles/{$page->id}")->assertRedirect();
+    $this->actingAs($this->admin)->delete("/admin/pages/{$page->id}")->assertRedirect();
 
-    expect(CmsArticle::find($page->id))->toBeNull()
-        ->and(CmsArticle::withTrashed()->find($page->id)->trashed())->toBeTrue();
+    expect(CmsPage::find($page->id))->toBeNull()
+        ->and(CmsPage::withTrashed()->find($page->id)->trashed())->toBeTrue();
     $this->get('/temp')->assertNotFound();
 
-    $this->actingAs($this->admin)->get('/admin/articles?trash=1')->assertInertia(fn (Assert $page): Assert => $page
+    $this->actingAs($this->admin)->get('/admin/pages?trash=1')->assertInertia(fn (Assert $page): Assert => $page
         ->has('paging.data', 1)
         ->where('trashCount', 1)
     );
 
-    $this->actingAs($this->admin)->post('/admin/articles/bulk', ['action' => 'restore', 'ids' => [$page->id]])->assertRedirect();
+    $this->actingAs($this->admin)->post('/admin/pages/bulk', ['action' => 'restore', 'ids' => [$page->id]])->assertRedirect();
     $this->get('/temp')->assertOk();
 });
 
@@ -162,17 +162,17 @@ it('refuses to trash a page that still has subpages', function (): void {
     $parent = makePage(['title' => 'Parent', 'slug' => 'parent']);
     $child = makePage(['title' => 'Child', 'parent_id' => $parent->id]);
 
-    $this->actingAs($this->admin)->delete("/admin/articles/{$parent->id}")->assertSessionHasErrors('ids');
+    $this->actingAs($this->admin)->delete("/admin/pages/{$parent->id}")->assertSessionHasErrors('ids');
     expect($parent->fresh()->trashed())->toBeFalse();
 
     // Selecting the subpages too is fine
     $this->actingAs($this->admin)
-        ->post('/admin/articles/bulk', ['action' => 'trash', 'ids' => [$parent->id, $child->id]])
+        ->post('/admin/pages/bulk', ['action' => 'trash', 'ids' => [$parent->id, $child->id]])
         ->assertSessionHasNoErrors();
-    expect(CmsArticle::count())->toBe(0);
+    expect(CmsPage::count())->toBe(0);
 
     // A subpage only comes back after its parent
-    $this->actingAs($this->admin)->post('/admin/articles/bulk', ['action' => 'restore', 'ids' => [$child->id]])->assertSessionHasErrors('ids');
+    $this->actingAs($this->admin)->post('/admin/pages/bulk', ['action' => 'restore', 'ids' => [$child->id]])->assertSessionHasErrors('ids');
 });
 
 it('applies bulk publish and draft actions and logs them', function (): void {
@@ -199,16 +199,16 @@ it('validates bulk actions', function (): void {
 it('requires the manage permission for bulk actions', function (): void {
     $post = makePost(['status' => 'draft']);
     $user = User::factory()->create();
-    grantPermissions($user, ['posts' => 'listar', 'articles' => 'listar']);
+    grantPermissions($user, ['posts' => 'listar', 'pages' => 'listar']);
 
     $this->actingAs($user)->post('/admin/posts/bulk', ['action' => 'publish', 'ids' => [$post->id]])->assertForbidden();
-    $this->actingAs($user)->post('/admin/articles/bulk', ['action' => 'trash', 'ids' => [1]])->assertForbidden();
+    $this->actingAs($user)->post('/admin/pages/bulk', ['action' => 'trash', 'ids' => [1]])->assertForbidden();
     expect($post->fresh()->status)->toBe('draft');
 });
 
 it('returns 404 when deleting a record that does not exist', function (string $resource): void {
     $this->actingAs($this->admin)->delete("/admin/{$resource}/999999")->assertNotFound();
-})->with(['articles', 'posts', 'langs', 'sites', 'translations', 'tags']);
+})->with(['pages', 'posts', 'langs', 'sites', 'translations', 'tags']);
 
 it('serves tag archives at /tag/{slug} and redirects legacy /category/{slug} URLs', function (): void {
     $tag = CmsTag::create(['name' => 'Viajes', 'slug' => 'viajes', 'active' => 1]);
@@ -234,6 +234,6 @@ it('lets a page take precedence over legacy taxonomy archive redirect', function
 
     $this->get('/servicios/web')->assertOk()->assertInertia(fn (Assert $page): Assert => $page
         ->component('front/templates/page')
-        ->where('article.uri', 'servicios/web')
+        ->where('page.uri', 'servicios/web')
     );
 });

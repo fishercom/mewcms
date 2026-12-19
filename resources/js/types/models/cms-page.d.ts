@@ -8,7 +8,7 @@ interface JsonObject {
 type JsonArray = JsonValue[];
 type FormDataConvertible = string | number | boolean | null | File | Blob | Date | FormDataConvertible[] | { [key: string]: FormDataConvertible };
 
-export interface CmsArticle {
+export interface CmsPage {
     id: number;
     parent_id: number | null;
     schema_id: number | null;
@@ -32,13 +32,13 @@ export interface CmsArticle {
     depth?: number;
     updated_at: Date;
     created_at: Date;
-    schema?: import('./cms-schema').CmsSchema;
-    parent?: CmsArticle | null;
-    children?: CmsArticle[];
+    schema?: import('./cms-custom-field').CmsCustomField;
+    parent?: CmsPage | null;
+    children?: CmsPage[];
     tags?: import('./cms-tag').CmsTag[];
 }
 
-export interface CmsArticleForm {
+export interface CmsPageForm {
     id: number | null;
     parent_id: number | null;
     schema_id: number | null;

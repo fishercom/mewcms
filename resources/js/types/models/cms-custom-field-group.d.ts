@@ -1,4 +1,4 @@
-export interface CmsSchemaGroup {
+export interface CmsCustomFieldGroup {
     id: number;
     name: string;
     layout: string;
