@@ -11,7 +11,7 @@ class CtaBlock extends BlockType
 
     public function name(): string
     {
-        return 'Banner';
+        return 'Llamado a la acción';
     }
 
     public function icon(): string
