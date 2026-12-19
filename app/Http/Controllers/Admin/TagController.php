@@ -38,7 +38,7 @@ class TagController extends Controller
             CmsTag::create(['name' => trim($data['name']), 'active' => true]);
         }
 
-        return back();
+        return back()->with('success', __('Etiqueta creada.'));
     }
 
     public function update($id, Request $request): RedirectResponse
@@ -60,14 +60,14 @@ class TagController extends Controller
         }
         $tag->save();
 
-        return back();
+        return back()->with('success', __('Etiqueta actualizada.'));
     }
 
     public function destroy($id): RedirectResponse
     {
         CmsTag::findOrFail($id)->delete();
 
-        return back();
+        return back()->with('success', __('Etiqueta eliminada.'));
     }
 
     /**

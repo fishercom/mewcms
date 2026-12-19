@@ -42,7 +42,7 @@ class LangController extends Controller
         $lang = new CmsLang($this->validatedData($request));
         $lang->save();
 
-        return redirect('admin/langs');
+        return redirect('admin/langs')->with('success', __('Idioma creado.'));
     }
 
     /**
@@ -66,7 +66,7 @@ class LangController extends Controller
         $item->fill($this->validatedData($request));
         $item->save();
 
-        return redirect('admin/langs');
+        return redirect('admin/langs')->with('success', __('Idioma actualizado.'));
     }
 
     /**
@@ -77,7 +77,7 @@ class LangController extends Controller
         $item = CmsLang::findOrFail($id);
         $item->delete();
 
-        return redirect('admin/langs');
+        return redirect('admin/langs')->with('success', __('Idioma eliminado.'));
     }
 
     /**

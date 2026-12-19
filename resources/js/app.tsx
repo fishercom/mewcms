@@ -2,8 +2,11 @@ import '@fontsource/sora/latin-500.css';
 import '@fontsource/sora/latin-700.css';
 
 import { ConfirmDialogHost } from '@/components/confirm-dialog';
-import { createInertiaApp } from '@inertiajs/react';
+import { Toaster } from '@/components/ui/sonner';
+import { type FlashMessages, showFlashToast } from '@/lib/flash-toast';
+import { createInertiaApp, router } from '@inertiajs/react';
 import { createRoot } from 'react-dom/client';
+import { toast } from 'sonner';
 import { initializeTheme } from './hooks/use-appearance';
 import { setLocalePrefix } from './lib/locale-path';
 import { resolvePage } from './lib/resolve-page';
@@ -28,8 +31,21 @@ createInertiaApp({
             <>
                 <App {...props} />
                 <ConfirmDialogHost />
+                <Toaster />
             </>,
         );
+
+        // Show any initial server flash and listen for subsequent Inertia navigations
+        showFlashToast(props.initialPage.props.flash as FlashMessages | undefined);
+        router.on('success', (event) => {
+            showFlashToast(event.detail.page.props.flash as FlashMessages | undefined);
+        });
+        router.on('error', (event) => {
+            const generalError = event.detail.errors?.error;
+            if (generalError) {
+                toast.error(generalError, { duration: 6000 });
+            }
+        });
     },
     progress: {
         color: '#4B5563',

@@ -294,7 +294,7 @@ class PostController extends Controller
     {
         $this->applyBulkAction($request, CmsPost::class, 'posts');
 
-        return back();
+        return back()->with('success', __('Acción aplicada a las publicaciones seleccionadas.'));
     }
 
     /**
@@ -308,6 +308,6 @@ class PostController extends Controller
         return redirect()->route('posts.index', [
             'lang_id' => $this->langId(),
             'post_type' => $this->post_type,
-        ]);
+        ])->with('success', __('Publicación eliminada.'));
     }
 }

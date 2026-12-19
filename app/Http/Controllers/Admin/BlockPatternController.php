@@ -43,7 +43,7 @@ class BlockPatternController extends Controller
     {
         CmsBlockPattern::create($this->validated($request));
 
-        return redirect()->route('block-patterns.index');
+        return redirect()->route('block-patterns.index')->with('success', __('Bloque reutilizable creado.'));
     }
 
     public function edit(string $id): Response
@@ -58,14 +58,14 @@ class BlockPatternController extends Controller
     {
         CmsBlockPattern::findOrFail($id)->update($this->validated($request, $id));
 
-        return redirect()->route('block-patterns.index');
+        return redirect()->route('block-patterns.index')->with('success', __('Bloque reutilizable actualizado.'));
     }
 
     public function destroy(string $id): RedirectResponse
     {
         CmsBlockPattern::findOrFail($id)->delete();
 
-        return redirect()->route('block-patterns.index');
+        return redirect()->route('block-patterns.index')->with('success', __('Bloque reutilizable eliminado.'));
     }
 
     /**

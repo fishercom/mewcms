@@ -59,7 +59,7 @@ class SliderController extends Controller
 
         CmsSlider::create($request->only(['name', 'key', 'description', 'settings']));
 
-        return redirect()->route('sliders.index');
+        return redirect()->route('sliders.index')->with('success', __('Slider creado.'));
     }
 
     /**
@@ -137,7 +137,7 @@ class SliderController extends Controller
         // Delete slides that were not included in the updated list
         $slider->slides()->whereNotIn('id', $updatedSlideIds)->delete();
 
-        return redirect()->route('sliders.index');
+        return redirect()->route('sliders.index')->with('success', __('Slider actualizado.'));
     }
 
     /**
@@ -168,7 +168,7 @@ class SliderController extends Controller
         $slider = CmsSlider::findOrFail($id);
         $slider->delete();
 
-        return redirect()->route('sliders.index');
+        return redirect()->route('sliders.index')->with('success', __('Slider eliminado.'));
     }
 
     /**

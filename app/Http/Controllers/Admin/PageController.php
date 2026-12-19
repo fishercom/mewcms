@@ -332,7 +332,7 @@ class PageController extends Controller
         $this->guardBulkAction('trash', $item->newCollection([$item]));
         $item->delete();
 
-        return redirect('admin/pages');
+        return redirect('admin/pages')->with('success', __('Página eliminada.'));
     }
 
     /**
@@ -342,7 +342,7 @@ class PageController extends Controller
     {
         $this->applyBulkAction($request, CmsPage::class, 'pages');
 
-        return back();
+        return back()->with('success', __('Acción aplicada a las páginas seleccionadas.'));
     }
 
     /**

@@ -81,6 +81,6 @@ class ThemeController extends Controller
         Themes::flush();
         FrontCache::flush();
 
-        return redirect()->route('themes.index');
+        return redirect()->route('themes.index')->with('success', __('Tema eliminado.'));
     }
 }

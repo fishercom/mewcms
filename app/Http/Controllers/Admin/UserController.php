@@ -52,7 +52,7 @@ class UserController extends Controller
         $User = new User($this->validatedData($request));
         $User->save();
 
-        return redirect('admin/users');
+        return redirect('admin/users')->with('success', __('Usuario creado.'));
     }
 
     /**
@@ -78,7 +78,7 @@ class UserController extends Controller
         $item->fill($this->validatedData($request, $item));
         $item->save();
 
-        return redirect('admin/users');
+        return redirect('admin/users')->with('success', __('Usuario actualizado.'));
     }
 
     /**
@@ -91,7 +91,7 @@ class UserController extends Controller
         abort_if($item->is($request->user()), 422, __('No puede eliminar su propia cuenta.'));
         $item->delete();
 
-        return redirect('admin/users');
+        return redirect('admin/users')->with('success', __('Usuario eliminado.'));
     }
 
     /**

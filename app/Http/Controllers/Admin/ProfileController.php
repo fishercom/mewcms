@@ -58,7 +58,7 @@ class ProfileController extends Controller
             }
         }
 
-        return redirect('admin/profiles');
+        return redirect('admin/profiles')->with('success', __('Perfil creado.'));
     }
 
     /**
@@ -98,7 +98,7 @@ class ProfileController extends Controller
             }
         }
 
-        return redirect('admin/profiles');
+        return redirect('admin/profiles')->with('success', __('Perfil actualizado.'));
     }
 
     /**
@@ -110,7 +110,7 @@ class ProfileController extends Controller
         $this->authorizeProfileChange($request, $item);
         $item->delete();
 
-        return redirect('admin/profiles');
+        return redirect('admin/profiles')->with('success', __('Perfil eliminado.'));
     }
 
     /**

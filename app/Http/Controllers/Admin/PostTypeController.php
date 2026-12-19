@@ -61,7 +61,7 @@ class PostTypeController extends Controller
         $cpt = new CmsPostType($this->withDefaults($data));
         $cpt->save();
 
-        return redirect()->route('post-types.index');
+        return redirect()->route('post-types.index')->with('success', __('Tipo de contenido creado.'));
     }
 
     public function edit($id): Response
@@ -95,7 +95,7 @@ class PostTypeController extends Controller
         $item->update($this->withDefaults($data));
         ListingPages::rename($slug, $item->slug);
 
-        return redirect()->route('post-types.index');
+        return redirect()->route('post-types.index')->with('success', __('Tipo de contenido actualizado.'));
     }
 
     public function destroy($id): RedirectResponse
@@ -104,7 +104,7 @@ class PostTypeController extends Controller
         $item->delete();
         ListingPages::forget($item->slug);
 
-        return redirect()->route('post-types.index');
+        return redirect()->route('post-types.index')->with('success', __('Tipo de contenido eliminado.'));
     }
 
     /**

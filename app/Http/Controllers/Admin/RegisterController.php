@@ -84,7 +84,7 @@ class RegisterController extends Controller
         $item->review_date = $item->review ? now() : null;
         $item->save();
 
-        return back();
+        return back()->with('success', __('Mensaje actualizado.'));
     }
 
     /**
@@ -95,7 +95,7 @@ class RegisterController extends Controller
         $item = CmsRegister::findOrFail($id);
         $item->delete();
 
-        return redirect()->route('registers.index');
+        return redirect()->route('registers.index')->with('success', __('Mensaje eliminado.'));
     }
 
     // -----------------------------------------------------------------------
