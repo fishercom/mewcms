@@ -13,19 +13,20 @@ const STYLES: Record<string, { box: string; text: string; button: string }> = {
 
 export default function CtaRender({ data, editing }: BlockRenderProps) {
     const style = STYLES[str(data.style)] ?? STYLES.accent;
-    const centered = str(data.align) === 'center';
+    const align = str(data.align);
     const label = str(data.button_label);
     const url = str(data.button_url);
     if (!str(data.title) && !str(data.text) && !label) return null;
 
+    const alignClass =
+        align === 'center'
+            ? 'items-center text-center'
+            : align === 'right'
+              ? 'items-end text-right sm:flex-row-reverse sm:items-center sm:justify-between'
+              : 'items-start sm:flex-row sm:items-center sm:justify-between';
+
     return (
-        <section
-            className={cn(
-                'flex w-full flex-col gap-5 rounded-2xl p-8 sm:p-10',
-                centered ? 'items-center text-center' : 'items-start sm:flex-row sm:items-center sm:justify-between',
-                style.box,
-            )}
-        >
+        <section className={cn('flex w-full flex-col gap-5 rounded-2xl p-8 sm:p-10', alignClass, style.box)}>
             <div className="max-w-2xl space-y-2">
                 {str(data.title) && <h2 className="text-2xl font-bold tracking-tight text-balance">{str(data.title)}</h2>}
                 {str(data.text) && <p className={cn('text-sm leading-relaxed sm:text-base', style.text)}>{str(data.text)}</p>}

@@ -44,6 +44,7 @@ class CtaBlock extends BlockType
             ['key' => 'align', 'label' => 'Alineación', 'type' => 'select', 'default' => 'left', 'options' => [
                 ['value' => 'left', 'label' => 'Izquierda'],
                 ['value' => 'center', 'label' => 'Centro'],
+                ['value' => 'right', 'label' => 'Derecha'],
             ]],
         ];
     }
