@@ -170,12 +170,16 @@ class PageController extends Controller
 
         $page->recordSave($request->user()?->id);
 
+        if ($request->boolean('stay')) {
+            return redirect()->route('pages.edit', $page->id)->with('success', __('Página creada.'));
+        }
+
         $args = [
             'lang_id' => $this->langId(),
             'parent_id' => null,
         ];
 
-        return redirect()->route('pages.index', $args);
+        return redirect()->route('pages.index', $args)->with('success', __('Página creada.'));
     }
 
     /**
@@ -307,12 +311,16 @@ class PageController extends Controller
 
         $item->recordSave($request->user()?->id);
 
+        if ($request->boolean('stay')) {
+            return redirect()->route('pages.edit', $item->id)->with('success', __('Página actualizada.'));
+        }
+
         $args = [
             'lang_id' => $this->langId(),
             'parent_id' => null,
         ];
 
-        return redirect()->route('pages.index', $args);
+        return redirect()->route('pages.index', $args)->with('success', __('Página actualizada.'));
     }
 
     /**

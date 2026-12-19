@@ -9,6 +9,7 @@ interface Callbacks {
     onError?: (errors: Record<string, string>) => void;
     onBefore?: () => boolean;
     onFinish?: () => void;
+    preserveScroll?: boolean;
 }
 
 export const getPages = (query: Record<string, unknown>) => {
