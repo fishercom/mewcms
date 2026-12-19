@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\CmsArticle;
+use App\Models\CmsPage;
 use App\Models\CmsConfig;
 use App\Models\CmsLang;
 use App\Models\Profile;
@@ -105,7 +105,7 @@ it('shares layout configurations globally in Inertia', function (): void {
 
 function footerTestPage(): void
 {
-    CmsArticle::create(['lang_id' => CmsLang::create(['name' => 'Español', 'iso' => 'es', 'active' => true])->id, 'title' => 'Inicio', 'slug' => 'home', 'active' => true]);
+    CmsPage::create(['lang_id' => CmsLang::create(['name' => 'Español', 'iso' => 'es', 'active' => true])->id, 'title' => 'Inicio', 'slug' => 'home', 'active' => true]);
 }
 
 it('keeps simple links in the footer credit and strips anything else', function (): void {

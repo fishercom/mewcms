@@ -3,7 +3,7 @@ import { tagUrl } from '@/lib/tag-url';
 import { useTexts } from '@/lib/theme-texts';
 import { cn } from '@/lib/utils';
 import { Pagination } from '@/types';
-import { CmsArticle } from '@/types/models/cms-article';
+import { CmsPage } from '@/types/models/cms-page';
 import { CmsPost, CmsPostType } from '@/types/models/cms-post';
 import { Head, Link } from '@inertiajs/react';
 import { BookOpen, Search } from 'lucide-react';
@@ -15,7 +15,7 @@ import FrontLayout from '../layout';
 interface Props {
     posts: Pagination<CmsPost>;
     cpt: CmsPostType | null;
-    navigation: Pick<CmsArticle, 'id' | 'title' | 'slug'>[];
+    navigation: Pick<CmsPage, 'id' | 'title' | 'slug'>[];
     popularTags?: PopularTag[];
 }
 

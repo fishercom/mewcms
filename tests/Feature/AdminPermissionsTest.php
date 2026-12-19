@@ -19,7 +19,7 @@ test('users without an admin profile cannot enter the admin', function (): void 
     $user = User::factory()->withoutProfile()->create();
 
     $this->actingAs($user)->get('/admin')->assertForbidden();
-    $this->actingAs($user)->get('/admin/articles')->assertForbidden();
+    $this->actingAs($user)->get('/admin/pages')->assertForbidden();
     $this->actingAs($user)->get('/laravel-filemanager/jsonitems?type=Images&working_dir=/')->assertForbidden();
 });
 
@@ -27,7 +27,7 @@ test('deactivated users cannot enter the admin even with a super admin profile',
     $user = User::factory()->superAdmin()->create(['active' => false]);
 
     $this->actingAs($user)->get('/admin')->assertForbidden();
-    $this->actingAs($user)->get('/admin/articles')->assertForbidden();
+    $this->actingAs($user)->get('/admin/pages')->assertForbidden();
 });
 
 test('users without an admin profile are sent home after logging in', function (): void {
@@ -39,22 +39,22 @@ test('users without an admin profile are sent home after logging in', function (
 
 test('the list permission allows reading but not writing', function (): void {
     $user = User::factory()->create();
-    grantPermissions($user, ['articles' => 'listar']);
+    grantPermissions($user, ['pages' => 'listar']);
     CmsLang::create(['name' => 'Español', 'iso' => 'es', 'active' => true]);
 
-    $this->actingAs($user)->get('/admin/articles')->assertOk();
-    $this->actingAs($user)->get('/admin/articles/create')->assertForbidden();
-    $this->actingAs($user)->post('/admin/articles', ['title' => 'Nope'])->assertForbidden();
+    $this->actingAs($user)->get('/admin/pages')->assertOk();
+    $this->actingAs($user)->get('/admin/pages/create')->assertForbidden();
+    $this->actingAs($user)->post('/admin/pages', ['title' => 'Nope'])->assertForbidden();
     $this->actingAs($user)->get('/admin/users')->assertForbidden();
 });
 
 test('the manage permission allows writing', function (): void {
     $user = User::factory()->create();
-    grantPermissions($user, ['articles' => 'administrar']);
+    grantPermissions($user, ['pages' => 'administrar']);
     CmsLang::create(['name' => 'Español', 'iso' => 'es', 'active' => true]);
 
-    $this->actingAs($user)->get('/admin/articles')->assertOk();
-    $this->actingAs($user)->get('/admin/articles/create')->assertOk();
+    $this->actingAs($user)->get('/admin/pages')->assertOk();
+    $this->actingAs($user)->get('/admin/pages/create')->assertOk();
 });
 
 test('tag routes are protected by the tags module', function (): void {
@@ -81,7 +81,7 @@ test('the file manager requires the media manage permission to change files', fu
 
 test('the admin sidebar only lists permitted modules', function (): void {
     $user = User::factory()->create();
-    grantPermissions($user, ['articles' => 'listar']);
+    grantPermissions($user, ['pages' => 'listar']);
 
     // A module the user has no permission for
     $other = User::factory()->superAdmin()->create();
@@ -89,7 +89,7 @@ test('the admin sidebar only lists permitted modules', function (): void {
 
     $this->actingAs($user)->get('/admin')->assertInertia(fn (Assert $page): Assert => $page
         ->has('adm_menu', 1)
-        ->where('adm_menu.0.items', fn ($items): bool => collect($items)->pluck('url')->all() === ['/admin/articles'])
+        ->where('adm_menu.0.items', fn ($items): bool => collect($items)->pluck('url')->all() === ['/admin/pages'])
         ->where('auth.permissions.super_admin', false)
     );
 });

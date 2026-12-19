@@ -21,7 +21,7 @@ class AdmModule extends Model
     }
 
     /**
-     * Permission key of this module, e.g. "articles" for the "articles.index" route.
+     * Permission key of this module, e.g. "pages" for the "pages.index" route.
      * Modules without a route (custom post types) fall back to their admin URL.
      */
     public function key(): ?string

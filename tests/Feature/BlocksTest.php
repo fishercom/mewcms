@@ -1,12 +1,12 @@
 <?php
 
 use App\Blocks\BlockRegistry;
-use App\Models\CmsArticle;
+use App\Models\CmsPage;
 use App\Models\CmsLang;
 use App\Models\CmsMedia;
 use App\Models\CmsPost;
-use App\Models\CmsSchema;
-use App\Models\CmsSchemaGroup;
+use App\Models\CmsCustomField;
+use App\Models\CmsCustomFieldGroup;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -17,15 +17,15 @@ use Inertia\Testing\AssertableInertia as Assert;
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    $group = CmsSchemaGroup::create(['name' => 'Default', 'layout' => 'layout', 'default' => 1, 'active' => 1]);
+    $group = CmsCustomFieldGroup::create(['name' => 'Default', 'layout' => 'layout', 'default' => 1, 'active' => 1]);
     $this->lang = CmsLang::create(['name' => 'Español', 'iso' => 'es', 'active' => 1]);
-    $this->schema = CmsSchema::create(['group_id' => $group->id, 'name' => 'Page', 'type' => 'PAGE', 'active' => 1, 'fields' => [], 'front_view' => 'front/templates/page']);
+    $this->schema = CmsCustomField::create(['group_id' => $group->id, 'name' => 'Page', 'type' => 'PAGE', 'active' => 1, 'fields' => [], 'front_view' => 'front/templates/page']);
     $this->admin = User::factory()->superAdmin()->create();
 });
 
-function blockPage(array $attributes = []): CmsArticle
+function blockPage(array $attributes = []): CmsPage
 {
-    return CmsArticle::create([
+    return CmsPage::create([
         'schema_id' => test()->schema->id,
         'lang_id' => test()->lang->id,
         'title' => 'Página',
@@ -76,7 +76,7 @@ it('cleans the blocks on save and rebuilds the content from them', function (): 
 it('saves the blocks sent by the page and post editors', function (): void {
     $page = blockPage(['content' => '<p>Antes</p>']);
 
-    $this->actingAs($this->admin)->put("/admin/articles/{$page->id}", [
+    $this->actingAs($this->admin)->put("/admin/pages/{$page->id}", [
         'title' => 'Página',
         'slug' => 'pagina',
         'lang_id' => $this->lang->id,
@@ -92,7 +92,7 @@ it('saves the blocks sent by the page and post editors', function (): void {
         ->blocks->toHaveCount(1)
         ->content->toContain('Hablemos')->not->toContain('Ignorado')->not->toContain('Antes');
 
-    $this->actingAs($this->admin)->get("/admin/articles/{$page->id}/edit")->assertInertia(fn (Assert $p): Assert => $p
+    $this->actingAs($this->admin)->get("/admin/pages/{$page->id}/edit")->assertInertia(fn (Assert $p): Assert => $p
         ->where('item.blocks.0.type', 'cta')
         ->has('blockTypes', count(BlockRegistry::TYPES))
         ->where('blockTypes.0.key', 'rich_text'));
@@ -137,14 +137,14 @@ it('renders blocks on the public page, with the content as fallback', function (
 
     $this->get('/pagina')->assertOk()->assertInertia(fn (Assert $p): Assert => $p
         ->component('front/templates/page')
-        ->where('article.blocks.0.type', 'hero')
-        ->where('article.blocks.1.data.html', fn (string $html): bool => str_contains($html, 'alt="Nuestro equipo"') && str_contains($html, 'srcset='))
+        ->where('page.blocks.0.type', 'hero')
+        ->where('page.blocks.1.data.html', fn (string $html): bool => str_contains($html, 'alt="Nuestro equipo"') && str_contains($html, 'srcset='))
         ->where('media', fn ($map): bool => ($map[$media->url]['alt'] ?? null) === 'Nuestro equipo'));
 
     // Restoring a revision from before blocks leaves the page with its plain content
     $legacy = blockPage(['slug' => 'antigua', 'content' => '<p>Antigua</p>']);
     DB::table('cms_articles')->where('id', $legacy->id)->update(['blocks' => null]);
-    $this->get('/antigua')->assertInertia(fn (Assert $p): Assert => $p->where('article.blocks', null)->where('article.content', '<p>Antigua</p>'));
+    $this->get('/antigua')->assertInertia(fn (Assert $p): Assert => $p->where('page.blocks', null)->where('page.content', '<p>Antigua</p>'));
 });
 
 it('keeps blocks in revisions, autosaves and previews', function (): void {
@@ -160,7 +160,7 @@ it('keeps blocks in revisions, autosaves and previews', function (): void {
     $page->restoreRevision($first, $this->admin->id);
     expect($page->fresh())->blocks->{0}->toMatchArray(['type' => 'rich_text'])->content->toBe('<p>Uno</p>');
 
-    $this->actingAs($this->admin)->postJson("/admin/articles/{$page->id}/autosave", [
+    $this->actingAs($this->admin)->postJson("/admin/pages/{$page->id}/autosave", [
         'title' => 'Página',
         'blocks' => [['type' => 'hero', 'data' => ['title' => 'Borrador', 'button_url' => 'javascript:x']]],
     ])->assertOk();
@@ -168,10 +168,10 @@ it('keeps blocks in revisions, autosaves and previews', function (): void {
     expect($autosave->blocks[0]['data'])->toMatchArray(['title' => 'Borrador', 'button_url' => ''])
         ->and($autosave->content)->toContain('Borrador');
 
-    $url = $this->actingAs($this->admin)->postJson('/admin/articles/preview', [
+    $url = $this->actingAs($this->admin)->postJson('/admin/pages/preview', [
         'id' => $page->id,
         'title' => 'Vista previa',
         'blocks' => [['type' => 'cta', 'data' => ['title' => 'Previo']]],
     ])->json('url');
-    $this->get($url)->assertInertia(fn (Assert $p): Assert => $p->where('article.blocks.0.data.title', 'Previo'));
+    $this->get($url)->assertInertia(fn (Assert $p): Assert => $p->where('page.blocks.0.data.title', 'Previo'));
 });

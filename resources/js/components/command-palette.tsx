@@ -20,7 +20,7 @@ const defaultActions: QuickAction[] = [
         id: 'create-article',
         title: t('Crear nueva Página'),
         description: t('Redactar una nueva página en el CMS'),
-        url: '/admin/articles/create',
+        url: '/admin/pages/create',
         icon: FilePlus,
     },
     {

@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AdmLog;
-use App\Models\CmsArticle;
+use App\Models\CmsPage;
 use App\Models\CmsPost;
 use App\Models\CmsRegister;
 use App\Models\User;
@@ -27,7 +27,7 @@ use Inertia\Response;
 class DashboardController extends Controller
 {
     /** Pages and posts are counted together as "content" */
-    private const CONTENT = [CmsArticle::class => 'articles', CmsPost::class => 'posts'];
+    private const CONTENT = [CmsPage::class => 'pages', CmsPost::class => 'posts'];
 
     public function index(Request $request): Response
     {
@@ -40,7 +40,7 @@ class DashboardController extends Controller
 
         return Inertia::render('admin', [
             'can' => [
-                'articles' => $can('articles'),
+                'pages' => $can('pages'),
                 'posts' => $can('posts'),
                 'registers' => $canMessages,
                 'media' => $can('media'),
@@ -278,7 +278,7 @@ class DashboardController extends Controller
     {
         return $item instanceof CmsPost
             ? "/admin/posts/{$item->getKey()}/edit?post_type={$item->post_type}&lang_id={$item->lang_id}"
-            : "/admin/articles/{$item->getKey()}/edit";
+            : "/admin/pages/{$item->getKey()}/edit";
     }
 
     /**

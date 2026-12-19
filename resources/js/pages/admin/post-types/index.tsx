@@ -19,7 +19,7 @@ export default function Index() {
     const listingLink = (type: string) => {
         const page = listings[type];
         return page ? (
-            <Link href={route('articles.edit', page.id)} className="text-primary hover:underline">
+            <Link href={route('pages.edit', page.id)} className="text-primary hover:underline">
                 {page.title}
             </Link>
         ) : (

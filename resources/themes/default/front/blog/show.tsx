@@ -1,6 +1,6 @@
 import { localePath } from '@/lib/locale-path';
 import { useTexts } from '@/lib/theme-texts';
-import { CmsArticle } from '@/types/models/cms-article';
+import { CmsPage } from '@/types/models/cms-page';
 import { CmsPost, CmsPostType, PostListItem } from '@/types/models/cms-post';
 import { Head } from '@inertiajs/react';
 import ArticleView from '../components/article-view';
@@ -9,7 +9,7 @@ import FrontLayout from '../layout';
 interface Props {
     post: CmsPost;
     cpt: CmsPostType | null;
-    navigation: Pick<CmsArticle, 'id' | 'title' | 'slug'>[];
+    navigation: Pick<CmsPage, 'id' | 'title' | 'slug'>[];
     /** Posts of the same type that share a tag with this one */
     related?: PostListItem[];
 }

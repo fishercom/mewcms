@@ -1,6 +1,6 @@
 import { localePath } from '@/lib/locale-path';
 import { useTexts } from '@/lib/theme-texts';
-import { CmsArticle } from '@/types/models/cms-article';
+import { CmsPage } from '@/types/models/cms-page';
 import { Head, router } from '@inertiajs/react';
 import { Search } from 'lucide-react';
 import React, { useState } from 'react';
@@ -21,7 +21,7 @@ interface SearchResult {
 interface Props {
     results: SearchResult[];
     query: string;
-    navigation: Pick<CmsArticle, 'id' | 'title' | 'slug'>[];
+    navigation: Pick<CmsPage, 'id' | 'title' | 'slug'>[];
     popularTags?: PopularTag[];
 }
 

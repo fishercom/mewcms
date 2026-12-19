@@ -1,12 +1,12 @@
 <?php
 
-use App\Models\CmsArticle;
+use App\Models\CmsPage;
 use App\Models\CmsConfig;
 use App\Models\CmsLang;
 use App\Models\CmsMenu;
 use App\Models\CmsPost;
-use App\Models\CmsSchema;
-use App\Models\CmsSchemaGroup;
+use App\Models\CmsCustomField;
+use App\Models\CmsCustomFieldGroup;
 use App\Models\CmsSite;
 use App\Models\Profile;
 use App\Models\User;
@@ -27,14 +27,14 @@ beforeEach(function (): void {
         'active' => 1,
     ]);
 
-    $group = CmsSchemaGroup::create(['name' => 'Default', 'layout' => 'layout', 'default' => 1, 'active' => 1]);
+    $group = CmsCustomFieldGroup::create(['name' => 'Default', 'layout' => 'layout', 'default' => 1, 'active' => 1]);
     $this->lang = CmsLang::create(['name' => 'Español', 'iso' => 'es', 'active' => 1]);
-    $this->schema = CmsSchema::create(['group_id' => $group->id, 'name' => 'Page', 'type' => 'PAGE', 'active' => 1, 'fields' => [], 'front_view' => 'front/templates/page']);
+    $this->schema = CmsCustomField::create(['group_id' => $group->id, 'name' => 'Page', 'type' => 'PAGE', 'active' => 1, 'fields' => [], 'front_view' => 'front/templates/page']);
 
     $this->siteA = CmsSite::create(['name' => 'Site A', 'domains' => ['a.test', 'www.a.test'], 'theme' => 'default', 'default' => true, 'active' => true]);
     $this->siteB = CmsSite::create(['name' => 'Site B', 'domains' => ['b.test'], 'theme' => 'velvet', 'active' => true]);
 
-    $this->page = fn (CmsSite $site, string $title, string $slug = 'about') => Sites::as($site, fn () => CmsArticle::create([
+    $this->page = fn (CmsSite $site, string $title, string $slug = 'about') => Sites::as($site, fn () => CmsPage::create([
         'schema_id' => $this->schema->id,
         'lang_id' => $this->lang->id,
         'title' => $title,
@@ -49,14 +49,14 @@ it('serves each site its own pages by domain, with the same address on both', fu
     ($this->page)($this->siteB, 'About B');
 
     $this->get('http://a.test/about')->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->where('article.title', 'About A')->where('theme', 'default'));
+        ->assertInertia(fn (Assert $page) => $page->where('page.title', 'About A')->where('theme', 'default'));
     $this->get('http://www.a.test/about')->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->where('article.title', 'About A'));
+        ->assertInertia(fn (Assert $page) => $page->where('page.title', 'About A'));
     $this->get('http://b.test/about')->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->where('article.title', 'About B')->where('theme', 'velvet'));
+        ->assertInertia(fn (Assert $page) => $page->where('page.title', 'About B')->where('theme', 'velvet'));
 
     // Both pages kept the plain slug: addresses are unique per site only
-    expect(CmsArticle::withoutGlobalScopes()->pluck('uri')->all())->toBe(['about', 'about']);
+    expect(CmsPage::withoutGlobalScopes()->pluck('uri')->all())->toBe(['about', 'about']);
 });
 
 it('does not show one site\'s pages on another', function (): void {
@@ -70,7 +70,7 @@ it('gives an unknown domain the default site', function (): void {
     ($this->page)($this->siteA, 'About A');
 
     $this->get('http://preview.example.com/about')->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->where('article.title', 'About A'));
+        ->assertInertia(fn (Assert $page) => $page->where('page.title', 'About A'));
 });
 
 it('does not serve a disabled site', function (): void {
@@ -97,12 +97,12 @@ it('switches the site the admin works on', function (): void {
     ($this->page)($this->siteA, 'About A');
     ($this->page)($this->siteB, 'About B');
 
-    $this->actingAs($this->user)->get('http://a.test/admin/articles')
+    $this->actingAs($this->user)->get('http://a.test/admin/pages')
         ->assertInertia(fn (Assert $page) => $page->has('items', 1)->where('items.0.title', 'About A')->where('site.id', $this->siteA->id)->has('sites', 2));
 
     $this->actingAs($this->user)->post("http://a.test/admin/sites/{$this->siteB->id}/switch")->assertRedirect();
 
-    $this->actingAs($this->user)->get('http://a.test/admin/articles')
+    $this->actingAs($this->user)->get('http://a.test/admin/pages')
         ->assertInertia(fn (Assert $page) => $page->has('items', 1)->where('items.0.title', 'About B')->where('site.id', $this->siteB->id));
 });
 
@@ -110,20 +110,20 @@ it('lists every page and post of the site, whatever language they were saved in'
     $english = CmsLang::create(['name' => 'English', 'iso' => 'en', 'active' => 1]);
     $this->siteB->update(['lang_id' => $english->id]);
     Sites::as($this->siteB, function () use ($english): void {
-        CmsArticle::create(['schema_id' => $this->schema->id, 'lang_id' => $english->id, 'title' => 'About B', 'slug' => 'about', 'active' => 1, 'metadata' => []]);
+        CmsPage::create(['schema_id' => $this->schema->id, 'lang_id' => $english->id, 'title' => 'About B', 'slug' => 'about', 'active' => 1, 'metadata' => []]);
         CmsPost::create(['title' => 'Hello B', 'slug' => 'hello', 'post_type' => 'post', 'lang_id' => $english->id, 'user_id' => $this->user->id]);
     });
 
     $this->actingAs($this->user)->post("http://a.test/admin/sites/{$this->siteB->id}/switch")->assertRedirect();
 
-    $this->actingAs($this->user)->get('http://a.test/admin/articles')
+    $this->actingAs($this->user)->get('http://a.test/admin/pages')
         ->assertInertia(fn (Assert $page) => $page->where('lang_id', $english->id)->has('items', 1)->where('items.0.title', 'About B'));
 
     // Switching the site to Spanish keeps its English content on the list
     $this->siteB->update(['lang_id' => $this->lang->id]);
     Sites::flush();
 
-    $this->actingAs($this->user)->get('http://a.test/admin/articles')
+    $this->actingAs($this->user)->get('http://a.test/admin/pages')
         ->assertInertia(fn (Assert $page) => $page->where('lang_id', $this->lang->id)->has('items', 1)->where('items.0.title', 'About B'));
     $this->actingAs($this->user)->get("http://a.test/admin/posts?post_type=post&lang_id={$english->id}")
         ->assertInertia(fn (Assert $page) => $page->has('items.data', 1)->where('items.data.0.title', 'Hello B'));
@@ -134,10 +134,10 @@ it('saves a new page in the language of the site', function (): void {
     $this->siteB->update(['lang_id' => $english->id]);
     $this->actingAs($this->user)->post("http://a.test/admin/sites/{$this->siteB->id}/switch")->assertRedirect();
 
-    $this->actingAs($this->user)->post('http://a.test/admin/articles', ['title' => 'Contact', 'schema_id' => $this->schema->id, 'lang_id' => $this->lang->id, 'metadata' => []])
+    $this->actingAs($this->user)->post('http://a.test/admin/pages', ['title' => 'Contact', 'schema_id' => $this->schema->id, 'lang_id' => $this->lang->id, 'metadata' => []])
         ->assertRedirect();
 
-    expect(Sites::as($this->siteB, fn () => CmsArticle::where('title', 'Contact')->value('lang_id')))->toBe($english->id);
+    expect(Sites::as($this->siteB, fn () => CmsPage::where('title', 'Contact')->value('lang_id')))->toBe($english->id);
 });
 
 it('keeps layout settings per site, over the shared ones', function (): void {
@@ -296,7 +296,7 @@ it('leaves a single-site install unscoped', function (): void {
     CmsSite::query()->delete();
     Sites::flush();
 
-    $page = CmsArticle::create(['schema_id' => $this->schema->id, 'lang_id' => $this->lang->id, 'title' => 'About', 'slug' => 'about', 'active' => 1, 'metadata' => []]);
+    $page = CmsPage::create(['schema_id' => $this->schema->id, 'lang_id' => $this->lang->id, 'title' => 'About', 'slug' => 'about', 'active' => 1, 'metadata' => []]);
 
     expect($page->site_id)->toBeNull();
     $this->get('http://anything.test/about')->assertOk();
@@ -331,9 +331,9 @@ it('prints an uploaded theme\'s stylesheets and scripts on the sites that use it
 it('lands on the list when switching sites from an editor of the previous site', function (): void {
     $about = ($this->page)($this->siteA, 'About A');
 
-    $this->actingAs($this->user)->from("http://a.test/admin/articles/{$about->id}/edit")
+    $this->actingAs($this->user)->from("http://a.test/admin/pages/{$about->id}/edit")
         ->post("http://a.test/admin/sites/{$this->siteB->id}/switch")
-        ->assertRedirect('http://a.test/admin/articles');
+        ->assertRedirect('http://a.test/admin/pages');
 
     $this->actingAs($this->user)->from('http://a.test/admin/posts/9/edit?post_type=news')
         ->post("http://a.test/admin/sites/{$this->siteA->id}/switch")

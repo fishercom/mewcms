@@ -1,10 +1,10 @@
 <?php
 
-use App\Models\CmsArticle;
+use App\Models\CmsPage;
 use App\Models\CmsLang;
 use App\Models\CmsMedia;
-use App\Models\CmsSchema;
-use App\Models\CmsSchemaGroup;
+use App\Models\CmsCustomField;
+use App\Models\CmsCustomFieldGroup;
 use App\Models\User;
 use App\Support\MediaLibrary;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -125,7 +125,7 @@ it('needs the media permissions', function (): void {
     $media = CmsMedia::sole();
 
     $stranger = User::factory()->create();
-    grantPermissions($stranger, ['articles' => 'listar']);
+    grantPermissions($stranger, ['pages' => 'listar']);
     $this->actingAs($stranger)->get('/admin/media')->assertForbidden();
     $this->actingAs($stranger)->getJson('/admin/media/picker')->assertForbidden();
 
@@ -164,10 +164,10 @@ it('adds srcset and the library alt text to public images', function (): void {
     $media = CmsMedia::sole();
     $media->update(['alt' => 'Equipo en la oficina']);
 
-    $group = CmsSchemaGroup::create(['name' => 'Default', 'layout' => 'layout', 'default' => 1, 'active' => 1]);
+    $group = CmsCustomFieldGroup::create(['name' => 'Default', 'layout' => 'layout', 'default' => 1, 'active' => 1]);
     $lang = CmsLang::create(['name' => 'Español', 'iso' => 'es', 'active' => 1]);
-    $schema = CmsSchema::create(['group_id' => $group->id, 'name' => 'Page', 'type' => 'PAGE', 'active' => 1, 'fields' => [], 'front_view' => 'front/templates/page']);
-    CmsArticle::create([
+    $schema = CmsCustomField::create(['group_id' => $group->id, 'name' => 'Page', 'type' => 'PAGE', 'active' => 1, 'fields' => [], 'front_view' => 'front/templates/page']);
+    CmsPage::create([
         'schema_id' => $schema->id,
         'lang_id' => $lang->id,
         'title' => 'Nosotros',
@@ -185,7 +185,7 @@ it('adds srcset and the library alt text to public images', function (): void {
 
             return true;
         })
-        ->where('article.content', function (string $html) use ($media): bool {
+        ->where('page.content', function (string $html) use ($media): bool {
             expect($html)
                 ->toContain('alt="Equipo en la oficina"')
                 ->toContain('srcset="'.e($media->srcset()).'"')

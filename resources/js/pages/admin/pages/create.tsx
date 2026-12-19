@@ -4,9 +4,9 @@ import { Button } from '@/components/ui/button';
 import FormLayout from '@/layouts/module/Form';
 import ModuleLayout from '@/layouts/module/layout';
 import { t } from '@/lib/i18n';
-import { createArticle } from '@/services/articles';
-import { CmsArticle, CmsArticleForm } from '@/types/models/cms-article';
-import { CmsSchema } from '@/types/models/cms-schema';
+import { createPage } from '@/services/pages';
+import { CmsPage, CmsPageForm } from '@/types/models/cms-page';
+import { CmsCustomField } from '@/types/models/cms-custom-field';
 import { Link, usePage } from '@inertiajs/react';
 import { Image as ImageIcon } from 'lucide-react';
 import { FormEventHandler, useState } from 'react';
@@ -22,16 +22,16 @@ export default function Create() {
         tags,
         lang_id,
     } = usePage<{
-        schema?: CmsSchema;
+        schema?: CmsCustomField;
         lang_id?: number | null;
-        schemas?: CmsSchema[];
+        schemas?: CmsCustomField[];
         templates?: PageTemplate[];
         menus?: PageMenu[];
-        parents?: CmsArticle[];
+        parents?: CmsPage[];
         tags?: import('@/types').CmsTag[];
     }>().props;
 
-    const initial: CmsArticleForm = {
+    const initial: CmsPageForm = {
         id: null,
         parent_id: null,
         schema_id: schema?.id || null,
@@ -50,8 +50,8 @@ export default function Create() {
         menu_ids: defaultMenuIds(menus, null),
         menus_managed: true,
     };
-    const [data, setData] = useState<CmsArticleForm>(initial);
-    const [activeSchema, setActiveSchema] = useState<CmsSchema | undefined>(schema);
+    const [data, setData] = useState<CmsPageForm>(initial);
+    const [activeSchema, setActiveSchema] = useState<CmsCustomField | undefined>(schema);
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [processing, setProcessing] = useState(false);
     const [mediaOpen, setMediaOpen] = useState(false);
@@ -66,7 +66,7 @@ export default function Create() {
         setProcessing(true);
         setErrors({});
 
-        createArticle(data, {
+        createPage(data, {
             onSuccess: () => {
                 setProcessing(false);
                 setData(initial);
@@ -84,7 +84,7 @@ export default function Create() {
             <form onSubmit={handleSubmit} className="space-y-6">
                 <div className="border-border/60 flex flex-wrap items-center justify-between gap-3 border-b pb-4">
                     <Link
-                        href="/admin/articles"
+                        href="/admin/pages"
                         className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 text-xs font-semibold transition-colors"
                     >
                         {t('← Volver a Páginas')}
@@ -111,7 +111,7 @@ export default function Create() {
                     </div>
                 </div>
 
-                <ContentEditorTools module="articles" id={null} data={data} initialData={initial} onApply={() => undefined} />
+                <ContentEditorTools module="pages" id={null} data={data} initialData={initial} onApply={() => undefined} />
 
                 <FormLayout>
                     <ArticleFields
@@ -136,7 +136,7 @@ export default function Create() {
                     </span>
                     <div className="flex items-center gap-2.5">
                         <Button variant="outline" type="button" asChild className="border-border/70 h-9 rounded-xl text-xs font-medium">
-                            <Link href="/admin/articles">{t('Cancelar')}</Link>
+                            <Link href="/admin/pages">{t('Cancelar')}</Link>
                         </Button>
                         <Button
                             type="submit"

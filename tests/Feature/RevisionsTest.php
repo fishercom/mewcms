@@ -1,7 +1,7 @@
 <?php
 
 use App\Models\AdmLog;
-use App\Models\CmsArticle;
+use App\Models\CmsPage;
 use App\Models\CmsLang;
 use App\Models\CmsPost;
 use App\Models\CmsRevision;
@@ -18,15 +18,15 @@ beforeEach(function (): void {
     $this->admin = User::factory()->superAdmin()->create();
 });
 
-function revPage(array $attributes = []): CmsArticle
+function revPage(array $attributes = []): CmsPage
 {
-    return CmsArticle::create(['lang_id' => test()->lang->id, 'title' => 'Original', 'content' => '<p>Uno</p>', 'active' => true, ...$attributes]);
+    return CmsPage::create(['lang_id' => test()->lang->id, 'title' => 'Original', 'content' => '<p>Uno</p>', 'active' => true, ...$attributes]);
 }
 
-function savePage(CmsArticle $page, array $data): void
+function savePage(CmsPage $page, array $data): void
 {
     test()->actingAs(test()->admin)
-        ->put("/admin/articles/{$page->id}", ['lang_id' => test()->lang->id, 'status' => 'published', 'active' => true, ...$data])
+        ->put("/admin/pages/{$page->id}", ['lang_id' => test()->lang->id, 'status' => 'published', 'active' => true, ...$data])
         ->assertSessionHasNoErrors();
 }
 
@@ -78,7 +78,7 @@ it('restores a revision after snapshotting the current state', function (): void
     savePage($page, ['title' => 'Cambiado', 'content' => '<p>Nuevo</p>']);
     Cache::put('front.shared', ['stale' => true]);
 
-    $this->actingAs($this->admin)->post("/admin/articles/{$page->id}/revisions/{$old->id}/restore")->assertRedirect();
+    $this->actingAs($this->admin)->post("/admin/pages/{$page->id}/revisions/{$old->id}/restore")->assertRedirect();
 
     $page->refresh();
     expect($page->title)->toBe('Original')
@@ -94,14 +94,14 @@ it('logs restores and requires the manage permission', function (): void {
     $revision = $page->revisions()->first();
 
     $reader = User::factory()->create();
-    grantPermissions($reader, ['articles' => 'listar']);
-    $this->actingAs($reader)->getJson("/admin/articles/{$page->id}/revisions")->assertOk()->assertJsonCount(1, 'revisions');
-    $this->actingAs($reader)->post("/admin/articles/{$page->id}/revisions/{$revision->id}/restore")->assertForbidden();
-    $this->actingAs($reader)->postJson("/admin/articles/{$page->id}/autosave", ['title' => 'x'])->assertForbidden();
+    grantPermissions($reader, ['pages' => 'listar']);
+    $this->actingAs($reader)->getJson("/admin/pages/{$page->id}/revisions")->assertOk()->assertJsonCount(1, 'revisions');
+    $this->actingAs($reader)->post("/admin/pages/{$page->id}/revisions/{$revision->id}/restore")->assertForbidden();
+    $this->actingAs($reader)->postJson("/admin/pages/{$page->id}/autosave", ['title' => 'x'])->assertForbidden();
 
     $editor = User::factory()->create();
-    grantPermissions($editor, ['articles' => 'administrar']);
-    $this->actingAs($editor)->post("/admin/articles/{$page->id}/revisions/{$revision->id}/restore")->assertRedirect();
+    grantPermissions($editor, ['pages' => 'administrar']);
+    $this->actingAs($editor)->post("/admin/pages/{$page->id}/revisions/{$revision->id}/restore")->assertRedirect();
     expect(AdmLog::where('user_id', $editor->id)->where('comment', 'like', 'Revisión restaurada%')->exists())->toBeTrue();
 });
 
@@ -109,9 +109,9 @@ it('keeps one autosave per user without touching the live page', function (): vo
     $page = revPage();
     $other = User::factory()->superAdmin()->create();
 
-    $this->actingAs($this->admin)->postJson("/admin/articles/{$page->id}/autosave", ['title' => 'Mío 1'])->assertOk();
-    $this->actingAs($this->admin)->postJson("/admin/articles/{$page->id}/autosave", ['title' => 'Mío 2'])->assertOk();
-    $this->actingAs($other)->postJson("/admin/articles/{$page->id}/autosave", ['title' => 'Del otro'])->assertOk();
+    $this->actingAs($this->admin)->postJson("/admin/pages/{$page->id}/autosave", ['title' => 'Mío 1'])->assertOk();
+    $this->actingAs($this->admin)->postJson("/admin/pages/{$page->id}/autosave", ['title' => 'Mío 2'])->assertOk();
+    $this->actingAs($other)->postJson("/admin/pages/{$page->id}/autosave", ['title' => 'Del otro'])->assertOk();
 
     expect($page->fresh()->title)->toBe('Original')
         ->and($page->revisions()->where('is_autosave', true)->count())->toBe(2)
@@ -119,13 +119,13 @@ it('keeps one autosave per user without touching the live page', function (): vo
         ->and($page->pendingAutosave($other->id)->title)->toBe('Del otro');
 
     // The editor offers it, and saving the page drops only this user's autosave
-    $this->actingAs($this->admin)->get("/admin/articles/{$page->id}/edit")
+    $this->actingAs($this->admin)->get("/admin/pages/{$page->id}/edit")
         ->assertInertia(fn (Assert $p): Assert => $p->where('autosave.title', 'Mío 2'));
     savePage($page, ['title' => 'Guardado']);
     expect($page->pendingAutosave($this->admin->id))->toBeNull()
         ->and($page->revisions()->where('is_autosave', true)->where('user_id', $other->id)->exists())->toBeTrue();
 
-    $this->actingAs($other)->deleteJson("/admin/articles/{$page->id}/autosave")->assertOk();
+    $this->actingAs($other)->deleteJson("/admin/pages/{$page->id}/autosave")->assertOk();
     expect(CmsRevision::where('is_autosave', true)->count())->toBe(0);
 });
 
@@ -134,7 +134,7 @@ it('previews unsaved changes of a draft behind a signed link', function (): void
     $this->get('/borrador')->assertNotFound();
 
     $url = $this->actingAs($this->admin)
-        ->postJson('/admin/articles/preview', ['id' => $page->id, 'title' => 'Sin guardar', 'content' => '<p>Hola</p><script>x</script>'])
+        ->postJson('/admin/pages/preview', ['id' => $page->id, 'title' => 'Sin guardar', 'content' => '<p>Hola</p><script>x</script>'])
         ->assertOk()
         ->json('url');
 
@@ -143,8 +143,8 @@ it('previews unsaved changes of a draft behind a signed link', function (): void
         ->assertHeader('X-Robots-Tag', 'noindex, nofollow')
         ->assertInertia(fn (Assert $p): Assert => $p
             ->component('front/templates/page')
-            ->where('article.title', 'Sin guardar')
-            ->where('article.content', '<p>Hola</p>')
+            ->where('page.title', 'Sin guardar')
+            ->where('page.content', '<p>Hola</p>')
         );
 
     expect($page->fresh()->title)->toBe('Borrador');
@@ -163,7 +163,7 @@ it('previews a new post that was never saved', function (): void {
 });
 
 it('rejects preview links without a valid signature or after they expire', function (): void {
-    $url = $this->actingAs($this->admin)->postJson('/admin/articles/preview', ['title' => 'X'])->json('url');
+    $url = $this->actingAs($this->admin)->postJson('/admin/pages/preview', ['title' => 'X'])->json('url');
 
     $this->get(strtok($url, '?'))->assertForbidden();
     $this->get($url.'x')->assertForbidden();

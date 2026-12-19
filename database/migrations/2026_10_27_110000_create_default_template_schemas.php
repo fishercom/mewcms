@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\CmsSchema;
+use App\Models\CmsCustomField;
 use Illuminate\Database\Migrations\Migration;
 
 /**
@@ -11,7 +11,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        CmsSchema::ensureTemplateDefaults();
+        CmsCustomField::ensureTemplateDefaults();
     }
 
     public function down(): void

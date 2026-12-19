@@ -1,9 +1,9 @@
 <?php
 
-use App\Models\CmsArticle;
+use App\Models\CmsPage;
 use App\Models\CmsLang;
-use App\Models\CmsSchema;
-use App\Models\CmsSchemaGroup;
+use App\Models\CmsCustomField;
+use App\Models\CmsCustomFieldGroup;
 use App\Models\Profile;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -26,7 +26,7 @@ beforeEach(function (): void {
         'active' => 1,
     ]);
 
-    $this->group = CmsSchemaGroup::create([
+    $this->group = CmsCustomFieldGroup::create([
         'name' => 'Global Layout Group',
         'active' => 1,
         'layout' => 'front/layout',
@@ -40,7 +40,7 @@ beforeEach(function (): void {
     ]);
 
     // Create a schema that maps to the unique Home Page template
-    $this->homeSchema = CmsSchema::create([
+    $this->homeSchema = CmsCustomField::create([
         'name' => 'Home Page Schema',
         'group_id' => $this->group->id,
         'fields' => [],
@@ -49,7 +49,7 @@ beforeEach(function (): void {
     ]);
 
     // Create a non-unique schema (Standard Page)
-    $this->standardSchema = CmsSchema::create([
+    $this->standardSchema = CmsCustomField::create([
         'name' => 'Standard Page Schema',
         'group_id' => $this->group->id,
         'fields' => [],
@@ -65,7 +65,7 @@ it('verifies home schema is detected as unique', function (): void {
 
 it('marks the home template as taken on create once a page uses it', function (): void {
     // 1. Initially, home schema should be in create available templates
-    $response = $this->actingAs($this->user)->get('/admin/articles/create');
+    $response = $this->actingAs($this->user)->get('/admin/pages/create');
     $response->assertStatus(200);
     $response->assertInertia(function ($page): void {
         $schemas = $page->toArray()['props']['schemas'];
@@ -75,7 +75,7 @@ it('marks the home template as taken on create once a page uses it', function ()
     });
 
     // 2. Assign the unique schema to an article
-    CmsArticle::create([
+    CmsPage::create([
         'schema_id' => $this->homeSchema->id,
         'lang_id' => $this->lang->id,
         'title' => 'Home Page Page',
@@ -84,7 +84,7 @@ it('marks the home template as taken on create once a page uses it', function ()
     ]);
 
     // 3. Now the home template is shown as taken instead of selectable
-    $response = $this->actingAs($this->user)->get('/admin/articles/create');
+    $response = $this->actingAs($this->user)->get('/admin/pages/create');
     $response->assertStatus(200);
     $response->assertInertia(function ($page): void {
         $templates = collect($page->toArray()['props']['templates'])->keyBy('value');
@@ -95,7 +95,7 @@ it('marks the home template as taken on create once a page uses it', function ()
 
 it('keeps unique schema selectable inside edit screen for the article that uses it', function (): void {
     // Assign the unique schema to an article
-    $article = CmsArticle::create([
+    $article = CmsPage::create([
         'schema_id' => $this->homeSchema->id,
         'lang_id' => $this->lang->id,
         'title' => 'Home Page Page',
@@ -104,7 +104,7 @@ it('keeps unique schema selectable inside edit screen for the article that uses 
     ]);
 
     // Fetch edit view for that article - home template must be selectable
-    $response = $this->actingAs($this->user)->get("/admin/articles/{$article->id}/edit");
+    $response = $this->actingAs($this->user)->get("/admin/pages/{$article->id}/edit");
     $response->assertStatus(200);
     $response->assertInertia(function ($page): void {
         $templates = collect($page->toArray()['props']['templates'])->keyBy('value');
@@ -113,7 +113,7 @@ it('keeps unique schema selectable inside edit screen for the article that uses 
     });
 
     // Fetch edit view for another article - home template is shown as taken
-    $anotherArticle = CmsArticle::create([
+    $anotherArticle = CmsPage::create([
         'schema_id' => $this->standardSchema->id,
         'lang_id' => $this->lang->id,
         'title' => 'Another Page',
@@ -121,7 +121,7 @@ it('keeps unique schema selectable inside edit screen for the article that uses 
         'active' => 1,
     ]);
 
-    $response2 = $this->actingAs($this->user)->get("/admin/articles/{$anotherArticle->id}/edit");
+    $response2 = $this->actingAs($this->user)->get("/admin/pages/{$anotherArticle->id}/edit");
     $response2->assertStatus(200);
     $response2->assertInertia(function ($page): void {
         $templates = collect($page->toArray()['props']['templates'])->keyBy('value');
@@ -132,7 +132,7 @@ it('keeps unique schema selectable inside edit screen for the article that uses 
 
 it('prevents saving a duplicate unique template page via store API validation', function (): void {
     // 1. Assign home template once
-    CmsArticle::create([
+    CmsPage::create([
         'schema_id' => $this->homeSchema->id,
         'lang_id' => $this->lang->id,
         'title' => 'Home Page Page',
@@ -141,7 +141,7 @@ it('prevents saving a duplicate unique template page via store API validation', 
     ]);
 
     // 2. Try to post another article with the same unique schema_id
-    $response = $this->actingAs($this->user)->post('/admin/articles', [
+    $response = $this->actingAs($this->user)->post('/admin/pages', [
         'schema_id' => $this->homeSchema->id,
         'lang_id' => $this->lang->id,
         'title' => 'Duplicate Home Page',
@@ -154,7 +154,7 @@ it('prevents saving a duplicate unique template page via store API validation', 
 
 it('prevents updating an article to use a unique template page already used elsewhere', function (): void {
     // 1. Assign home template once
-    CmsArticle::create([
+    CmsPage::create([
         'schema_id' => $this->homeSchema->id,
         'lang_id' => $this->lang->id,
         'title' => 'Home Page Page',
@@ -163,7 +163,7 @@ it('prevents updating an article to use a unique template page already used else
     ]);
 
     // 2. Create another standard page
-    $article = CmsArticle::create([
+    $article = CmsPage::create([
         'schema_id' => $this->standardSchema->id,
         'lang_id' => $this->lang->id,
         'title' => 'Standard Page',
@@ -172,7 +172,7 @@ it('prevents updating an article to use a unique template page already used else
     ]);
 
     // 3. Try to update standard page to use the home unique schema
-    $response = $this->actingAs($this->user)->put("/admin/articles/{$article->id}", [
+    $response = $this->actingAs($this->user)->put("/admin/pages/{$article->id}", [
         'schema_id' => $this->homeSchema->id,
         'lang_id' => $this->lang->id,
         'title' => 'Updated Page Name',
@@ -185,7 +185,7 @@ it('prevents updating an article to use a unique template page already used else
 
 it('blocks unique schema pages from selecting a parent page', function (): void {
     // 1. Create a parent standard page
-    $parentArticle = CmsArticle::create([
+    $parentArticle = CmsPage::create([
         'schema_id' => $this->standardSchema->id,
         'lang_id' => $this->lang->id,
         'title' => 'Parent Standard Page',
@@ -194,7 +194,7 @@ it('blocks unique schema pages from selecting a parent page', function (): void 
     ]);
 
     // 2. Try to create a home unique page with parent_id set to the standard page
-    $response = $this->actingAs($this->user)->post('/admin/articles', [
+    $response = $this->actingAs($this->user)->post('/admin/pages', [
         'schema_id' => $this->homeSchema->id,
         'lang_id' => $this->lang->id,
         'title' => 'Home Page Page',
@@ -208,7 +208,7 @@ it('blocks unique schema pages from selecting a parent page', function (): void 
 
 it('blocks selecting a unique schema page as a parent of another page', function (): void {
     // 1. Create the unique home page at root
-    $homeArticle = CmsArticle::create([
+    $homeArticle = CmsPage::create([
         'schema_id' => $this->homeSchema->id,
         'lang_id' => $this->lang->id,
         'title' => 'Home Page Page',
@@ -217,7 +217,7 @@ it('blocks selecting a unique schema page as a parent of another page', function
     ]);
 
     // 2. Try to create a standard page nested under the home unique page
-    $response = $this->actingAs($this->user)->post('/admin/articles', [
+    $response = $this->actingAs($this->user)->post('/admin/pages', [
         'schema_id' => $this->standardSchema->id,
         'lang_id' => $this->lang->id,
         'title' => 'Standard Child Page',
@@ -231,7 +231,7 @@ it('blocks selecting a unique schema page as a parent of another page', function
 
 it('blocks circular parent nesting on update', function (): void {
     // 1. Create standard page A
-    $articleA = CmsArticle::create([
+    $articleA = CmsPage::create([
         'schema_id' => $this->standardSchema->id,
         'lang_id' => $this->lang->id,
         'title' => 'Page A',
@@ -240,7 +240,7 @@ it('blocks circular parent nesting on update', function (): void {
     ]);
 
     // 2. Create child standard page B under A
-    $articleB = CmsArticle::create([
+    $articleB = CmsPage::create([
         'schema_id' => $this->standardSchema->id,
         'lang_id' => $this->lang->id,
         'title' => 'Page B',
@@ -250,7 +250,7 @@ it('blocks circular parent nesting on update', function (): void {
     ]);
 
     // 3. Try to update page A to have B as parent (circular reference)
-    $response = $this->actingAs($this->user)->put("/admin/articles/{$articleA->id}", [
+    $response = $this->actingAs($this->user)->put("/admin/pages/{$articleA->id}", [
         'schema_id' => $this->standardSchema->id,
         'lang_id' => $this->lang->id,
         'title' => 'Page A',
@@ -264,7 +264,7 @@ it('blocks circular parent nesting on update', function (): void {
 
 it('verifies articles listing is returned in hierarchical tree order with depth set', function (): void {
     // 1. Create structure: Root Page -> Sub Page -> Sub-Sub Page
-    $root = CmsArticle::create([
+    $root = CmsPage::create([
         'schema_id' => $this->standardSchema->id,
         'lang_id' => $this->lang->id,
         'title' => 'Root Page',
@@ -273,7 +273,7 @@ it('verifies articles listing is returned in hierarchical tree order with depth 
         'position' => 1,
     ]);
 
-    $sub = CmsArticle::create([
+    $sub = CmsPage::create([
         'schema_id' => $this->standardSchema->id,
         'lang_id' => $this->lang->id,
         'title' => 'Sub Page',
@@ -283,7 +283,7 @@ it('verifies articles listing is returned in hierarchical tree order with depth 
         'position' => 0,
     ]);
 
-    $subsub = CmsArticle::create([
+    $subsub = CmsPage::create([
         'schema_id' => $this->standardSchema->id,
         'lang_id' => $this->lang->id,
         'title' => 'Sub Sub Page',
@@ -293,7 +293,7 @@ it('verifies articles listing is returned in hierarchical tree order with depth 
         'position' => 0,
     ]);
 
-    $anotherRoot = CmsArticle::create([
+    $anotherRoot = CmsPage::create([
         'schema_id' => $this->standardSchema->id,
         'lang_id' => $this->lang->id,
         'title' => 'Another Root',
@@ -302,7 +302,7 @@ it('verifies articles listing is returned in hierarchical tree order with depth 
         'position' => 0,
     ]);
 
-    $response = $this->actingAs($this->user)->get('/admin/articles');
+    $response = $this->actingAs($this->user)->get('/admin/pages');
     $response->assertStatus(200);
     $response->assertInertia(function ($page) use ($root, $sub, $subsub, $anotherRoot): void {
         $items = $page->toArray()['props']['items'];

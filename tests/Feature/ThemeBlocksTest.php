@@ -112,7 +112,7 @@ it('gives the editor a block as the public page shows it, without saving anythin
 it('gives the admin the site\'s stylesheets, so the editor draws blocks as the site does', function (): void {
     $this->actingAs(User::factory()->superAdmin()->create())
         ->withSession([Sites::SESSION_KEY => $this->site->id])
-        ->get('/admin/articles')
+        ->get('/admin/pages')
         ->assertInertia(fn ($page) => $page->where('block_preview.theme', 'velvet')->has('block_preview.styles', fn ($styles) => $styles->etc())
             // And its fixed texts in the site's language, so a block does not show bare keys
             ->where('block_preview.locale', 'es')

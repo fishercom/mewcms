@@ -2,8 +2,8 @@
 
 namespace App\Support;
 
-use App\Models\CmsArticle;
 use App\Models\CmsLang;
+use App\Models\CmsPage;
 use App\Models\CmsPost;
 use Illuminate\Support\Facades\Cache;
 
@@ -19,7 +19,7 @@ class ContentVersions
      *
      * @param  array<string, mixed>  $attributes
      */
-    public static function create(CmsArticle|CmsPost $item, CmsLang $lang, ?int $userId, array $attributes = []): CmsArticle|CmsPost
+    public static function create(CmsPage|CmsPost $item, CmsLang $lang, ?int $userId, array $attributes = []): CmsPage|CmsPost
     {
         // One version at a time per item and language: two requests (a retried step, a
         // double click) must not both create one
@@ -30,7 +30,7 @@ class ContentVersions
     /**
      * @param  array<string, mixed>  $attributes
      */
-    protected static function createNow(CmsArticle|CmsPost $item, CmsLang $lang, ?int $userId, array $attributes): CmsArticle|CmsPost
+    protected static function createNow(CmsPage|CmsPost $item, CmsLang $lang, ?int $userId, array $attributes): CmsPage|CmsPost
     {
         // Another request may have linked the item to a version since it was loaded
         $item->translation_group = $item->newQuery()->whereKey($item->getKey())->value('translation_group');
@@ -42,7 +42,7 @@ class ContentVersions
         }
 
         $item->loadMissing('tags');
-        $version = $item instanceof CmsArticle ? $item->replicate(['uri', 'position', 'published_at']) : $item->replicate();
+        $version = $item instanceof CmsPage ? $item->replicate(['uri', 'position', 'published_at']) : $item->replicate();
         $version->forceFill([
             // The same address in the other language (replicating gives it a new slug)
             'slug' => $item->slug,
@@ -51,11 +51,11 @@ class ContentVersions
             'status' => $item::STATUS_DRAFT,
         ]);
 
-        if ($version instanceof CmsArticle) {
+        if ($version instanceof CmsPage) {
             // Below the parent's version in that language, else at the top
-            $version->parent_id = $item->parent_id ? CmsArticle::find($item->parent_id)?->translationIn($lang->id)?->id : null;
+            $version->parent_id = $item->parent_id ? CmsPage::find($item->parent_id)?->translationIn($lang->id)?->id : null;
             // A single-use template (the home page) is single-use per language
-            if ($version->schema?->isUnique() && Locales::scope(CmsArticle::where('schema_id', $version->schema_id), $lang->id)->exists()) {
+            if ($version->schema?->isUnique() && Locales::scope(CmsPage::where('schema_id', $version->schema_id), $lang->id)->exists()) {
                 $version->schema_id = null;
             }
         }

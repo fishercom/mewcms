@@ -1,10 +1,10 @@
 <?php
 
-use App\Models\CmsArticle;
+use App\Models\CmsPage;
 use App\Models\CmsBlockPattern;
 use App\Models\CmsLang;
-use App\Models\CmsSchema;
-use App\Models\CmsSchemaGroup;
+use App\Models\CmsCustomField;
+use App\Models\CmsCustomFieldGroup;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -12,9 +12,9 @@ use Inertia\Testing\AssertableInertia as Assert;
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    $group = CmsSchemaGroup::create(['name' => 'Default', 'layout' => 'layout', 'default' => 1, 'active' => 1]);
+    $group = CmsCustomFieldGroup::create(['name' => 'Default', 'layout' => 'layout', 'default' => 1, 'active' => 1]);
     $this->lang = CmsLang::create(['name' => 'Español', 'iso' => 'es', 'active' => 1]);
-    $this->schema = CmsSchema::create(['group_id' => $group->id, 'name' => 'Page', 'type' => 'PAGE', 'active' => 1, 'fields' => [], 'front_view' => 'front/templates/page']);
+    $this->schema = CmsCustomField::create(['group_id' => $group->id, 'name' => 'Page', 'type' => 'PAGE', 'active' => 1, 'fields' => [], 'front_view' => 'front/templates/page']);
     $this->admin = User::factory()->superAdmin()->create();
 });
 
@@ -29,9 +29,9 @@ function pattern(array $attributes = []): CmsBlockPattern
     ]);
 }
 
-function patternPage(array $blocks): CmsArticle
+function patternPage(array $blocks): CmsPage
 {
-    return CmsArticle::create([
+    return CmsPage::create([
         'schema_id' => test()->schema->id,
         'lang_id' => test()->lang->id,
         'title' => 'Página',
@@ -67,9 +67,9 @@ it('renders a synced pattern on the public page and keeps its text searchable', 
     expect($page->fresh()->content)->toContain('Abrimos de 9 a 6');
 
     $this->get('/pagina')->assertOk()->assertInertia(fn (Assert $p): Assert => $p
-        ->where('article.blocks.0.type', 'pattern')
-        ->where('article.blocks.0.data.name', 'Aviso de horarios')
-        ->where('article.blocks.0.data.blocks.0.data.html', '<p>Abrimos de 9 a 6</p>'));
+        ->where('page.blocks.0.type', 'pattern')
+        ->where('page.blocks.0.data.name', 'Aviso de horarios')
+        ->where('page.blocks.0.data.blocks.0.data.html', '<p>Abrimos de 9 a 6</p>'));
 });
 
 it('follows the pattern when it changes, and drops it when it is gone', function (): void {
@@ -78,10 +78,10 @@ it('follows the pattern when it changes, and drops it when it is gone', function
 
     $pattern->update(['blocks' => [['type' => 'rich_text', 'data' => ['html' => '<p>Nuevo horario</p>']]]]);
     $this->get('/pagina')->assertInertia(fn (Assert $p): Assert => $p
-        ->where('article.blocks.0.data.blocks.0.data.html', '<p>Nuevo horario</p>'));
+        ->where('page.blocks.0.data.blocks.0.data.html', '<p>Nuevo horario</p>'));
 
     $pattern->update(['active' => false]);
-    $this->get('/pagina')->assertInertia(fn (Assert $p): Assert => $p->where('article.blocks.0.data.blocks', []));
+    $this->get('/pagina')->assertInertia(fn (Assert $p): Assert => $p->where('page.blocks.0.data.blocks', []));
 });
 
 it('manages patterns from the admin module', function (): void {
@@ -137,7 +137,7 @@ it('offers the active patterns to the page and post editors', function (): void 
     pattern(['name' => 'Inactivo', 'key' => 'inactivo', 'active' => false]);
     $page = patternPage([]);
 
-    $this->actingAs($this->admin)->get("/admin/articles/{$page->id}/edit")->assertInertia(fn (Assert $p): Assert => $p
+    $this->actingAs($this->admin)->get("/admin/pages/{$page->id}/edit")->assertInertia(fn (Assert $p): Assert => $p
         ->has('blockPatterns', 1)
         ->where('blockPatterns.0.key', 'aviso-de-horarios')
         ->where('blockPatterns.0.synced', true)

@@ -1,9 +1,9 @@
 <?php
 
-use App\Models\CmsArticle;
+use App\Models\CmsPage;
 use App\Models\CmsLang;
-use App\Models\CmsSchema;
-use App\Models\CmsSchemaGroup;
+use App\Models\CmsCustomField;
+use App\Models\CmsCustomFieldGroup;
 use App\Models\User;
 use App\Support\PublicSsrGateway;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -16,7 +16,7 @@ use Inertia\Testing\AssertableInertia as Assert;
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    $group = CmsSchemaGroup::create([
+    $group = CmsCustomFieldGroup::create([
         'name' => 'Default Group',
         'layout' => 'layout',
         'default' => 1,
@@ -29,7 +29,7 @@ beforeEach(function (): void {
         'active' => 1,
     ]);
 
-    $this->schema = CmsSchema::create([
+    $this->schema = CmsCustomField::create([
         'group_id' => $group->id,
         'name' => 'Page Schema',
         'type' => 'PAGE',
@@ -38,7 +38,7 @@ beforeEach(function (): void {
         'front_view' => 'front/templates/page',
     ]);
 
-    $this->article = CmsArticle::create([
+    $this->article = CmsPage::create([
         'schema_id' => $this->schema->id,
         'lang_id' => $this->lang->id,
         'title' => 'About Us',
@@ -85,7 +85,7 @@ it('refreshes the cached navigation when an article changes', function (): void 
 it('refreshes the cached sitemap when a new article is created', function (): void {
     $this->get('/sitemap.xml')->assertOk()->assertDontSee('/contact');
 
-    CmsArticle::create([
+    CmsPage::create([
         'schema_id' => $this->schema->id,
         'lang_id' => $this->lang->id,
         'title' => 'Contact',
@@ -103,7 +103,7 @@ it('does not server-render admin pages', function (): void {
     $gateway = app(Gateway::class);
 
     expect($gateway)->toBeInstanceOf(PublicSsrGateway::class)
-        ->and($gateway->dispatch(['component' => 'admin/articles/index', 'props' => []]))->toBeNull();
+        ->and($gateway->dispatch(['component' => 'admin/pages/index', 'props' => []]))->toBeNull();
 
     Http::assertNothingSent();
 });

@@ -42,7 +42,7 @@ test('the admin is in Spanish by default', function (): void {
 test('the language chosen in Apariencia switches the admin to English', function (): void {
     $this->actingAs(User::factory()->superAdmin()->create());
     $menu = AdmMenu::forceCreate(['name' => 'Contenido', 'position' => 0, 'visible' => true]);
-    AdmModule::forceCreate(['menu_id' => $menu->id, 'name' => 'Páginas', 'url' => '/admin/articles', 'route' => 'articles.index', 'position' => 0, 'visible' => true]);
+    AdmModule::forceCreate(['menu_id' => $menu->id, 'name' => 'Páginas', 'url' => '/admin/pages', 'route' => 'pages.index', 'position' => 0, 'visible' => true]);
 
     $this->withUnencryptedCookie('locale', 'en')
         ->get('/admin')

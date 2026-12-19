@@ -87,7 +87,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Check a module permission, e.g. hasAdminPermission('articles', AdmAction::MANAGE).
+     * Check a module permission, e.g. hasAdminPermission('pages', AdmAction::MANAGE).
      * The manage action implies the list action.
      */
     public function hasAdminPermission(string $module, string $action = AdmAction::LIST): bool

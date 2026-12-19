@@ -2,9 +2,9 @@
 
 namespace App\Support;
 
-use App\Models\CmsArticle;
 use App\Models\CmsMenu;
 use App\Models\CmsMenuItem;
+use App\Models\CmsPage;
 use Illuminate\Support\Collection;
 
 /**
@@ -49,7 +49,7 @@ class PageMenus
     /**
      * @return list<int>
      */
-    public static function membership(CmsArticle $page): array
+    public static function membership(CmsPage $page): array
     {
         return CmsMenuItem::where('article_id', $page->id)
             ->whereIn('menu_id', Locales::scope(CmsMenu::query())->select('id'))
@@ -63,7 +63,7 @@ class PageMenus
      *
      * @param  array<int, int|string>  $menuIds
      */
-    public static function sync(CmsArticle $page, array $menuIds): void
+    public static function sync(CmsPage $page, array $menuIds): void
     {
         $menuIds = array_map('intval', $menuIds);
         $current = self::membership($page);
@@ -92,7 +92,7 @@ class PageMenus
     /**
      * Rename the page's menu items that still carry its old title (custom labels stay).
      */
-    public static function followTitle(CmsArticle $page, string $oldTitle): void
+    public static function followTitle(CmsPage $page, string $oldTitle): void
     {
         CmsMenuItem::where('article_id', $page->id)->where('title', $oldTitle)->get()
             ->each(fn (CmsMenuItem $item) => $item->update(['title' => $page->title]));

@@ -8,9 +8,9 @@ use App\Http\Controllers\Admin\Concerns\ContentLanguage;
 use App\Http\Controllers\Admin\Concerns\TranslatesContent;
 use App\Http\Controllers\Controller;
 use App\Models\AdmAction;
-use App\Models\CmsArticle;
 use App\Models\CmsBlockPattern;
-use App\Models\CmsSchema;
+use App\Models\CmsCustomField;
+use App\Models\CmsPage;
 use App\Models\CmsTag;
 use App\Support\ContentVersions;
 use App\Support\FrontCache;
@@ -26,7 +26,7 @@ use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
-class ArticleController extends Controller
+class PageController extends Controller
 {
     use BulkContentActions;
     use ContentLanguage;
@@ -53,7 +53,7 @@ class ArticleController extends Controller
         $s = $request->get('s');
         $trash = $request->boolean('trash');
 
-        $query = ($trash ? CmsArticle::onlyTrashed() : CmsArticle::query())
+        $query = ($trash ? CmsPage::onlyTrashed() : CmsPage::query())
             ->with(['schema', 'parent' => fn ($query) => $query->withTrashed()])
             ->tap(fn ($query) => $this->inContentLanguage($query));
 
@@ -61,15 +61,15 @@ class ArticleController extends Controller
             $query->where('title', 'LIKE', '%'.str_replace(' ', '%', $s).'%');
         }
 
-        $allArticles = $trash ? $query->latest('deleted_at')->get() : $query->orderBy('position')->get();
+        $allPages = $trash ? $query->latest('deleted_at')->get() : $query->orderBy('position')->get();
 
         // The trash is a flat list: parents may not be in it
         if (empty($s) && ! $trash) {
-            $sortedArticles = [];
-            $this->buildTree($allArticles, null, $sortedArticles);
-            $items = collect($sortedArticles);
+            $sortedPages = [];
+            $this->buildTree($allPages, null, $sortedPages);
+            $items = collect($sortedPages);
         } else {
-            $items = $allArticles;
+            $items = $allPages;
         }
 
         $currentPage = LengthAwarePaginator::resolveCurrentPage();
@@ -83,11 +83,11 @@ class ArticleController extends Controller
             ['path' => $request->url(), 'query' => $request->query()]
         );
 
-        return Inertia::render('admin/articles/index', [
+        return Inertia::render('admin/pages/index', [
             'items' => $items->values(),
             'paging' => $paginated,
             'filters' => $request->only(['s', 'status', 'schema_id', 'trash']),
-            'trashCount' => $this->inContentLanguage(CmsArticle::onlyTrashed())->count(),
+            'trashCount' => $this->inContentLanguage(CmsPage::onlyTrashed())->count(),
         ]);
     }
 
@@ -97,7 +97,7 @@ class ArticleController extends Controller
 
         // New pages start with the standard page template
         $schemaId = $request->get('schema_id') ?? $options['templates']->firstWhere('value', 'front/templates/page')['schema_ids'][0] ?? null;
-        $schema = $schemaId ? CmsSchema::find($schemaId) : null;
+        $schema = $schemaId ? CmsCustomField::find($schemaId) : null;
 
         $args = [
             'id' => null,
@@ -116,13 +116,13 @@ class ArticleController extends Controller
             'active' => true,
         ];
 
-        $parents = $this->inContentLanguage(CmsArticle::query())
+        $parents = $this->inContentLanguage(CmsPage::query())
             ->where('active', 1)
             ->get()
-            ->filter(fn ($article): bool => ! $article->schema?->isUnique())
+            ->filter(fn ($page): bool => ! $page->schema?->isUnique())
             ->values();
 
-        return Inertia::render('admin/articles/create', [
+        return Inertia::render('admin/pages/create', [
             'blockTypes' => BlockRegistry::definitions(),
             'blockPatterns' => CmsBlockPattern::forEditor(),
             'item' => $args,
@@ -140,11 +140,11 @@ class ArticleController extends Controller
         $data = ['lang_id' => $this->langId()] + $this->validatedData($request);
 
         $schemaId = $request->input('schema_id');
-        $schema = $schemaId ? CmsSchema::find($schemaId) : null;
+        $schema = $schemaId ? CmsCustomField::find($schemaId) : null;
         $parentId = $request->input('parent_id');
 
         if ($schema && $schema->isUnique()) {
-            if ($this->inContentLanguage(CmsArticle::where('schema_id', $schema->id))->exists()) {
+            if ($this->inContentLanguage(CmsPage::where('schema_id', $schema->id))->exists()) {
                 return back()->withErrors(['schema_id' => __('Esta plantilla es única y ya está asignada a otra página.')]);
             }
             if ($parentId !== null) {
@@ -153,29 +153,29 @@ class ArticleController extends Controller
         }
 
         if ($parentId !== null) {
-            $parent = CmsArticle::find($parentId);
+            $parent = CmsPage::find($parentId);
             if ($parent && $parent->schema && $parent->schema->isUnique()) {
                 return back()->withErrors(['parent_id' => __('No se pueden crear subpáginas bajo una plantilla única.')]);
             }
         }
 
-        $profile = new CmsArticle(Arr::except($data, self::RELATION_FIELDS));
-        $profile->save();
+        $page = new CmsPage(Arr::except($data, self::RELATION_FIELDS));
+        $page->save();
 
-        $profile->tags()->sync($data['tag_ids'] ?? []);
-        $this->syncMenus($request, $profile, $data);
+        $page->tags()->sync($data['tag_ids'] ?? []);
+        $this->syncMenus($request, $page, $data);
 
         // Tag counts change with the pivot sync, which fires no model events
         FrontCache::flush();
 
-        $profile->recordSave($request->user()?->id);
+        $page->recordSave($request->user()?->id);
 
         $args = [
             'lang_id' => $this->langId(),
             'parent_id' => null,
         ];
 
-        return redirect()->route('articles.index', $args);
+        return redirect()->route('pages.index', $args);
     }
 
     /**
@@ -183,26 +183,26 @@ class ArticleController extends Controller
      */
     public function edit($id, Request $request): Response
     {
-        $item = CmsArticle::with(['schema', 'tags'])->findOrFail($id);
+        $item = CmsPage::with(['schema', 'tags'])->findOrFail($id);
         $descendantIds = $item->getAllDescendantIds();
 
         // The editor works in the page's language: its parent options and lists are that language's
         $this->editIn($request, $item->lang_id);
 
-        $parents = $this->inContentLanguage(CmsArticle::query())
+        $parents = $this->inContentLanguage(CmsPage::query())
             ->where('id', '!=', $id)
             ->where('active', 1)
             ->get()
-            ->filter(function ($article) use ($descendantIds): bool {
-                if (in_array($article->id, $descendantIds)) {
+            ->filter(function ($page) use ($descendantIds): bool {
+                if (in_array($page->id, $descendantIds)) {
                     return false;
                 }
 
-                return ! $article->schema?->isUnique();
+                return ! $page->schema?->isUnique();
             })
             ->values();
 
-        return Inertia::render('admin/articles/edit', [
+        return Inertia::render('admin/pages/edit', [
             'blockTypes' => BlockRegistry::definitions(),
             'blockPatterns' => CmsBlockPattern::forEditor(),
             'item' => $item,
@@ -222,14 +222,14 @@ class ArticleController extends Controller
     /**
      * Make this page the main listing of a kind of entry it lists (when several pages do).
      */
-    public function listing(Request $request, int $article): RedirectResponse
+    public function listing(Request $request, int $page): RedirectResponse
     {
-        abort_unless($request->user()?->hasAdminPermission('articles', AdmAction::MANAGE), 403);
-        $page = CmsArticle::findOrFail($article);
+        abort_unless($request->user()?->hasAdminPermission('pages', AdmAction::MANAGE), 403);
+        $item = CmsPage::findOrFail($page);
         $type = (string) $request->validate(['type' => 'required|string|max:100'])['type'];
-        abort_unless(array_key_exists($type, ListingPages::listedBy($page)), 422);
+        abort_unless(array_key_exists($type, ListingPages::listedBy($item)), 422);
 
-        ListingPages::choose($type, $page->id);
+        ListingPages::choose($type, $item->id);
 
         return back()->with('success', __('Página principal del listado guardada.'));
     }
@@ -241,7 +241,7 @@ class ArticleController extends Controller
      */
     public function translate($id, int $lang, Request $request): RedirectResponse
     {
-        $item = CmsArticle::findOrFail($id);
+        $item = CmsPage::findOrFail($id);
         $target = $this->targetLanguage($lang);
 
         $version = $item->translationIn($target->id);
@@ -252,24 +252,24 @@ class ArticleController extends Controller
 
         Locales::choose($request, $target->id);
 
-        return redirect()->route('articles.edit', $version->id)
+        return redirect()->route('pages.edit', $version->id)
             ->with('success', __('Versión en :lang lista para traducir.', ['lang' => $target->name]));
     }
 
     /**
-     * Update the user's profile settings.
+     * Update a page.
      */
     public function update($id, Request $request): RedirectResponse
     {
         $data = $this->validatedData($request);
 
         $schemaId = $request->input('schema_id');
-        $schema = $schemaId ? CmsSchema::find($schemaId) : null;
+        $schema = $schemaId ? CmsCustomField::find($schemaId) : null;
         $parentId = $request->input('parent_id');
-        $item = CmsArticle::findOrFail($id);
+        $item = CmsPage::findOrFail($id);
 
         if ($schema && $schema->isUnique()) {
-            if (Locales::scope(CmsArticle::where('schema_id', $schema->id)->where('id', '!=', $id), Locales::forContent($item->lang_id)?->id)->exists()) {
+            if (Locales::scope(CmsPage::where('schema_id', $schema->id)->where('id', '!=', $id), Locales::forContent($item->lang_id)?->id)->exists()) {
                 return back()->withErrors(['schema_id' => __('Esta plantilla es única y ya está asignada a otra página.')]);
             }
             if ($parentId !== null) {
@@ -278,7 +278,7 @@ class ArticleController extends Controller
         }
 
         if ($parentId !== null) {
-            $parent = CmsArticle::find($parentId);
+            $parent = CmsPage::find($parentId);
             if ($parent && $parent->schema && $parent->schema->isUnique()) {
                 return back()->withErrors(['parent_id' => __('No se pueden crear subpáginas bajo una plantilla única.')]);
             }
@@ -312,7 +312,7 @@ class ArticleController extends Controller
             'parent_id' => null,
         ];
 
-        return redirect()->route('articles.index', $args);
+        return redirect()->route('pages.index', $args);
     }
 
     /**
@@ -320,11 +320,11 @@ class ArticleController extends Controller
      */
     public function destroy($id, Request $request): RedirectResponse
     {
-        $item = CmsArticle::findOrFail($id);
+        $item = CmsPage::findOrFail($id);
         $this->guardBulkAction('trash', $item->newCollection([$item]));
         $item->delete();
 
-        return redirect('admin/articles');
+        return redirect('admin/pages');
     }
 
     /**
@@ -332,7 +332,7 @@ class ArticleController extends Controller
      */
     public function bulk(Request $request): RedirectResponse
     {
-        $this->applyBulkAction($request, CmsArticle::class, 'articles');
+        $this->applyBulkAction($request, CmsPage::class, 'pages');
 
         return back();
     }
@@ -341,14 +341,14 @@ class ArticleController extends Controller
      * Keep the page tree consistent: a page goes to the trash only with its subpages,
      * and comes back only after its parent.
      *
-     * @param  Collection<int, CmsArticle>  $items
+     * @param  Collection<int, CmsPage>  $items
      */
     protected function guardBulkAction(string $action, Collection $items): void
     {
         $ids = $items->modelKeys();
 
         if ($action === 'trash') {
-            $blocked = $items->filter(fn (CmsArticle $item): bool => CmsArticle::where('parent_id', $item->id)->whereKeyNot($ids)->exists());
+            $blocked = $items->filter(fn (CmsPage $item): bool => CmsPage::where('parent_id', $item->id)->whereKeyNot($ids)->exists());
             if ($blocked->isNotEmpty()) {
                 throw ValidationException::withMessages([
                     'ids' => __('No se puede mover a la papelera una página con subpáginas: :titles. Mueve o elimina primero sus subpáginas, o selecciónalas también.', ['titles' => $blocked->pluck('title')->implode(', ')]),
@@ -357,17 +357,17 @@ class ArticleController extends Controller
         }
 
         if ($action === 'restore') {
-            $blocked = $items->filter(fn (CmsArticle $item): bool => $item->parent_id
+            $blocked = $items->filter(fn (CmsPage $item): bool => $item->parent_id
                 && ! in_array($item->parent_id, $ids)
-                && CmsArticle::onlyTrashed()->whereKey($item->parent_id)->exists());
+                && CmsPage::onlyTrashed()->whereKey($item->parent_id)->exists());
             if ($blocked->isNotEmpty()) {
                 throw ValidationException::withMessages([
                     'ids' => __('Restaura primero la página superior de: :titles.', ['titles' => $blocked->pluck('title')->implode(', ')]),
                 ]);
             }
 
-            $taken = $items->filter(fn (CmsArticle $item): bool => $item->schema?->isUnique()
-                && Locales::scope(CmsArticle::where('schema_id', $item->schema_id), Locales::forContent($item->lang_id)?->id)->exists());
+            $taken = $items->filter(fn (CmsPage $item): bool => $item->schema?->isUnique()
+                && Locales::scope(CmsPage::where('schema_id', $item->schema_id), Locales::forContent($item->lang_id)?->id)->exists());
             if ($taken->isNotEmpty()) {
                 throw ValidationException::withMessages([
                     'ids' => __('La plantilla única ya está asignada a otra página: :titles.', ['titles' => $taken->pluck('title')->implode(', ')]),
@@ -378,9 +378,9 @@ class ArticleController extends Controller
 
     public function sort(Request $request)
     {
-        $articles = $request->get('articles');
-        foreach ($articles as $index => $article) {
-            CmsArticle::where('id', $article['id'])->update(['position' => $index]);
+        $pages = $request->get('pages', $request->get('articles', []));
+        foreach ($pages as $index => $page) {
+            CmsPage::where('id', $page['id'])->update(['position' => $index]);
         }
         FrontCache::flush();
 
@@ -388,24 +388,24 @@ class ArticleController extends Controller
     }
 
     /**
-     * The page templates for the editor, each with the field groups (schemas) behind it,
+     * The page templates for the editor, each with the field groups (custom fields) behind it,
      * plus the flat list of those field groups. A single-use template already taken by
      * another page carries that page in "used_by".
      *
-     * @return array{templates: Collection<int, array<string, mixed>>, schemas: Collection<int, CmsSchema>}
+     * @return array{templates: Collection<int, array<string, mixed>>, schemas: Collection<int, CmsCustomField>}
      */
-    protected function templateOptions(?CmsArticle $item = null): array
+    protected function templateOptions(?CmsPage $item = null): array
     {
-        CmsSchema::ensureTemplateDefaults();
+        CmsCustomField::ensureTemplateDefaults();
 
-        $schemas = CmsSchema::where('active', true)
+        $schemas = CmsCustomField::where('active', true)
             // Keep the page's own field group listed even if it was deactivated
             ->when($item?->schema_id, fn ($query) => $query->orWhere('id', $item->schema_id))
             ->orderBy('position')
             ->get()
-            ->each(fn (CmsSchema $schema) => $schema->unique = $schema->isUnique());
+            ->each(fn (CmsCustomField $schema) => $schema->unique = $schema->isUnique());
 
-        $templates = collect(CmsSchema::pageTemplates());
+        $templates = collect(CmsCustomField::pageTemplates());
         $current = $item?->schema;
         if ($current && ! $templates->contains('value', (string) $current->front_view)) {
             $templates->push(['name' => $current->name, 'value' => (string) $current->front_view, 'file' => basename((string) $current->front_view).'.tsx', 'unique' => false]);
@@ -413,7 +413,7 @@ class ArticleController extends Controller
 
         $templates = $templates->map(function (array $template) use ($schemas, $item): array {
             $usedBy = $template['unique']
-                ? CmsArticle::whereHas('schema', fn ($query) => $query->where('front_view', $template['value']))
+                ? CmsPage::whereHas('schema', fn ($query) => $query->where('front_view', $template['value']))
                     ->tap(fn ($query) => $this->inContentLanguage($query))
                     ->when($item, fn ($query) => $query->whereKeyNot($item->id))
                     ->first(['id', 'title'])
@@ -422,7 +422,7 @@ class ArticleController extends Controller
             return [
                 ...$template,
                 'used_by' => $usedBy?->only(['id', 'title']),
-                'schema_ids' => $schemas->filter(fn (CmsSchema $schema): bool => (string) $schema->front_view === $template['value'])->pluck('id')->values()->all(),
+                'schema_ids' => $schemas->filter(fn (CmsCustomField $schema): bool => (string) $schema->front_view === $template['value'])->pluck('id')->values()->all(),
             ];
         })->values();
 
@@ -435,7 +435,7 @@ class ArticleController extends Controller
      *
      * @param  array<string, mixed>  $data
      */
-    protected function syncMenus(Request $request, CmsArticle $page, array $data): void
+    protected function syncMenus(Request $request, CmsPage $page, array $data): void
     {
         if (empty($data['menus_managed']) || ! $request->user()?->hasAdminPermission('menus', AdmAction::MANAGE)) {
             return;

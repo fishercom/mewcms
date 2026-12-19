@@ -5,7 +5,7 @@ import Blocks from '@/components/blocks';
 import { MediaImage } from '@/components/media-image';
 import { localePath } from '@/lib/locale-path';
 import { type Price, useTexts } from '@/lib/theme-texts';
-import { CmsArticle } from '@/types/models/cms-article';
+import { CmsPage } from '@/types/models/cms-page';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { ArrowUpRight, Clock, Mail, MapPin, Phone } from 'lucide-react';
 import { DisplayTitle, Eyebrow } from '../components/brand';
@@ -45,17 +45,17 @@ interface PageMetadata {
 }
 
 interface PageProps {
-    article: CmsArticle;
-    navigation: Pick<CmsArticle, 'id' | 'title' | 'slug'>[];
+    page: CmsPage;
+    navigation: Pick<CmsPage, 'id' | 'title' | 'slug'>[];
 }
 
 const list = <T,>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : []);
 
-export default function Page({ article, navigation }: PageProps) {
-    const m = (article.metadata || {}) as PageMetadata;
+export default function Page({ page, navigation }: PageProps) {
+    const m = (page.metadata || {}) as PageMetadata;
     const products = list<Product>(m.products);
     const services = list<Service>(m.services);
-    const hasBody = Boolean(article.blocks?.length || article.content);
+    const hasBody = Boolean(page.blocks?.length || page.content);
     const settings = usePage<{ layout_settings?: Record<string, string> }>().props.layout_settings ?? {};
     const { t, price } = useTexts();
     // A product shows its price; a service its starting price ("from $65")
@@ -75,21 +75,21 @@ export default function Page({ article, navigation }: PageProps) {
 
     return (
         <VelvetLayout navigation={navigation}>
-            <Head title={article.title} />
+            <Head title={page.title} />
 
             {/* Page header */}
             <section className="mx-auto grid max-w-7xl items-end gap-12 px-5 pt-16 pb-16 sm:px-8 sm:pt-24 lg:grid-cols-12">
                 <div className="space-y-7 lg:col-span-7">
                     <Eyebrow>{m.eyebrow || t('page.eyebrow')}</Eyebrow>
-                    <DisplayTitle as="h1" text={m.subtitle || article.title} className="text-ink text-[3.2rem] sm:text-[4.6rem]" />
-                    {article.excerpt && <p className="text-stone max-w-xl text-xl leading-relaxed font-light">{article.excerpt}</p>}
+                    <DisplayTitle as="h1" text={m.subtitle || page.title} className="text-ink text-[3.2rem] sm:text-[4.6rem]" />
+                    {page.excerpt && <p className="text-stone max-w-xl text-xl leading-relaxed font-light">{page.excerpt}</p>}
                 </div>
-                {article.featured_image && (
+                {page.featured_image && (
                     <div className="lg:col-span-5">
                         <div className="velvet-arch mx-auto aspect-[4/5] max-w-md overflow-hidden shadow-[0_40px_80px_-40px_rgba(30,49,41,0.45)]">
                             <MediaImage
-                                src={article.featured_image}
-                                fallbackAlt={article.title}
+                                src={page.featured_image}
+                                fallbackAlt={page.title}
                                 loading="eager"
                                 sizes="(max-width: 1024px) 100vw, 40vw"
                                 className="h-full w-full object-cover"
@@ -106,7 +106,7 @@ export default function Page({ article, navigation }: PageProps) {
             {/* Body */}
             {hasBody && (
                 <section className="mx-auto max-w-4xl px-5 py-20 sm:px-8">
-                    <Blocks blocks={article.blocks} html={article.content} className="space-y-16" textClassName="velvet-prose prose max-w-none" />
+                    <Blocks blocks={page.blocks} html={page.content} className="space-y-16" textClassName="velvet-prose prose max-w-none" />
                 </section>
             )}
 
@@ -234,10 +234,10 @@ export default function Page({ article, navigation }: PageProps) {
             )}
 
             {/* Sub pages */}
-            {article.children?.length ? (
+            {page.children?.length ? (
                 <section className="mx-auto max-w-7xl px-5 pb-24 sm:px-8">
                     <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                        {article.children.map((child) => (
+                        {page.children.map((child) => (
                             <Link
                                 key={child.id}
                                 href={child.url ?? localePath('/' + child.slug)}

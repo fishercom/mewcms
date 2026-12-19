@@ -7,9 +7,9 @@ use App\Models\AdmEvent;
 use App\Models\AdmMenu;
 use App\Models\AdmModule;
 use App\Models\CmsConfig;
+use App\Models\CmsCustomField;
+use App\Models\CmsCustomFieldGroup;
 use App\Models\CmsLang;
-use App\Models\CmsSchema;
-use App\Models\CmsSchemaGroup;
 use App\Models\CmsSite;
 use App\Models\Profile;
 use App\Models\User;
@@ -34,7 +34,7 @@ class DatabaseSeeder extends Seeder
         CmsLang::create(['name' => 'English', 'iso' => 'en', 'active' => true]);
 
         // 2. Schema groups and sites
-        $schgDefault = CmsSchemaGroup::create([
+        $schgDefault = CmsCustomFieldGroup::create([
             'name' => 'Site Principal',
             'layout' => 'front',
             'default' => '1',
@@ -107,8 +107,8 @@ class DatabaseSeeder extends Seeder
             [
                 'menu_id' => $menuContent->id,
                 'name' => 'Páginas',
-                'url' => '/admin/articles',
-                'route' => 'articles.index',
+                'url' => '/admin/pages',
+                'route' => 'pages.index',
                 'icon' => 'file-text',
                 'position' => 1,
                 'visible' => true,
@@ -181,8 +181,8 @@ class DatabaseSeeder extends Seeder
             [
                 'menu_id' => $menuCms->id,
                 'name' => 'Campos Personalizados',
-                'url' => '/admin/schemas',
-                'route' => 'schemas.index',
+                'url' => '/admin/custom-fields',
+                'route' => 'custom-fields.index',
                 'icon' => 'sliders-horizontal',
                 'position' => 2,
                 'visible' => true,
@@ -321,7 +321,7 @@ class DatabaseSeeder extends Seeder
         // 8. An empty field group for every page template, so the page editor offers them all.
         // Pages, menus, sliders and forms are a site's content: a theme may ship them in
         // content/content.json (php artisan cms:content-import <theme>).
-        CmsSchema::ensureTemplateDefaults();
+        CmsCustomField::ensureTemplateDefaults();
 
         // 9. Layout Configurations
         $configs = [

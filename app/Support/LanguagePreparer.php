@@ -6,9 +6,9 @@ use App\Ai\AiException;
 use App\Ai\AiManager;
 use App\Ai\ContentTranslator;
 use App\Ai\TextTranslator;
-use App\Models\CmsArticle;
 use App\Models\CmsLang;
 use App\Models\CmsMenu;
+use App\Models\CmsPage;
 use App\Models\CmsPost;
 use App\Models\CmsTranslation;
 use App\Models\User;
@@ -46,12 +46,12 @@ class LanguagePreparer
     /**
      * Pages of the main language without a version in $lang, parents first.
      *
-     * @return Collection<int, CmsArticle>
+     * @return Collection<int, CmsPage>
      */
     public function pendingPages(CmsLang $lang): Collection
     {
-        return $this->pending(CmsArticle::query(), $lang)
-            ->sortBy(fn (CmsArticle $page): array => [substr_count((string) $page->uri, '/'), (int) $page->position, $page->id])
+        return $this->pending(CmsPage::query(), $lang)
+            ->sortBy(fn (CmsPage $page): array => [substr_count((string) $page->uri, '/'), (int) $page->position, $page->id])
             ->values();
     }
 
@@ -181,7 +181,7 @@ class LanguagePreparer
     public function run(string $type, ?int $id, CmsLang $lang, bool $ai, ?User $user): array
     {
         $result = match ($type) {
-            self::TASK_PAGE => $this->version(CmsArticle::find($id), $lang, $ai, $user),
+            self::TASK_PAGE => $this->version(CmsPage::find($id), $lang, $ai, $user),
             self::TASK_POST => $this->version(CmsPost::find($id), $lang, $ai, $user),
             self::TASK_MENU => $this->menu(CmsMenu::find($id), $lang, $ai, $user),
             self::TASK_TEXTS => $ai ? $this->themeTexts($lang, $user) : [],
@@ -196,7 +196,7 @@ class LanguagePreparer
     /**
      * @return array{title?: string, edit_url?: string}
      */
-    protected function version(CmsArticle|CmsPost|null $item, CmsLang $lang, bool $ai, ?User $user): array
+    protected function version(CmsPage|CmsPost|null $item, CmsLang $lang, bool $ai, ?User $user): array
     {
         // Gone, in another language, or done in an earlier run
         if (! $item || Locales::forContent($item->lang_id)?->id !== Locales::main()?->id || $item->translationIn($lang->id)) {
@@ -277,7 +277,7 @@ class LanguagePreparer
     {
         $map = [];
         $versions = [];
-        foreach ([CmsArticle::class, CmsPost::class] as $class) {
+        foreach ([CmsPage::class, CmsPost::class] as $class) {
             $inLang = $class::where('lang_id', $lang->id)->whereNotNull('translation_group')->get();
             $main = Locales::scope($class::query(), Locales::main()?->id)
                 ->whereIn('translation_group', $inLang->pluck('translation_group'))
@@ -340,11 +340,11 @@ class LanguagePreparer
      */
     public function drafts(CmsLang $lang): array
     {
-        return collect([CmsArticle::class, CmsPost::class])
+        return collect([CmsPage::class, CmsPost::class])
             ->flatMap(fn (string $class) => $this->publishable($class, $lang))
-            ->map(fn (CmsArticle|CmsPost $item): array => [
+            ->map(fn (CmsPage|CmsPost $item): array => [
                 'id' => $item->id,
-                'type' => $item instanceof CmsArticle ? self::TASK_PAGE : self::TASK_POST,
+                'type' => $item instanceof CmsPage ? self::TASK_PAGE : self::TASK_POST,
                 'title' => (string) $item->title,
                 'edit_url' => $this->editUrl($item),
                 'url' => $item->url,
@@ -359,7 +359,7 @@ class LanguagePreparer
     public function publish(CmsLang $lang, ?User $user): int
     {
         $count = 0;
-        foreach ([CmsArticle::class, CmsPost::class] as $class) {
+        foreach ([CmsPage::class, CmsPost::class] as $class) {
             foreach ($this->publishable($class, $lang) as $item) {
                 $item->forceFill(['status' => $item::STATUS_PUBLISHED])->save();
                 $item->recordSave($user?->id);
@@ -372,8 +372,8 @@ class LanguagePreparer
     }
 
     /**
-     * @param  class-string<CmsArticle|CmsPost>  $class
-     * @return Collection<int, CmsArticle|CmsPost>
+     * @param  class-string<CmsPage|CmsPost>  $class
+     * @return Collection<int, CmsPage|CmsPost>
      */
     protected function publishable(string $class, CmsLang $lang): Collection
     {
@@ -408,10 +408,10 @@ class LanguagePreparer
             ->get();
     }
 
-    protected function editUrl(CmsArticle|CmsPost $item): string
+    protected function editUrl(CmsPage|CmsPost $item): string
     {
-        return $item instanceof CmsArticle
-            ? route('articles.edit', $item->id)
+        return $item instanceof CmsPage
+            ? route('pages.edit', $item->id)
             : route('posts.edit', ['post' => $item->id, 'post_type' => $item->post_type]);
     }
 

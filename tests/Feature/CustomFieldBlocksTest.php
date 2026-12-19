@@ -1,8 +1,8 @@
 <?php
 
 use App\Blocks\BlockRegistry;
-use App\Models\CmsSchema;
-use App\Models\CmsSchemaGroup;
+use App\Models\CmsCustomField;
+use App\Models\CmsCustomFieldGroup;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -10,13 +10,13 @@ use Inertia\Testing\AssertableInertia as Assert;
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    $this->group = CmsSchemaGroup::create(['name' => 'Default', 'layout' => 'layout', 'default' => 1, 'active' => 1]);
+    $this->group = CmsCustomFieldGroup::create(['name' => 'Default', 'layout' => 'layout', 'default' => 1, 'active' => 1]);
     $this->admin = User::factory()->superAdmin()->create();
 });
 
-function schemaWith(array $attributes): CmsSchema
+function schemaWith(array $attributes): CmsCustomField
 {
-    return CmsSchema::create([
+    return CmsCustomField::create([
         'group_id' => test()->group->id,
         'name' => 'Landing',
         'type' => 'PAGE',
@@ -46,10 +46,10 @@ it('cleans the starter layout', function (): void {
 it('saves the block settings from the schema form', function (): void {
     $schema = schemaWith([]);
 
-    $this->actingAs($this->admin)->get("/admin/schemas/{$schema->id}/edit")
+    $this->actingAs($this->admin)->get("/admin/custom-fields/{$schema->id}/edit")
         ->assertInertia(fn (Assert $p): Assert => $p->has('blockTypes')->has('blockPatterns'));
 
-    $this->actingAs($this->admin)->put("/admin/schemas/{$schema->id}", [
+    $this->actingAs($this->admin)->put("/admin/custom-fields/{$schema->id}", [
         'name' => 'Landing',
         'group_id' => $this->group->id,
         'front_view' => 'front/templates/page',

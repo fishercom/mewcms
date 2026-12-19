@@ -11,15 +11,15 @@ interface Callbacks {
     onFinish?: () => void;
 }
 
-export const getArticles = (query: Record<string, unknown>) => {
+export const getPages = (query: Record<string, unknown>) => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    router.get(route('articles.index'), query as any, {
+    router.get(route('pages.index'), query as any, {
         preserveState: true,
         replace: true,
     });
 };
 
-export const deleteArticle = async (id: number) => {
+export const deletePage = async (id: number) => {
     const confirmed = await confirmDialog({
         title: t('¿Mover esta página a la papelera?'),
         description: t('Podrás restaurarla desde la papelera.'),
@@ -27,7 +27,7 @@ export const deleteArticle = async (id: number) => {
     });
     if (!confirmed) return;
 
-    router.delete(route('articles.destroy', id), {
+    router.delete(route('pages.destroy', id), {
         preserveScroll: true,
         onError: (errors) => {
             alert(Object.values(errors)[0] ?? 'Ocurrió un error al eliminar el registro.');
@@ -35,14 +35,14 @@ export const deleteArticle = async (id: number) => {
     });
 };
 
-export const createArticle = (data: Record<string, unknown>, callbacks: Callbacks) => {
-    router.post(route('articles.store'), objectToFormData(data), callbacks);
+export const createPage = (data: Record<string, unknown>, callbacks: Callbacks) => {
+    router.post(route('pages.store'), objectToFormData(data), callbacks);
 };
 
-export const updateArticle = (id: number, data: Record<string, unknown>, callbacks: Callbacks) => {
+export const updatePage = (id: number, data: Record<string, unknown>, callbacks: Callbacks) => {
     const options = {
         ...data,
         _method: 'PUT',
     };
-    router.post(route('articles.update', id), objectToFormData(options), callbacks);
+    router.post(route('pages.update', id), objectToFormData(options), callbacks);
 };

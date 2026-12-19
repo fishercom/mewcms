@@ -12,7 +12,7 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Enforce profile permissions on admin routes.
  *
- * The module is derived from the route name ("articles.edit" => "articles") unless
+ * The module is derived from the route name ("pages.edit" => "pages") unless
  * passed explicitly ("admin.permission:media"). Safe requests need the list action;
  * forms and writes need the manage action.
  */

@@ -1,7 +1,7 @@
 import { localePath } from '@/lib/locale-path';
 import { tagUrl } from '@/lib/tag-url';
 import { useTexts } from '@/lib/theme-texts';
-import { CmsArticle } from '@/types/models/cms-article';
+import { CmsPage } from '@/types/models/cms-page';
 import { Link } from '@inertiajs/react';
 import { Calendar, FileText, Tag } from 'lucide-react';
 
@@ -15,7 +15,7 @@ export interface PopularTag {
 
 interface SidebarProps {
     popularTags?: PopularTag[];
-    recentArticles?: Pick<CmsArticle, 'id' | 'title' | 'slug' | 'url' | 'created_at'>[];
+    recentArticles?: Pick<CmsPage, 'id' | 'title' | 'slug' | 'url' | 'created_at'>[];
 }
 
 /** Recent pages and popular tags, for themes that build on the default pages with a sidebar */

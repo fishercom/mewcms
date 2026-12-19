@@ -5,14 +5,14 @@ namespace App\Http\Controllers\Admin;
 use App\Blocks\BlockRegistry;
 use App\Http\Controllers\Controller;
 use App\Models\CmsBlockPattern;
-use App\Models\CmsSchema;
-use App\Models\CmsSchemaGroup;
+use App\Models\CmsCustomField;
+use App\Models\CmsCustomFieldGroup;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
-class SchemaController extends Controller
+class CustomFieldController extends Controller
 {
     protected $group_id;
 
@@ -20,7 +20,7 @@ class SchemaController extends Controller
     {
         $this->group_id = $request->get('group_id');
         if (! $this->group_id) {
-            $group = CmsSchemaGroup::select()
+            $group = CmsCustomFieldGroup::select()
                 ->where('active', true)
                 ->orderBy('name', 'desc')
                 ->first();
@@ -33,19 +33,19 @@ class SchemaController extends Controller
     }
 
     /**
-     * Show the user's profile settings page.
+     * Show the custom fields list.
      */
     public function index(Request $request): Response
     {
         $s = $request->get('s');
         $group_id = $this->group_id;
 
-        $groups = CmsSchemaGroup::select()
+        $groups = CmsCustomFieldGroup::select()
             ->where('active', true)
             ->orderBy('name', 'desc')
             ->get();
 
-        $items = CmsSchema::withCount('articles')
+        $items = CmsCustomField::withCount('pages')
             ->where(function ($query) use ($s): void {
                 if (! empty($s)) {
                     $query->where('name', 'LIKE', '%'.str_replace(' ', '%', $s).'%');
@@ -54,35 +54,35 @@ class SchemaController extends Controller
             ->where('group_id', $group_id)
             ->paginate(15);
 
-        return Inertia::render('admin/schemas/index', [
+        return Inertia::render('admin/custom-fields/index', [
             'items' => $items,
             'groups' => $groups,
         ]);
     }
 
     /**
-     * Show the user's profile settings page.
+     * Show a custom field definition.
      */
     public function show($id, Request $request): Response
     {
-        $item = CmsSchema::find($id);
+        $item = CmsCustomField::find($id);
 
-        return Inertia::render('admin/schemas/view', [
+        return Inertia::render('admin/custom-fields/view', [
             'item' => $item,
         ]);
     }
 
     public function create()
     {
-        $groups = CmsSchemaGroup::all();
+        $groups = CmsCustomFieldGroup::all();
         $args = [
             'group_id' => $this->group_id,
         ];
 
-        return Inertia::render('admin/schemas/create', [
+        return Inertia::render('admin/custom-fields/create', [
             'item' => $args,
             'groups' => $groups,
-            'templates' => CmsSchema::getAvailableTemplates(),
+            'templates' => CmsCustomField::getAvailableTemplates(),
             'blockTypes' => BlockRegistry::definitions(),
             'blockPatterns' => CmsBlockPattern::forEditor(),
         ]);
@@ -102,34 +102,34 @@ class SchemaController extends Controller
             'active' => 'boolean',
         ]);
 
-        $profile = new CmsSchema($validated);
-        $profile->save();
+        $customField = new CmsCustomField($validated);
+        $customField->save();
         $args = [
             'group_id' => $this->group_id,
         ];
 
-        return redirect()->route('schemas.index', $args);
+        return redirect()->route('custom-fields.index', $args);
     }
 
     /**
-     * Show the user's profile settings page.
+     * Edit a custom field definition.
      */
     public function edit($id, Request $request): Response
     {
-        $item = CmsSchema::find($id);
-        $groups = CmsSchemaGroup::all();
+        $item = CmsCustomField::find($id);
+        $groups = CmsCustomFieldGroup::all();
 
-        return Inertia::render('admin/schemas/edit', [
+        return Inertia::render('admin/custom-fields/edit', [
             'item' => $item,
             'groups' => $groups,
-            'templates' => CmsSchema::getAvailableTemplates(),
+            'templates' => CmsCustomField::getAvailableTemplates(),
             'blockTypes' => BlockRegistry::definitions(),
             'blockPatterns' => CmsBlockPattern::forEditor(),
         ]);
     }
 
     /**
-     * Update the user's profile settings.
+     * Update a custom field definition.
      */
     public function update($id, Request $request): RedirectResponse
     {
@@ -145,7 +145,7 @@ class SchemaController extends Controller
             'active' => 'boolean',
         ]);
 
-        $item = CmsSchema::findOrFail($id);
+        $item = CmsCustomField::findOrFail($id);
         $item->fill($validated);
         $item->save();
 
@@ -153,17 +153,17 @@ class SchemaController extends Controller
             'group_id' => $this->group_id,
         ];
 
-        return redirect()->route('schemas.index', $args);
+        return redirect()->route('custom-fields.index', $args);
     }
 
     /**
-     * Delete the user's account.
+     * Delete a custom field definition.
      */
     public function destroy($id, Request $request): RedirectResponse
     {
-        $item = CmsSchema::findOrFail($id);
+        $item = CmsCustomField::findOrFail($id);
 
-        if ($item->articles()->exists()) {
+        if ($item->pages()->exists()) {
             return back()->withErrors(['error' => __('No se puede eliminar el esquema porque está asignado a uno o más artículos.')]);
         }
 
@@ -174,13 +174,13 @@ class SchemaController extends Controller
 
     public function root()
     {
-        $list = CmsSchema::whereNull('parent_id')->get();
+        $list = CmsCustomField::whereNull('parent_id')->get();
 
         return response()->json($list);
     }
 
-    public function children(CmsSchema $schema)
+    public function children(CmsCustomField $custom_field)
     {
-        return response()->json($schema->children);
+        return response()->json($custom_field->children);
     }
 }

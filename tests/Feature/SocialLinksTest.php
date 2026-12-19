@@ -1,7 +1,7 @@
 <?php
 
 use App\Models\AdmLog;
-use App\Models\CmsArticle;
+use App\Models\CmsPage;
 use App\Models\CmsConfig;
 use App\Models\CmsLang;
 use App\Models\User;
@@ -91,7 +91,7 @@ it('converts the old fixed settings and keeps them', function (): void {
 });
 
 it('shares the links with the public site', function (): void {
-    CmsArticle::create(['lang_id' => CmsLang::create(['name' => 'Español', 'iso' => 'es', 'active' => true])->id, 'title' => 'Inicio', 'slug' => 'home', 'active' => true]);
+    CmsPage::create(['lang_id' => CmsLang::create(['name' => 'Español', 'iso' => 'es', 'active' => true])->id, 'title' => 'Inicio', 'slug' => 'home', 'active' => true]);
     SocialLinks::save([['network' => 'tiktok', 'url' => 'https://tiktok.com/@mewcms', 'label' => '']]);
 
     $this->get('/home')->assertInertia(fn (Assert $p): Assert => $p

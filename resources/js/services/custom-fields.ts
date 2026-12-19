@@ -12,12 +12,12 @@ interface Callbacks {
     onFinish?: () => void;
 }
 
-export const getSchemas = (parentSchemaId: number | null = null) => {
-    const endpoint = parentSchemaId ? route('schemas.children', parentSchemaId) : route('schemas.root');
+export const getCustomFields = (parentCustomFieldId: number | null = null) => {
+    const endpoint = parentCustomFieldId ? route('custom-fields.children', parentCustomFieldId) : route('custom-fields.root');
     return apiClient.get(endpoint);
 };
 
-export const deleteSchema = async (id: number) => {
+export const deleteCustomField = async (id: number) => {
     const confirmed = await confirmDialog({
         title: t('¿Eliminar este esquema?'),
         description: t('Esta acción no se puede deshacer.'),
@@ -25,7 +25,7 @@ export const deleteSchema = async (id: number) => {
     });
     if (!confirmed) return;
 
-    router.delete(route('schemas.destroy', id), {
+    router.delete(route('custom-fields.destroy', id), {
         preserveScroll: true,
         onError: () => {
             alert('Ocurrió un error al eliminar el registro.');
@@ -33,14 +33,14 @@ export const deleteSchema = async (id: number) => {
     });
 };
 
-export const createSchema = (data: Record<string, unknown>, callbacks: Callbacks) => {
-    router.post(route('schemas.store'), objectToFormData(data), callbacks);
+export const createCustomField = (data: Record<string, unknown>, callbacks: Callbacks) => {
+    router.post(route('custom-fields.store'), objectToFormData(data), callbacks);
 };
 
-export const updateSchema = (id: number, data: Record<string, unknown>, callbacks: Callbacks) => {
+export const updateCustomField = (id: number, data: Record<string, unknown>, callbacks: Callbacks) => {
     const options = {
         ...data,
         _method: 'PUT',
     };
-    router.post(route('schemas.update', id), objectToFormData(options), callbacks);
+    router.post(route('custom-fields.update', id), objectToFormData(options), callbacks);
 };

@@ -49,7 +49,7 @@ expect()->extend('toBeOne', fn () => $this->toBe(1));
 */
 
 /**
- * Grant admin module permissions to a user's profile, e.g. ['articles' => 'administrar'].
+ * Grant admin module permissions to a user's profile, e.g. ['pages' => 'administrar'].
  *
  * @param  array<string, string>  $permissions
  */

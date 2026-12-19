@@ -3,7 +3,7 @@
 namespace App\Ai;
 
 use App\Blocks\BlockRegistry;
-use App\Models\CmsArticle;
+use App\Models\CmsPage;
 use App\Models\CmsPost;
 use App\Models\User;
 use Illuminate\Support\Arr;
@@ -36,7 +36,7 @@ class ContentTranslator
      *
      * @throws AiException
      */
-    public function translate(CmsArticle|CmsPost $item, string $from, string $to, ?User $user): array
+    public function translate(CmsPage|CmsPost $item, string $from, string $to, ?User $user): array
     {
         $attributes = [
             'title' => (string) $item->title,
@@ -47,7 +47,7 @@ class ContentTranslator
         ];
 
         $texts = $this->texts($attributes, $item->schema?->fields ?? []);
-        $translated = $this->run($texts, $from, $to, $item instanceof CmsArticle ? 'page' : 'post', $user, $item);
+        $translated = $this->run($texts, $from, $to, $item instanceof CmsPage ? 'page' : 'post', $user, $item);
 
         foreach ($translated as $path => $text) {
             Arr::set($attributes, $path, $text);
@@ -69,7 +69,7 @@ class ContentTranslator
     /**
      * Characters of text a translation of $item sends (to estimate its cost).
      */
-    public function size(CmsArticle|CmsPost $item): int
+    public function size(CmsPage|CmsPost $item): int
     {
         $texts = $this->texts([
             'title' => (string) $item->title,
@@ -171,7 +171,7 @@ class ContentTranslator
      *
      * @throws AiException
      */
-    protected function run(array $texts, string $from, string $to, string $kind, ?User $user, CmsArticle|CmsPost $item): array
+    protected function run(array $texts, string $from, string $to, string $kind, ?User $user, CmsPage|CmsPost $item): array
     {
         $out = [];
         $chunk = [];
@@ -198,7 +198,7 @@ class ContentTranslator
      *
      * @throws AiException
      */
-    protected function call(array $texts, string $from, string $to, string $kind, ?User $user, CmsArticle|CmsPost $item): array
+    protected function call(array $texts, string $from, string $to, string $kind, ?User $user, CmsPage|CmsPost $item): array
     {
         $items = array_map(fn (string $path, string $text): array => ['path' => $path, 'text' => $text], array_keys($texts), $texts);
         $json = json_encode($items, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
@@ -233,7 +233,7 @@ class ContentTranslator
         ];
 
         $response = $this->ai->run('fast', 'translate_content', $system, $prompt, $schema, $user, [
-            'module' => $item instanceof CmsArticle ? 'articles' : 'posts',
+            'module' => $item instanceof CmsPage ? 'pages' : 'posts',
             'item_id' => $item->id,
         ], 8000);
 

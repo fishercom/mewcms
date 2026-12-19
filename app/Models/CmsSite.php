@@ -170,7 +170,7 @@ class CmsSite extends Model
      */
     public function hasHomePage(): bool
     {
-        return CmsArticle::withoutGlobalScope(CmsArticle::SITE_SCOPE)
+        return CmsPage::withoutGlobalScope(CmsPage::SITE_SCOPE)
             ->where('site_id', $this->id)
             ->published()
             ->exists();

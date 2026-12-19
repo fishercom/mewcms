@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\CmsSchema;
+use App\Models\CmsCustomField;
 use App\Models\CmsSite;
 use App\Support\Sites;
 use App\Support\Themes;
@@ -45,7 +45,7 @@ it('falls back to the default theme when a site names a missing one', function (
 });
 
 it('offers the page templates of the default theme', function (): void {
-    $values = array_column(CmsSchema::getAvailableTemplates(), 'value');
+    $values = array_column(CmsCustomField::getAvailableTemplates(), 'value');
 
     expect($values)->toContain('front/templates/page', 'front/templates/home');
 });

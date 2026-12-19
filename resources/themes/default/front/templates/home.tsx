@@ -6,7 +6,7 @@ import Blocks from '@/components/blocks';
 import FrontSlider from '@/components/front-slider';
 import { localePath } from '@/lib/locale-path';
 import { useTexts } from '@/lib/theme-texts';
-import { CmsArticle } from '@/types/models/cms-article';
+import { CmsPage } from '@/types/models/cms-page';
 import { CmsSlider } from '@/types/models/cms-slider';
 import { Head, Link } from '@inertiajs/react';
 import { ArrowRight } from 'lucide-react';
@@ -14,8 +14,8 @@ import PostCard, { type CardItem, SectionHeading } from '../components/post-card
 import FrontLayout from '../layout';
 
 interface HomeProps {
-    article: CmsArticle;
-    navigation: Pick<CmsArticle, 'id' | 'title' | 'slug'>[];
+    page: CmsPage;
+    navigation: Pick<CmsPage, 'id' | 'title' | 'slug'>[];
     slider?: CmsSlider | null;
     recentPosts?: CardItem[];
 }
@@ -25,17 +25,17 @@ interface HomeProps {
  * in the page editor. A slider is shown on top when the page has one and does not already
  * open with a banner block, and the latest posts close the page.
  */
-export default function Home({ article, navigation, slider, recentPosts = [] }: HomeProps) {
+export default function Home({ page, navigation, slider, recentPosts = [] }: HomeProps) {
     const { t } = useTexts();
-    const blocks = Array.isArray(article.blocks) ? article.blocks : null;
+    const blocks = Array.isArray(page.blocks) ? page.blocks : null;
     const opensWithBanner = blocks?.[0]?.type === 'hero' || blocks?.[0]?.type === 'slider';
     const showSlider = !!slider?.slides?.length && !opensWithBanner;
     const latest = recentPosts.slice(0, 3);
-    const hasContent = (blocks && blocks.length > 0) || !!article.content?.trim();
+    const hasContent = (blocks && blocks.length > 0) || !!page.content?.trim();
 
     return (
         <FrontLayout navigation={navigation}>
-            <Head title={article.title} />
+            <Head title={page.title} />
 
             <div className="space-y-16 sm:space-y-24">
                 {showSlider && slider && <FrontSlider slider={slider} />}
@@ -43,15 +43,15 @@ export default function Home({ article, navigation, slider, recentPosts = [] }: 
                 {hasContent ? (
                     <Blocks
                         blocks={blocks}
-                        html={article.content}
+                        html={page.content}
                         className="space-y-16 sm:space-y-24"
                         textClassName="*:prose-lg mx-auto max-w-3xl!"
                     />
                 ) : (
                     !showSlider && (
                         <section className="py-10 text-center">
-                            <h1 className="text-4xl font-extrabold tracking-tight sm:text-6xl">{article.title}</h1>
-                            {article.excerpt && <p className="mx-auto mt-4 max-w-2xl text-lg text-(--theme-muted)">{article.excerpt}</p>}
+                            <h1 className="text-4xl font-extrabold tracking-tight sm:text-6xl">{page.title}</h1>
+                            {page.excerpt && <p className="mx-auto mt-4 max-w-2xl text-lg text-(--theme-muted)">{page.excerpt}</p>}
                         </section>
                     )
                 )}

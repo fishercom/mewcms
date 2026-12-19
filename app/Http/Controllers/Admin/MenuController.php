@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\CmsArticle;
 use App\Models\CmsMenu;
 use App\Models\CmsMenuItem;
+use App\Models\CmsPage;
 use App\Rules\SafeUrl;
 use App\Support\FrontCache;
 use App\Support\Locales;
@@ -74,7 +74,7 @@ class MenuController extends Controller
         }])->findOrFail($id);
 
         // Its links go to pages of its own language
-        $articles = Locales::scope(CmsArticle::query(), Locales::forContent($item->lang_id)?->id)->where('active', true)
+        $articles = Locales::scope(CmsPage::query(), Locales::forContent($item->lang_id)?->id)->where('active', true)
             ->orderBy('title')
             ->get(['id', 'title', 'slug']);
 

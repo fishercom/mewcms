@@ -30,7 +30,7 @@ interface ReviewInput {
 /**
  * SEO review of the item being edited, refreshed a moment after the last change.
  */
-export function useSeoReview(module: 'articles' | 'posts', input: ReviewInput): { result: SeoResult | null; loading: boolean } {
+export function useSeoReview(module: 'pages' | 'posts', input: ReviewInput): { result: SeoResult | null; loading: boolean } {
     const [result, setResult] = useState<SeoResult | null>(null);
     const [loading, setLoading] = useState(false);
     const payload = useMemo(

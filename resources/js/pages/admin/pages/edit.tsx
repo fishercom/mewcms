@@ -6,9 +6,9 @@ import { Button } from '@/components/ui/button';
 import FormLayout from '@/layouts/module/Form';
 import ModuleLayout from '@/layouts/module/layout';
 import { t } from '@/lib/i18n';
-import { updateArticle } from '@/services/articles';
-import { CmsArticle, CmsArticleForm, FormDataConvertible } from '@/types/models/cms-article';
-import { CmsSchema } from '@/types/models/cms-schema';
+import { updatePage } from '@/services/pages';
+import { CmsPage, CmsPageForm, FormDataConvertible } from '@/types/models/cms-page';
+import { CmsCustomField } from '@/types/models/cms-custom-field';
 import { Link, usePage } from '@inertiajs/react';
 import { Image as ImageIcon } from 'lucide-react';
 import { FormEventHandler, useState } from 'react';
@@ -37,19 +37,19 @@ function EditForm() {
         autosave,
         translations = [],
     } = usePage<{
-        item: CmsArticle;
-        schema?: CmsSchema;
-        schemas?: CmsSchema[];
+        item: CmsPage;
+        schema?: CmsCustomField;
+        schemas?: CmsCustomField[];
         templates?: PageTemplate[];
         menus?: PageMenu[];
         menuIds?: number[];
-        parents?: CmsArticle[];
+        parents?: CmsPage[];
         tags?: import('@/types').CmsTag[];
         autosave?: (RevisionData & { updated_at?: string }) | null;
         translations?: ContentTranslation[];
     }>().props;
 
-    const initial: CmsArticleForm = {
+    const initial: CmsPageForm = {
         id: item.id,
         parent_id: item.parent_id,
         schema_id: item.schema_id,
@@ -68,8 +68,8 @@ function EditForm() {
         menu_ids: menuIds,
         menus_managed: true,
     };
-    const [data, setData] = useState<CmsArticleForm>(initial);
-    const [activeSchema, setActiveSchema] = useState<CmsSchema | undefined>(schema);
+    const [data, setData] = useState<CmsPageForm>(initial);
+    const [activeSchema, setActiveSchema] = useState<CmsCustomField | undefined>(schema);
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [processing, setProcessing] = useState(false);
     const [mediaOpen, setMediaOpen] = useState(false);
@@ -84,7 +84,7 @@ function EditForm() {
         setProcessing(true);
         setErrors({});
 
-        updateArticle(data.id!, data, {
+        updatePage(data.id!, data, {
             onSuccess: () => setProcessing(false),
             onError: (err: Record<string, string>) => {
                 setErrors(err);
@@ -98,13 +98,13 @@ function EditForm() {
             <form onSubmit={handleSubmit} className="space-y-6">
                 <div className="border-border/60 flex flex-wrap items-center justify-between gap-3 border-b pb-4">
                     <Link
-                        href="/admin/articles"
+                        href="/admin/pages"
                         className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 text-xs font-semibold transition-colors"
                     >
                         {t('← Volver a Páginas')}
                     </Link>
 
-                    <ContentTranslations module="articles" translations={translations} editUrl={(id) => route('articles.edit', id)} />
+                    <ContentTranslations module="pages" translations={translations} editUrl={(id) => route('pages.edit', id)} />
 
                     <div className="flex items-center gap-2.5">
                         <Button
@@ -128,7 +128,7 @@ function EditForm() {
                 </div>
 
                 <ContentEditorTools
-                    module="articles"
+                    module="pages"
                     id={item.id}
                     data={data}
                     initialData={initial}
@@ -171,7 +171,7 @@ function EditForm() {
                     </span>
                     <div className="flex items-center gap-2.5">
                         <Button variant="outline" type="button" asChild className="border-border/70 h-9 rounded-xl text-xs font-medium">
-                            <Link href="/admin/articles">{t('Cancelar')}</Link>
+                            <Link href="/admin/pages">{t('Cancelar')}</Link>
                         </Button>
                         <Button
                             type="submit"

@@ -112,7 +112,7 @@ class CmsPost extends Model
 
     public function schema()
     {
-        return $this->belongsTo(CmsSchema::class, 'schema_id');
+        return $this->belongsTo(CmsCustomField::class, 'schema_id');
     }
 
     public function tags()

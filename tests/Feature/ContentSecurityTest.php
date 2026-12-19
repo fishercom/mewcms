@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\CmsArticle;
+use App\Models\CmsPage;
 use App\Models\CmsConfig;
 use App\Models\CmsForm;
 use App\Models\CmsFormField;
@@ -19,7 +19,7 @@ beforeEach(function (): void {
 });
 
 test('article HTML is sanitized on save while keeping shortcodes and formatting', function (): void {
-    $this->actingAs($this->admin)->post('/admin/articles', [
+    $this->actingAs($this->admin)->post('/admin/pages', [
         'lang_id' => $this->lang->id,
         'title' => 'Contact',
         'content' => '<h2 class="lead">Hi</h2><p onclick="steal()">Text [form alias="contacto"]</p><script>alert(1)</script>'
@@ -33,7 +33,7 @@ test('article HTML is sanitized on save while keeping shortcodes and formatting'
         'active' => true,
     ])->assertRedirect();
 
-    $article = CmsArticle::where('title', 'Contact')->firstOrFail();
+    $article = CmsPage::where('title', 'Contact')->firstOrFail();
 
     expect($article->content)
         ->toContain('<h2 class="lead">Hi</h2>')

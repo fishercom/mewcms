@@ -1,11 +1,11 @@
 <?php
 
-use App\Models\CmsArticle;
+use App\Models\CmsPage;
 use App\Models\CmsLang;
 use App\Models\CmsMenu;
 use App\Models\CmsMenuItem;
-use App\Models\CmsSchema;
-use App\Models\CmsSchemaGroup;
+use App\Models\CmsCustomField;
+use App\Models\CmsCustomFieldGroup;
 use App\Models\Profile;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -30,7 +30,7 @@ beforeEach(function (): void {
         'active' => 1,
     ]);
 
-    $this->group = CmsSchemaGroup::create([
+    $this->group = CmsCustomFieldGroup::create([
         'name' => 'Default Group',
         'layout' => 'layout',
         'default' => 1,
@@ -43,7 +43,7 @@ beforeEach(function (): void {
         'active' => 1,
     ]);
 
-    $this->schema = CmsSchema::create([
+    $this->schema = CmsCustomField::create([
         'group_id' => $this->group->id,
         'name' => 'Home Schema',
         'type' => 'HOME',
@@ -120,7 +120,7 @@ it('eager resolves cms article slug in public layout shared menus', function ():
         'active' => 1,
     ]);
 
-    $about = CmsArticle::create([
+    $about = CmsPage::create([
         'schema_id' => $this->schema->id,
         'lang_id' => $this->lang->id,
         'title' => 'About',
@@ -128,7 +128,7 @@ it('eager resolves cms article slug in public layout shared menus', function ():
         'active' => 1,
         'metadata' => [],
     ]);
-    $article = CmsArticle::create([
+    $article = CmsPage::create([
         'schema_id' => $this->schema->id,
         'lang_id' => $this->lang->id,
         'parent_id' => $about->id,

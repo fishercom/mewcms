@@ -1,15 +1,15 @@
 <?php
 
-use App\Models\CmsArticle;
+use App\Models\CmsPage;
 use App\Models\CmsLang;
-use App\Models\CmsSchema;
-use App\Models\CmsSchemaGroup;
+use App\Models\CmsCustomField;
+use App\Models\CmsCustomFieldGroup;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
 it('returns a successful response', function (): void {
-    $group = CmsSchemaGroup::create([
+    $group = CmsCustomFieldGroup::create([
         'name' => 'Default Group',
         'layout' => 'layout',
         'default' => 1,
@@ -22,7 +22,7 @@ it('returns a successful response', function (): void {
         'active' => 1,
     ]);
 
-    $schema = CmsSchema::create([
+    $schema = CmsCustomField::create([
         'group_id' => $group->id,
         'name' => 'Home Schema',
         'type' => 'HOME',
@@ -30,7 +30,7 @@ it('returns a successful response', function (): void {
         'fields' => [],
     ]);
 
-    CmsArticle::create([
+    CmsPage::create([
         'schema_id' => $schema->id,
         'lang_id' => $lang->id,
         'title' => 'Home Page',

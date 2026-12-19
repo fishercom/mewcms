@@ -1,9 +1,9 @@
 <?php
 
-use App\Models\CmsArticle;
+use App\Models\CmsPage;
 use App\Models\CmsLang;
-use App\Models\CmsSchema;
-use App\Models\CmsSchemaGroup;
+use App\Models\CmsCustomField;
+use App\Models\CmsCustomFieldGroup;
 use App\Models\CmsTag;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia;
@@ -12,7 +12,7 @@ use Inertia\Testing\AssertableInertia as Assert;
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    $this->group = CmsSchemaGroup::create([
+    $this->group = CmsCustomFieldGroup::create([
         'name' => 'Default Group',
         'layout' => 'layout',
         'default' => 1,
@@ -25,7 +25,7 @@ beforeEach(function (): void {
         'active' => 1,
     ]);
 
-    $this->schema = CmsSchema::create([
+    $this->schema = CmsCustomField::create([
         'group_id' => $this->group->id,
         'name' => 'Page Schema',
         'type' => 'PAGE',
@@ -42,7 +42,7 @@ it('can render a category listing page by redirecting to tag archive', function 
         'active' => true,
     ]);
 
-    $article = CmsArticle::create([
+    $article = CmsPage::create([
         'schema_id' => $this->schema->id,
         'lang_id' => $this->lang->id,
         'title' => 'Article 1',
@@ -74,7 +74,7 @@ it('can render a tag listing page with associated articles', function (): void {
         'active' => true,
     ]);
 
-    $article = CmsArticle::create([
+    $article = CmsPage::create([
         'schema_id' => $this->schema->id,
         'lang_id' => $this->lang->id,
         'title' => 'Article 2',
@@ -104,7 +104,7 @@ it('eager loads tags on post/page view', function (): void {
         'active' => true,
     ]);
 
-    $article = CmsArticle::create([
+    $article = CmsPage::create([
         'schema_id' => $this->schema->id,
         'lang_id' => $this->lang->id,
         'title' => 'Article 3',
@@ -119,7 +119,7 @@ it('eager loads tags on post/page view', function (): void {
 
     $response->assertStatus(200);
     $response->assertInertia(fn (Assert $page): AssertableInertia => $page
-        ->has('article.tags')
-        ->where('article.tags.0.name', 'Tecnología')
+        ->has('page.tags')
+        ->where('page.tags.0.name', 'Tecnología')
     );
 });

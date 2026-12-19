@@ -1,7 +1,7 @@
 import type { BlockData } from '@/blocks/types';
 import type { CustomField } from './custom-field';
 
-export interface CmsSchema {
+export interface CmsCustomField {
     id: number;
     parent_id?: number | null;
     group_id: number;
@@ -16,10 +16,10 @@ export interface CmsSchema {
     active: boolean;
     updated_at: Date;
     created_at: Date;
-    articles_count?: number;
+    pages_count?: number;
 }
 
-export interface CmsSchemaForm {
+export interface CmsCustomFieldForm {
     id?: number | null;
     parent_id?: number | null;
     group_id: number;

@@ -97,7 +97,7 @@ class AiController extends Controller
     public function metadata(Request $request, ContentAssistant $assistant): JsonResponse
     {
         $data = $request->validate([
-            'module' => 'required|in:articles,posts',
+            'module' => 'required|in:pages,posts',
             'keyword' => 'nullable|string|max:100',
             'id' => 'nullable|integer',
             'lang_id' => 'nullable|integer',
@@ -179,7 +179,7 @@ class AiController extends Controller
     protected function brief(Request $request): array
     {
         $brief = $request->validate([
-            'module' => 'required|in:articles,posts',
+            'module' => 'required|in:pages,posts',
             'topic' => 'required|string|max:1000',
             'keyword' => 'nullable|string|max:100',
             'audience' => 'nullable|string|max:255',
