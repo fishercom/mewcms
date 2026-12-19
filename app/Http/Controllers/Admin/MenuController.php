@@ -146,7 +146,7 @@ class MenuController extends Controller
             'parent_id' => 'nullable|integer|exists:cms_menu_items,id',
             'title' => 'required|string|max:255',
             'url' => ['nullable', 'string', 'max:255', new SafeUrl],
-            'article_id' => 'nullable|integer|exists:cms_articles,id',
+            'article_id' => 'nullable|integer|exists:cms_pages,id',
             'target' => 'string|in:_self,_blank',
             'active' => 'boolean',
         ]);

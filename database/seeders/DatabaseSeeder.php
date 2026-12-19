@@ -8,7 +8,6 @@ use App\Models\AdmMenu;
 use App\Models\AdmModule;
 use App\Models\CmsConfig;
 use App\Models\CmsCustomField;
-use App\Models\CmsCustomFieldGroup;
 use App\Models\CmsLang;
 use App\Models\CmsSite;
 use App\Models\Profile;
@@ -33,14 +32,7 @@ class DatabaseSeeder extends Seeder
         $langEs = CmsLang::create(['name' => 'Español', 'iso' => 'es', 'active' => true]);
         CmsLang::create(['name' => 'English', 'iso' => 'en', 'active' => true]);
 
-        // 2. Schema groups and sites
-        $schgDefault = CmsCustomFieldGroup::create([
-            'name' => 'Site Principal',
-            'layout' => 'front',
-            'default' => '1',
-            'active' => true,
-        ]);
-
+        // 2. Sites
         CmsSite::create([
             'name' => 'Site Principal',
             'site_url' => config('app.url'),

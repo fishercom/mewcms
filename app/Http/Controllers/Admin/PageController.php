@@ -451,8 +451,8 @@ class PageController extends Controller
     {
         return $request->validate([
             'title' => 'required|string|max:255',
-            'schema_id' => 'nullable|integer|exists:cms_schemas,id',
-            'parent_id' => 'nullable|integer|exists:cms_articles,id',
+            'schema_id' => 'nullable|integer|exists:cms_custom_fields,id',
+            'parent_id' => 'nullable|integer|exists:cms_pages,id',
             'lang_id' => 'nullable|integer|exists:cms_langs,id',
             'content' => 'nullable|string',
             'blocks' => 'nullable|array|max:'.BlockRegistry::MAX_BLOCKS,

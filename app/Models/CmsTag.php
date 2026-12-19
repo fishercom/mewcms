@@ -91,7 +91,7 @@ class CmsTag extends Model
 
     public function articles()
     {
-        return $this->belongsToMany(CmsPage::class, 'cms_article_term', 'term_id', 'article_id');
+        return $this->belongsToMany(CmsPage::class, 'cms_page_term', 'term_id', 'article_id');
     }
 
     public function posts()

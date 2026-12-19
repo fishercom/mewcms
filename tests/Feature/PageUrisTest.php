@@ -38,15 +38,15 @@ it('builds the uri from the parent chain and keeps the slug as the last segment'
 
 it('backfills uris from old parent-prefixed slugs and redirects the old addresses', function (): void {
     $now = now();
-    $parent = DB::table('cms_articles')->insertGetId(['lang_id' => $this->lang->id, 'title' => 'Quienes Somos', 'slug' => 'quienes-somos', 'active' => true, 'status' => 'published', 'created_at' => $now, 'updated_at' => $now]);
-    $child = DB::table('cms_articles')->insertGetId(['lang_id' => $this->lang->id, 'parent_id' => $parent, 'title' => 'Historia', 'slug' => 'quienes-somos-historia', 'active' => true, 'status' => 'published', 'created_at' => $now, 'updated_at' => $now]);
-    $legacy = DB::table('cms_articles')->insertGetId(['lang_id' => $this->lang->id, 'parent_id' => $parent, 'title' => 'Misión', 'slug' => 'quienes-somos_mision', 'active' => true, 'status' => 'published', 'created_at' => $now, 'updated_at' => $now]);
+    $parent = DB::table('cms_pages')->insertGetId(['lang_id' => $this->lang->id, 'title' => 'Quienes Somos', 'slug' => 'quienes-somos', 'active' => true, 'status' => 'published', 'created_at' => $now, 'updated_at' => $now]);
+    $child = DB::table('cms_pages')->insertGetId(['lang_id' => $this->lang->id, 'parent_id' => $parent, 'title' => 'Historia', 'slug' => 'quienes-somos-historia', 'active' => true, 'status' => 'published', 'created_at' => $now, 'updated_at' => $now]);
+    $legacy = DB::table('cms_pages')->insertGetId(['lang_id' => $this->lang->id, 'parent_id' => $parent, 'title' => 'Misión', 'slug' => 'quienes-somos_mision', 'active' => true, 'status' => 'published', 'created_at' => $now, 'updated_at' => $now]);
 
     (require database_path('migrations/2026_10_28_100000_add_page_uris_and_redirects.php'))->up();
 
-    expect(DB::table('cms_articles')->where('id', $child)->first(['slug', 'uri']))->toEqual((object) ['slug' => 'historia', 'uri' => 'quienes-somos/historia'])
-        ->and(DB::table('cms_articles')->where('id', $legacy)->value('uri'))->toBe('quienes-somos/mision')
-        ->and(DB::table('cms_articles')->where('id', $parent)->value('uri'))->toBe('quienes-somos');
+    expect(DB::table('cms_pages')->where('id', $child)->first(['slug', 'uri']))->toEqual((object) ['slug' => 'historia', 'uri' => 'quienes-somos/historia'])
+        ->and(DB::table('cms_pages')->where('id', $legacy)->value('uri'))->toBe('quienes-somos/mision')
+        ->and(DB::table('cms_pages')->where('id', $parent)->value('uri'))->toBe('quienes-somos');
 
     $this->get('/quienes-somos-historia')->assertRedirect('/quienes-somos/historia')->assertStatus(301);
     $this->get('/quienes-somos/historia')->assertOk();

@@ -158,7 +158,7 @@ it('merges old taxonomy terms into tags and keeps their links', function (): voi
 
     $page = tagPage();
     $post = tagPost();
-    DB::table('cms_article_term')->insert(['article_id' => $page->id, 'term_id' => $duplicate]);
+    DB::table('cms_page_term')->insert(['article_id' => $page->id, 'term_id' => $duplicate]);
     DB::table('cms_post_term')->insert([['post_id' => $post->id, 'term_id' => $duplicate], ['post_id' => $post->id, 'term_id' => $existing->id]]);
     DB::table('cms_post_term')->insert(['post_id' => $post->id, 'term_id' => $fresh]);
 

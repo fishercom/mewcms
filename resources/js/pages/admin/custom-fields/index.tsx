@@ -2,24 +2,19 @@ import { deleteCustomField } from '@/services/custom-fields';
 import { router, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 
-import { Icon } from '@/components/icon';
 import { Button } from '@/components/ui/button';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { PaginationNav } from '@/components/ui/pagination-nav';
 import ModuleLayout from '@/layouts/module/layout';
 import { t } from '@/lib/i18n';
 import { Pagination } from '@/types';
 import { CmsCustomField } from '@/types/models/cms-custom-field';
-import { CmsCustomFieldGroup } from '@/types/models/cms-custom-field-group';
 import { Input } from '@headlessui/react';
 import { format } from 'date-fns';
-import { Check, ChevronDown, Edit, Plus, Search, Trash2 } from 'lucide-react';
+import { Check, Edit, Plus, Search, Trash2 } from 'lucide-react';
 
 export default function Index() {
-    const { items, groups, group_id, errors } = usePage<{
+    const { items, errors } = usePage<{
         items: Pagination<CmsCustomField>;
-        groups: CmsCustomFieldGroup[];
-        group_id: number;
         errors: Record<string, string>;
     }>().props;
     const [query, setQuery] = useState({ s: '' });
@@ -69,37 +64,11 @@ export default function Index() {
                                     placeholder={t('Buscar')}
                                 />
                             </div>
-                            <label htmlFor="simple-search" className="sr-only">
-                                {t('Group')}
-                            </label>
-                            <div className="border-border-strong block rounded-md border text-sm">
-                                <DropdownMenu>
-                                    <DropdownMenuTrigger asChild>
-                                        <Button variant="ghost" className="p-3">
-                                            {group_id && groups.length > 0 ? groups.filter((e) => e.id == group_id)[0].name : t('Group')}
-                                            <Icon iconNode={ChevronDown} className="h-5 w-5" />
-                                        </Button>
-                                    </DropdownMenuTrigger>
-                                    <DropdownMenuContent className="w-56" align="end">
-                                        {groups.map((e) => (
-                                            <DropdownMenuItem key={e.id} asChild>
-                                                <Button
-                                                    className="block w-full"
-                                                    onClick={() => router.visit(route('custom-fields.index', { group_id: e.id }))}
-                                                    variant="ghost"
-                                                >
-                                                    {e.name}
-                                                </Button>
-                                            </DropdownMenuItem>
-                                        ))}
-                                    </DropdownMenuContent>
-                                </DropdownMenu>
-                            </div>
                         </form>
                     </div>
                     <div className="flex w-full justify-end md:w-auto">
                         <Button
-                            onClick={() => router.visit(route('custom-fields.create', { group_id: group_id }))}
+                            onClick={() => router.visit(route('custom-fields.create'))}
                             className="bg-primary text-primary-foreground hover:bg-primary/90 flex items-center gap-1.5"
                         >
                             <Plus className="h-4 w-4" />

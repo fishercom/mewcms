@@ -40,7 +40,7 @@ class CmsPage extends Model
     use SoftDeletes;
     use SortableTrait;
 
-    protected $table = 'cms_articles';
+    protected $table = 'cms_pages';
 
     protected $appends = ['url'];
 
@@ -254,7 +254,7 @@ class CmsPage extends Model
 
     public function tags()
     {
-        return $this->belongsToMany(CmsTag::class, 'cms_article_term', 'article_id', 'term_id')->orderBy('name');
+        return $this->belongsToMany(CmsTag::class, 'cms_page_term', 'article_id', 'term_id')->orderBy('name');
     }
 
     /**

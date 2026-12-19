@@ -4,7 +4,6 @@ import type { CustomField } from './custom-field';
 export interface CmsCustomField {
     id: number;
     parent_id?: number | null;
-    group_id: number;
     name: string;
     fields: CustomField[];
     /** Block types offered in the editor; null = all */
@@ -22,7 +21,6 @@ export interface CmsCustomField {
 export interface CmsCustomFieldForm {
     id?: number | null;
     parent_id?: number | null;
-    group_id: number;
     name: string;
     fields: CustomField[];
     allowed_blocks?: string[] | null;

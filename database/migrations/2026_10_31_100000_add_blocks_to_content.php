@@ -28,7 +28,8 @@ return new class extends Migration
     /** Give every page and post without blocks its content as one rich text block */
     public function convert(): void
     {
-        foreach (['cms_articles', 'cms_posts'] as $table) {
+        $pagesTable = Schema::hasTable('cms_pages') ? 'cms_pages' : 'cms_articles';
+        foreach ([$pagesTable, 'cms_posts'] as $table) {
             DB::table($table)->whereNull('blocks')->orderBy('id')->chunkById(200, function ($rows) use ($table): void {
                 foreach ($rows as $row) {
                     $html = (string) $row->content;

@@ -2,7 +2,6 @@
 
 use App\Blocks\BlockRegistry;
 use App\Models\CmsCustomField;
-use App\Models\CmsCustomFieldGroup;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -10,14 +9,12 @@ use Inertia\Testing\AssertableInertia as Assert;
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    $this->group = CmsCustomFieldGroup::create(['name' => 'Default', 'layout' => 'layout', 'default' => 1, 'active' => 1]);
     $this->admin = User::factory()->superAdmin()->create();
 });
 
 function schemaWith(array $attributes): CmsCustomField
 {
     return CmsCustomField::create([
-        'group_id' => test()->group->id,
         'name' => 'Landing',
         'type' => 'PAGE',
         'active' => 1,
@@ -51,7 +48,6 @@ it('saves the block settings from the schema form', function (): void {
 
     $this->actingAs($this->admin)->put("/admin/custom-fields/{$schema->id}", [
         'name' => 'Landing',
-        'group_id' => $this->group->id,
         'front_view' => 'front/templates/page',
         'fields' => [],
         'active' => true,

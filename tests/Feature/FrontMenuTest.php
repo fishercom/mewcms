@@ -5,7 +5,6 @@ use App\Models\CmsLang;
 use App\Models\CmsMenu;
 use App\Models\CmsMenuItem;
 use App\Models\CmsCustomField;
-use App\Models\CmsCustomFieldGroup;
 use App\Models\Profile;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -30,12 +29,6 @@ beforeEach(function (): void {
         'active' => 1,
     ]);
 
-    $this->group = CmsCustomFieldGroup::create([
-        'name' => 'Default Group',
-        'layout' => 'layout',
-        'default' => 1,
-        'active' => 1,
-    ]);
 
     $this->lang = CmsLang::create([
         'name' => 'English',
@@ -44,7 +37,6 @@ beforeEach(function (): void {
     ]);
 
     $this->schema = CmsCustomField::create([
-        'group_id' => $this->group->id,
         'name' => 'Home Schema',
         'type' => 'HOME',
         'active' => 1,

@@ -6,7 +6,6 @@ use App\Models\CmsLang;
 use App\Models\CmsMedia;
 use App\Models\CmsMenu;
 use App\Models\CmsPost;
-use App\Models\CmsCustomFieldGroup;
 use App\Models\CmsSite;
 use App\Models\CmsTag;
 use App\Models\Profile;
@@ -31,7 +30,6 @@ beforeEach(function (): void {
     User::create(['username' => 'admin', 'name' => 'Admin', 'email' => 'admin@test.com', 'password' => bcrypt('password'), 'profile_id' => $profile->id, 'active' => 1]);
     CmsLang::create(['name' => 'Español', 'iso' => 'es', 'active' => 1]);
     $this->english = CmsLang::create(['name' => 'English', 'iso' => 'en', 'active' => 1]);
-    CmsCustomFieldGroup::create(['name' => 'Default', 'layout' => 'front', 'default' => 1, 'active' => 1]);
 
     $this->shop = CmsSite::create(['name' => 'Main', 'domains' => ['old.test'], 'theme' => 'default', 'default' => true, 'active' => true]);
     $this->journal = CmsSite::create(['name' => 'Blog', 'domains' => ['old-blog.test'], 'theme' => 'velvet', 'active' => true]);

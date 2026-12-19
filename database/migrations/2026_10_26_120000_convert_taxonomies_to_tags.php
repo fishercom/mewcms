@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Taxonomies become a single flat list of tags ("Etiquetas"). The terms of every
@@ -39,7 +40,8 @@ return new class extends Migration
             }
 
             // Same slug as an existing tag: move the links over and drop the duplicate
-            foreach (['cms_article_term' => 'article_id', 'cms_post_term' => 'post_id'] as $pivot => $column) {
+            $pagePivot = Schema::hasTable('cms_page_term') ? 'cms_page_term' : 'cms_article_term';
+            foreach ([$pagePivot => 'article_id', 'cms_post_term' => 'post_id'] as $pivot => $column) {
                 $linked = DB::table($pivot)->where('term_id', $term->id)->pluck($column);
                 DB::table($pivot)->insertOrIgnore($linked->map(fn ($id): array => [$column => $id, 'term_id' => $targetId])->all());
                 DB::table($pivot)->where('term_id', $term->id)->delete();

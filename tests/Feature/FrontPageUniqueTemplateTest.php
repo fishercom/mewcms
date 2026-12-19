@@ -3,7 +3,6 @@
 use App\Models\CmsPage;
 use App\Models\CmsLang;
 use App\Models\CmsCustomField;
-use App\Models\CmsCustomFieldGroup;
 use App\Models\Profile;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -26,12 +25,6 @@ beforeEach(function (): void {
         'active' => 1,
     ]);
 
-    $this->group = CmsCustomFieldGroup::create([
-        'name' => 'Global Layout Group',
-        'active' => 1,
-        'layout' => 'front/layout',
-        'default' => 0,
-    ]);
 
     $this->lang = CmsLang::create([
         'name' => 'Spanish',
@@ -42,7 +35,6 @@ beforeEach(function (): void {
     // Create a schema that maps to the unique Home Page template
     $this->homeSchema = CmsCustomField::create([
         'name' => 'Home Page Schema',
-        'group_id' => $this->group->id,
         'fields' => [],
         'front_view' => 'front/templates/home',
         'active' => 1,
@@ -51,7 +43,6 @@ beforeEach(function (): void {
     // Create a non-unique schema (Standard Page)
     $this->standardSchema = CmsCustomField::create([
         'name' => 'Standard Page Schema',
-        'group_id' => $this->group->id,
         'fields' => [],
         'front_view' => 'front/templates/page',
         'active' => 1,

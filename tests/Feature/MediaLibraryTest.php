@@ -4,7 +4,6 @@ use App\Models\CmsPage;
 use App\Models\CmsLang;
 use App\Models\CmsMedia;
 use App\Models\CmsCustomField;
-use App\Models\CmsCustomFieldGroup;
 use App\Models\User;
 use App\Support\MediaLibrary;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -164,9 +163,8 @@ it('adds srcset and the library alt text to public images', function (): void {
     $media = CmsMedia::sole();
     $media->update(['alt' => 'Equipo en la oficina']);
 
-    $group = CmsCustomFieldGroup::create(['name' => 'Default', 'layout' => 'layout', 'default' => 1, 'active' => 1]);
     $lang = CmsLang::create(['name' => 'Español', 'iso' => 'es', 'active' => 1]);
-    $schema = CmsCustomField::create(['group_id' => $group->id, 'name' => 'Page', 'type' => 'PAGE', 'active' => 1, 'fields' => [], 'front_view' => 'front/templates/page']);
+    $schema = CmsCustomField::create(['name' => 'Page', 'type' => 'PAGE', 'active' => 1, 'fields' => [], 'front_view' => 'front/templates/page']);
     CmsPage::create([
         'schema_id' => $schema->id,
         'lang_id' => $lang->id,

@@ -3,18 +3,11 @@
 use App\Models\CmsPage;
 use App\Models\CmsLang;
 use App\Models\CmsCustomField;
-use App\Models\CmsCustomFieldGroup;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
 it('returns a successful response', function (): void {
-    $group = CmsCustomFieldGroup::create([
-        'name' => 'Default Group',
-        'layout' => 'layout',
-        'default' => 1,
-        'active' => 1,
-    ]);
 
     $lang = CmsLang::create([
         'name' => 'English',
@@ -23,7 +16,6 @@ it('returns a successful response', function (): void {
     ]);
 
     $schema = CmsCustomField::create([
-        'group_id' => $group->id,
         'name' => 'Home Schema',
         'type' => 'HOME',
         'active' => 1,

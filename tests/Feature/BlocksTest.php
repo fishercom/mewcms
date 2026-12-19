@@ -6,7 +6,6 @@ use App\Models\CmsLang;
 use App\Models\CmsMedia;
 use App\Models\CmsPost;
 use App\Models\CmsCustomField;
-use App\Models\CmsCustomFieldGroup;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -17,9 +16,8 @@ use Inertia\Testing\AssertableInertia as Assert;
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    $group = CmsCustomFieldGroup::create(['name' => 'Default', 'layout' => 'layout', 'default' => 1, 'active' => 1]);
     $this->lang = CmsLang::create(['name' => 'Español', 'iso' => 'es', 'active' => 1]);
-    $this->schema = CmsCustomField::create(['group_id' => $group->id, 'name' => 'Page', 'type' => 'PAGE', 'active' => 1, 'fields' => [], 'front_view' => 'front/templates/page']);
+    $this->schema = CmsCustomField::create(['name' => 'Page', 'type' => 'PAGE', 'active' => 1, 'fields' => [], 'front_view' => 'front/templates/page']);
     $this->admin = User::factory()->superAdmin()->create();
 });
 
@@ -112,7 +110,7 @@ it('wraps the content of existing pages and posts in a text block', function ():
     $page = blockPage(['slug' => 'vieja', 'content' => '<p>Contenido de siempre</p>']);
     $empty = blockPage(['slug' => 'vacia', 'content' => '']);
     $post = CmsPost::create(['title' => 'Entrada', 'post_type' => 'post', 'user_id' => $this->admin->id, 'lang_id' => $this->lang->id, 'content' => '<p>Post</p>']);
-    DB::table('cms_articles')->update(['blocks' => null]);
+    DB::table('cms_pages')->update(['blocks' => null]);
     DB::table('cms_posts')->update(['blocks' => null]);
 
     (require database_path('migrations/2026_10_31_100000_add_blocks_to_content.php'))->convert();
@@ -143,7 +141,7 @@ it('renders blocks on the public page, with the content as fallback', function (
 
     // Restoring a revision from before blocks leaves the page with its plain content
     $legacy = blockPage(['slug' => 'antigua', 'content' => '<p>Antigua</p>']);
-    DB::table('cms_articles')->where('id', $legacy->id)->update(['blocks' => null]);
+    DB::table('cms_pages')->where('id', $legacy->id)->update(['blocks' => null]);
     $this->get('/antigua')->assertInertia(fn (Assert $p): Assert => $p->where('page.blocks', null)->where('page.content', '<p>Antigua</p>'));
 });
 

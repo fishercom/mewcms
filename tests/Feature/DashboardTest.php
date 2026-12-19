@@ -5,7 +5,6 @@ use App\Models\CmsForm;
 use App\Models\CmsLang;
 use App\Models\CmsRegister;
 use App\Models\CmsCustomField;
-use App\Models\CmsCustomFieldGroup;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -14,8 +13,7 @@ uses(RefreshDatabase::class);
 
 function dashboardPage(array $attributes): CmsPage
 {
-    $group = CmsCustomFieldGroup::firstOrCreate(['name' => 'Default'], ['layout' => 'layout', 'default' => 1, 'active' => 1]);
-    $schema = CmsCustomField::firstOrCreate(['name' => 'Page'], ['group_id' => $group->id, 'active' => 1, 'fields' => [], 'front_view' => 'front/templates/page']);
+    $schema = CmsCustomField::firstOrCreate(['name' => 'Page'], ['active' => 1, 'fields' => [], 'front_view' => 'front/templates/page']);
     $lang = CmsLang::firstOrCreate(['iso' => 'es'], ['name' => 'Español', 'active' => 1]);
 
     return CmsPage::create([
