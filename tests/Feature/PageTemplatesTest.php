@@ -3,7 +3,6 @@
 use App\Models\CmsPage;
 use App\Models\CmsLang;
 use App\Models\CmsCustomField;
-use App\Models\CmsCustomFieldGroup;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -13,7 +12,6 @@ uses(RefreshDatabase::class);
 beforeEach(function (): void {
     $this->lang = CmsLang::create(['name' => 'Español', 'iso' => 'es', 'active' => true]);
     $this->admin = User::factory()->superAdmin()->create();
-    $this->group = CmsCustomFieldGroup::create(['name' => 'Default', 'layout' => 'layout', 'default' => 1, 'active' => 1]);
 });
 
 function templatesOf(Assert $page): array
@@ -37,8 +35,8 @@ it('offers every page template, not post templates, and defaults to the standard
 });
 
 it('creates the missing default field groups once, without touching existing ones', function (): void {
-    $home = CmsCustomField::create(['group_id' => $this->group->id, 'name' => 'Mi inicio', 'fields' => [['alias' => 'hero']], 'front_view' => 'front/templates/home', 'active' => true]);
-    $old = CmsCustomField::create(['group_id' => $this->group->id, 'name' => 'Quienes Somos', 'fields' => [], 'front_view' => 'front/templates/page', 'active' => false]);
+    $home = CmsCustomField::create(['name' => 'Mi inicio', 'fields' => [['alias' => 'hero']], 'front_view' => 'front/templates/home', 'active' => true]);
+    $old = CmsCustomField::create(['name' => 'Quienes Somos', 'fields' => [], 'front_view' => 'front/templates/page', 'active' => false]);
 
     CmsCustomField::ensureTemplateDefaults();
     CmsCustomField::ensureTemplateDefaults();
@@ -71,7 +69,6 @@ it('marks a single-use template taken by another page, but not on that page itse
 
 it('saves the custom fields of the chosen template', function (): void {
     $schema = CmsCustomField::create([
-        'group_id' => $this->group->id,
         'name' => 'Servicio',
         'fields' => [['key' => 'precio', 'alias' => 'precio', 'name' => 'Precio', 'label' => 'Precio', 'type' => 'text']],
         'front_view' => 'front/templates/page',
@@ -93,7 +90,7 @@ it('saves the custom fields of the chosen template', function (): void {
 });
 
 it('keeps a page own field group listed when editing, even if inactive', function (): void {
-    $old = CmsCustomField::create(['group_id' => $this->group->id, 'name' => 'Antigua', 'fields' => [], 'front_view' => 'front/templates/page', 'active' => false]);
+    $old = CmsCustomField::create(['name' => 'Antigua', 'fields' => [], 'front_view' => 'front/templates/page', 'active' => false]);
     $page = CmsPage::create(['lang_id' => $this->lang->id, 'title' => 'Vieja', 'schema_id' => $old->id, 'active' => true]);
 
     $this->actingAs($this->admin)->get("/admin/pages/{$page->id}/edit")->assertInertia(fn (Assert $p): Assert => $p

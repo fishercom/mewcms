@@ -12,7 +12,6 @@ export * from './models/cms-lang';
 export * from './models/cms-menu';
 export * from './models/cms-register';
 export * from './models/cms-custom-field';
-export * from './models/cms-custom-field-group';
 export * from './models/cms-site';
 export * from './models/cms-tag';
 export * from './models/cms-translation';

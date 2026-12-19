@@ -7,7 +7,6 @@ use App\Models\CmsLang;
 use App\Models\CmsPost;
 use App\Models\CmsPostType;
 use App\Models\CmsCustomField;
-use App\Models\CmsCustomFieldGroup;
 use App\Models\CmsSite;
 use App\Models\User;
 use App\Support\ListingPages;
@@ -22,9 +21,8 @@ beforeEach(function (): void {
     $this->user = User::factory()->superAdmin()->create();
     $this->lang = CmsLang::create(['name' => 'Español', 'iso' => 'es', 'active' => true]);
     $this->type = CmsPostType::create(['name' => 'Productos', 'singular_name' => 'Producto', 'slug' => 'productos', 'active' => true]);
-    $group = CmsCustomFieldGroup::create(['name' => 'Default', 'layout' => 'layout', 'default' => 1, 'active' => 1]);
     // A template with a "Lista de posts" field
-    $this->listSchema = CmsCustomField::create(['group_id' => $group->id, 'name' => 'Listado', 'type' => 'PAGE', 'active' => 1, 'front_view' => 'front/templates/page', 'fields' => [
+    $this->listSchema = CmsCustomField::create(['name' => 'Listado', 'type' => 'PAGE', 'active' => 1, 'front_view' => 'front/templates/page', 'fields' => [
         ['key' => 'list', 'label' => 'Lista', 'type' => 'posts', 'post_type' => 'post'],
     ]]);
     $this->catalog = listingPage('Nuestros productos', 'nuestros-productos', ['list' => ['post_type' => 'productos', 'limit' => 50]], [

@@ -3,7 +3,6 @@
 use App\Models\CmsPage;
 use App\Models\CmsLang;
 use App\Models\CmsCustomField;
-use App\Models\CmsCustomFieldGroup;
 use App\Models\User;
 use App\Support\SeoAnalyzer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -12,8 +11,7 @@ uses(RefreshDatabase::class);
 
 function seoPage(array $attributes): CmsPage
 {
-    $group = CmsCustomFieldGroup::firstOrCreate(['name' => 'Default'], ['layout' => 'layout', 'default' => 1, 'active' => 1]);
-    $schema = CmsCustomField::firstOrCreate(['name' => 'Page'], ['group_id' => $group->id, 'active' => 1, 'fields' => [], 'front_view' => 'front/templates/page']);
+    $schema = CmsCustomField::firstOrCreate(['name' => 'Page'], ['active' => 1, 'fields' => [], 'front_view' => 'front/templates/page']);
     $lang = CmsLang::firstOrCreate(['iso' => 'es'], ['name' => 'Español', 'active' => 1]);
 
     return CmsPage::create([

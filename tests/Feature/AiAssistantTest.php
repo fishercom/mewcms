@@ -5,7 +5,6 @@ use App\Ai\AiManager;
 use App\Ai\AiSettings;
 use App\Models\CmsAiUsage;
 use App\Models\CmsCustomField;
-use App\Models\CmsCustomFieldGroup;
 use App\Models\CmsSite;
 use App\Models\User;
 use App\Support\Themes;
@@ -376,8 +375,7 @@ test('a draft becomes clean blocks of the allowed types', function (): void {
 
 test('the draft only offers the blocks the template allows', function (): void {
     $fake = fakeAi(['blocks' => [['type' => 'rich_text', 'html' => '<p>Hola</p>']]]);
-    $group = CmsCustomFieldGroup::create(['name' => 'Default', 'layout' => 'layout', 'default' => 1, 'active' => 1]);
-    $schema = CmsCustomField::create(['group_id' => $group->id, 'name' => 'Landing', 'active' => 1, 'fields' => [], 'front_view' => 'front/templates/page', 'allowed_blocks' => ['rich_text', 'image']]);
+    $schema = CmsCustomField::create(['name' => 'Landing', 'active' => 1, 'fields' => [], 'front_view' => 'front/templates/page', 'allowed_blocks' => ['rich_text', 'image']]);
 
     $this->actingAs(User::factory()->superAdmin()->create())
         ->postJson(route('ai.draft'), [...draftBrief(['schema_id' => $schema->id]), 'outline' => ['title' => 'T', 'sections' => [['heading' => 'A']]]])

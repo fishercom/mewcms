@@ -9,7 +9,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { t } from '@/lib/i18n';
-import { CmsCustomFieldGroup } from '@/types/models/cms-custom-field-group';
 import { usePage } from '@inertiajs/react';
 import { DynamicIcon, type IconName } from 'lucide-react/dynamic';
 
@@ -18,11 +17,10 @@ interface Props {
     setData: (data: CmsCustomFieldForm) => void;
     errors: Record<string, string>;
     processing: boolean;
-    groups: CmsCustomFieldGroup[];
     templates?: { name: string; value: string }[];
 }
 
-export default function SchemaFields({ data, setData, errors, processing, groups, templates }: Props) {
+export default function SchemaFields({ data, setData, errors, processing, templates }: Props) {
     const { blockTypes = [] } = usePage<{ blockTypes?: BlockDefinition[] }>().props;
     // null = every block is allowed
     const allowed = data.allowed_blocks ?? blockTypes.map((t) => t.key);
@@ -47,27 +45,6 @@ export default function SchemaFields({ data, setData, errors, processing, groups
                     disabled={processing}
                 />
                 <InputError message={errors.name} />
-            </div>
-
-            <div className="grid gap-2">
-                <Label htmlFor="group_id">{t('Group')}</Label>
-                <Select
-                    value={data.group_id.toString()}
-                    onValueChange={(value) => setData({ ...data, group_id: Number(value) })}
-                    disabled={processing}
-                >
-                    <SelectTrigger>
-                        <SelectValue placeholder={t('Select a group')} />
-                    </SelectTrigger>
-                    <SelectContent>
-                        {groups.map((group) => (
-                            <SelectItem key={group.id} value={group.id.toString()}>
-                                {group.name}
-                            </SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
-                <InputError message={errors.group_id} />
             </div>
 
             <CustomFieldManager fields={data.fields || []} setFields={(newFields) => setData({ ...data, fields: newFields })} />

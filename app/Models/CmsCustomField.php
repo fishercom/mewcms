@@ -21,11 +21,9 @@ class CmsCustomField extends Model
 
     protected $table = 'cms_custom_fields';
 
-    protected $fillable = ['group_id', 'name', 'fields', 'allowed_blocks', 'default_blocks', 'front_view', 'active'];
+    protected $fillable = ['name', 'fields', 'allowed_blocks', 'default_blocks', 'front_view', 'active'];
 
     protected static $sortableField = 'position';
-
-    protected static $sortableGroupField = 'group_id';
 
     protected $casts = [
         'fields' => 'array',
@@ -130,18 +128,12 @@ class CmsCustomField extends Model
      */
     public static function ensureTemplateDefaults(): void
     {
-        $groupId = CmsCustomFieldGroup::where('default', true)->value('id') ?? CmsCustomFieldGroup::value('id');
-        if (! $groupId) {
-            return;
-        }
-
         foreach (self::pageTemplates() as $template) {
             if (self::where('front_view', $template['value'])->where('active', true)->exists()) {
                 continue;
             }
 
             $schema = new self([
-                'group_id' => $groupId,
                 'name' => self::DEFAULT_NAMES[$template['value']] ?? $template['name'],
                 'fields' => [],
                 'front_view' => $template['value'],

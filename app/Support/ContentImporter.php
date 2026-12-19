@@ -5,7 +5,6 @@ namespace App\Support;
 use App\Models\CmsBlockPattern;
 use App\Models\CmsConfig;
 use App\Models\CmsCustomField;
-use App\Models\CmsCustomFieldGroup;
 use App\Models\CmsForm;
 use App\Models\CmsFormField;
 use App\Models\CmsLang;
@@ -349,11 +348,8 @@ class ContentImporter
             return;
         }
 
-        $groupId = CmsCustomFieldGroup::orderByDesc('default')->orderBy('id')->value('id')
-            ?? CmsCustomFieldGroup::create(['name' => 'Templates', 'layout' => 'front', 'default' => true, 'active' => true])->id;
-
         foreach ($schemas as $key => $schema) {
-            $model = CmsCustomField::firstOrNew(['group_id' => $groupId, 'name' => $schema['name'] ?? Str::headline((string) $key)]);
+            $model = CmsCustomField::firstOrNew(['name' => $schema['name'] ?? Str::headline((string) $key)]);
             $model->fill([
                 'fields' => $schema['fields'] ?? [],
                 'front_view' => $schema['template'] ?? null,

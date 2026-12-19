@@ -5,7 +5,6 @@ use App\Models\CmsLang;
 use App\Models\CmsPost;
 use App\Models\CmsRedirect;
 use App\Models\CmsCustomField;
-use App\Models\CmsCustomFieldGroup;
 use App\Models\CmsSite;
 use App\Models\User;
 use App\Support\Locales;
@@ -17,8 +16,7 @@ beforeEach(function (): void {
     $this->en = CmsLang::create(['name' => 'English', 'iso' => 'en', 'active' => 1]);
     $this->fr = CmsLang::create(['name' => 'Français', 'iso' => 'fr', 'active' => 1]);
 
-    $group = CmsCustomFieldGroup::create(['name' => 'Default', 'layout' => 'layout', 'default' => 1, 'active' => 1]);
-    $this->schema = CmsCustomField::create(['group_id' => $group->id, 'name' => 'Page', 'type' => 'PAGE', 'active' => 1, 'fields' => [], 'front_view' => 'front/templates/page']);
+    $this->schema = CmsCustomField::create(['name' => 'Page', 'type' => 'PAGE', 'active' => 1, 'fields' => [], 'front_view' => 'front/templates/page']);
 
     // A Spanish shop that is also in English
     $this->shop = CmsSite::create(['name' => 'Shop', 'domains' => ['shop.test'], 'theme' => 'velvet', 'lang_id' => $this->es->id, 'default' => true, 'active' => true]);

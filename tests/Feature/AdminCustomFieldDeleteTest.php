@@ -3,7 +3,6 @@
 use App\Models\CmsPage;
 use App\Models\CmsLang;
 use App\Models\CmsCustomField;
-use App\Models\CmsCustomFieldGroup;
 use App\Models\Profile;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -26,12 +25,6 @@ beforeEach(function (): void {
         'active' => 1,
     ]);
 
-    $this->group = CmsCustomFieldGroup::create([
-        'name' => 'Global Layout Group',
-        'active' => 1,
-        'layout' => 'front/layout',
-        'default' => 0,
-    ]);
 
     $this->lang = CmsLang::create([
         'name' => 'Spanish',
@@ -43,7 +36,6 @@ beforeEach(function (): void {
 it('allows deleting an unassigned schema', function (): void {
     $schema = CmsCustomField::create([
         'name' => 'Unassigned Schema',
-        'group_id' => $this->group->id,
         'fields' => [],
         'active' => 1,
     ]);
@@ -56,7 +48,6 @@ it('allows deleting an unassigned schema', function (): void {
 it('prevents deleting an assigned schema', function (): void {
     $schema = CmsCustomField::create([
         'name' => 'Assigned Schema',
-        'group_id' => $this->group->id,
         'fields' => [],
         'active' => 1,
     ]);

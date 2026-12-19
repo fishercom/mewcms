@@ -1,6 +1,5 @@
 <?php
 
-use App\Models\CmsCustomField;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\Schema;
 
@@ -29,8 +28,6 @@ return new class extends Migration
         if (Schema::hasTable('cms_article_term') && ! Schema::hasTable('cms_page_term')) {
             Schema::rename('cms_article_term', 'cms_page_term');
         }
-
-        CmsCustomField::ensureTemplateDefaults();
     }
 
     public function down(): void

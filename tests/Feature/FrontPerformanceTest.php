@@ -3,7 +3,6 @@
 use App\Models\CmsPage;
 use App\Models\CmsLang;
 use App\Models\CmsCustomField;
-use App\Models\CmsCustomFieldGroup;
 use App\Models\User;
 use App\Support\PublicSsrGateway;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -16,12 +15,6 @@ use Inertia\Testing\AssertableInertia as Assert;
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    $group = CmsCustomFieldGroup::create([
-        'name' => 'Default Group',
-        'layout' => 'layout',
-        'default' => 1,
-        'active' => 1,
-    ]);
 
     $this->lang = CmsLang::create([
         'name' => 'English',
@@ -30,7 +23,6 @@ beforeEach(function (): void {
     ]);
 
     $this->schema = CmsCustomField::create([
-        'group_id' => $group->id,
         'name' => 'Page Schema',
         'type' => 'PAGE',
         'active' => 1,
