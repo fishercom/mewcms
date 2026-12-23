@@ -3,7 +3,8 @@
 `php artisan cms:export [file] [--site=ID] [--without-leads] [--without-users]` writes one site to a `.zip`:
 
 - `export.json`: the data below.
-- `files/<path>`: every media file of the library (not in the trash), at the path it has on the `public` disk.
+- `files/<path>`: every media file of the library (not in the trash), at the path it has on the `public` disk, plus the files
+  the content points at (`/storage/...`) that are on that disk but not in the library, such as uploads of the old file manager.
 
 It is meant for moving a site to another installation or to MewCMS .NET, which imports it. Data is
 read from the tables as stored, without model events or scopes.
@@ -13,9 +14,12 @@ read from the tables as stored, without model events or scopes.
 The exporter reads the current schema. For a site running an older MewCMS:
 
 1. Load its database and its `storage/app/public` folder into an install of the current MewCMS.
-2. `php artisan migrate` brings the schema up to date (pages, custom fields, tags, multisite, media...).
-3. `php artisan media:import` adds the files of the old file manager to the media library, so they are exported.
-4. `php artisan cms:export`.
+2. `php artisan migrate` brings the schema up to date (pages, custom fields, tags, multisite, media...). Tried from the
+   September 2026 schema (`cms_articles`, `cms_schemas`, taxonomies).
+3. `php artisan cms:export`.
+
+Older MewCMS kept each language in a site of its own; `migrate` moves every page and post to its site's language, so export
+each of those sites.
 
 ## `export.json`
 
@@ -28,7 +32,7 @@ The exporter reads the current schema. For a site running an older MewCMS:
 | `languages` | Every language of the install: `iso` (lower case), `name`, `active`. |
 | `settings` | Layout and other settings by alias (`layout_copyright`, `layout_social_links`...): shared values, overridden by the site's own. JSON settings are decoded. |
 | `translations` | Theme texts changed in the admin: `locale`, `key`, `value`. |
-| `media` | `id`, `path`, `file` (path in the zip, `null` when the file was missing), `url`, `variants` (paths of the WebP versions), `filename`, `mime`, `size`, `width`, `height`, `title`, `alt`, `caption`, `created_at`. |
+| `media` | `id` (`null` for a file found only in the content), `path`, `file` (path in the zip, `null` when the file was missing), `url`, `variants` (paths of the WebP versions), `filename`, `mime`, `size`, `width`, `height`, `title`, `alt`, `caption`, `created_at`. |
 | `tags` | `id`, `name`, `slug`, `description`, `active`. |
 | `post_types` | `id`, `name`, `singular_name`, `slug`, `icon`, `description`, `default_custom_field_id`, `per_page`, `order`, `active`. |
 | `custom_fields` | Field groups: `id`, `name`, `type` (`HOME`, `PAGE` or null), `template` (`front/templates/<name>`), `fields`, `allowed_blocks`, `default_blocks`, `active`. |

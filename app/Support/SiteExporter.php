@@ -77,7 +77,7 @@ class SiteExporter
             $this->locales = DB::table('cms_langs')->pluck('iso', 'id')->map(fn ($iso) => strtolower((string) $iso))->all();
         }
 
-        return [
+        $data = [
             'format' => self::FORMAT,
             'version' => self::VERSION,
             'exported_at' => now()->toIso8601String(),
@@ -122,6 +122,37 @@ class SiteExporter
             ])->values(),
             'users' => $withUsers ? $this->users() : [],
         ];
+
+        $data['media'] = $this->withReferencedFiles($data);
+
+        return $data;
+    }
+
+    /**
+     * Files the content points at ("/storage/photos/1/foto.jpg") that are on the public disk but not in the media library, such as
+     * the uploads of the old file manager, are exported too, as media without an id.
+     */
+    private function withReferencedFiles(array $data): Collection
+    {
+        $media = $data['media'];
+        $known = $media->pluck('path')->flip();
+        $text = json_encode(array_intersect_key($data, array_flip(['site', 'settings', 'custom_fields', 'patterns', 'sliders', 'pages', 'posts', 'menus'])), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        preg_match_all('#/storage/([^\s"\'()<>?\#\\\\]+)#', (string) $text, $matches);
+        $disk = Storage::disk(MediaLibrary::DISK);
+        foreach (array_unique($matches[1]) as $path) {
+            $path = rawurldecode($path);
+            if ($known->has($path) || str_contains($path, '..') || ! $disk->exists($path)) {
+                continue;
+            }
+            $known[$path] = true;
+            $media->push([
+                'id' => null, 'disk' => MediaLibrary::DISK, 'path' => $path, 'file' => 'files/'.$path, 'url' => $disk->url($path), 'variants' => [],
+                'filename' => basename($path), 'mime' => $disk->mimeType($path) ?: null, 'size' => $disk->size($path), 'width' => null, 'height' => null,
+                'title' => null, 'alt' => null, 'caption' => null, 'created_at' => null,
+            ]);
+        }
+
+        return $media->values();
     }
 
     /** @return array<string, mixed> */

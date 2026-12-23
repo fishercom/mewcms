@@ -101,6 +101,19 @@ it('reports media whose file is missing and exports the rest', function (): void
         ->and($names)->toBe(['export.json']);
 });
 
+it('also exports files the content points at that are not in the media library', function (): void {
+    Storage::disk('public')->put('photos/1/foto.jpg', 'jpeg bytes');
+    CmsPage::create(['lang_id' => $this->site->lang_id, 'title' => 'Vieja', 'slug' => 'vieja', 'status' => 'published',
+        'content' => '<p><img src="http://localhost/storage/photos/1/foto.jpg"><img src="/storage/photos/1/no-existe.jpg"></p>']);
+
+    $this->artisan('cms:export', ['file' => $this->file])->assertSuccessful();
+    [$data, $names] = readExport($this->file);
+
+    expect($names)->toContain('files/photos/1/foto.jpg')
+        ->and($data['media'])->toHaveCount(1)
+        ->and($data['media'][0])->toMatchArray(['id' => null, 'path' => 'photos/1/foto.jpg', 'file' => 'files/photos/1/foto.jpg']);
+});
+
 it('writes the same data the exporter returns', function (): void {
     $data = (new SiteExporter($this->site))->data();
 

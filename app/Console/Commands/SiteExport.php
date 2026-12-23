@@ -8,8 +8,8 @@ use Illuminate\Console\Command;
 
 /**
  * Write a site's content and media to a .zip, to move it to another installation or to
- * MewCMS .NET. Sites on an older MewCMS: update the code, run `php artisan migrate` and
- * `php artisan media:import` (files of the old file manager) first, then export.
+ * MewCMS .NET. Sites on an older MewCMS: update the code and run `php artisan migrate`
+ * first, then export.
  */
 class SiteExport extends Command
 {
