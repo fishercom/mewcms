@@ -74,6 +74,9 @@ export default function Password() {
                         title={t('Update password')}
                         description={t('Ensure your account is using a long, random password to stay secure')}
                     />
+                    <p className="text-muted-foreground -mt-3 text-sm">
+                        {t('Al guardar una contraseña nueva se cierran tus sesiones en otros dispositivos.')}
+                    </p>
 
                     <form onSubmit={updatePasswordHandler} className="space-y-6">
                         <div className="grid gap-2">
