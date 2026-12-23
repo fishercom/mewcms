@@ -1399,5 +1399,15 @@
     "Desactivar verificación en dos pasos": "Desactivar verificación en dos pasos",
     "¿Desactivar la verificación en dos pasos?": "¿Desactivar la verificación en dos pasos?",
     "Úsalo si perdió su teléfono y sus códigos de respaldo. Podrá entrar solo con su contraseña y volver a activarla.": "Úsalo si perdió su teléfono y sus códigos de respaldo. Podrá entrar solo con su contraseña y volver a activarla.",
-    "Verificación en dos pasos desactivada para este usuario.": "Verificación en dos pasos desactivada para este usuario."
+    "Verificación en dos pasos desactivada para este usuario.": "Verificación en dos pasos desactivada para este usuario.",
+    "Tu perfil exige la verificación en dos pasos. Actívala para seguir usando el panel.": "Tu perfil exige la verificación en dos pasos. Actívala para seguir usando el panel.",
+    "Tu contraseña caducó. Elige una nueva para seguir usando el panel.": "Tu contraseña caducó. Elige una nueva para seguir usando el panel.",
+    "Tu perfil exige la verificación en dos pasos.": "Tu perfil exige la verificación en dos pasos.",
+    "Tu perfil exige la verificación en dos pasos, así que no se puede desactivar.": "Tu perfil exige la verificación en dos pasos, así que no se puede desactivar.",
+    "Tu perfil pide cambiarla cada :days días.": "Tu perfil pide cambiarla cada :days días.",
+    "Seguridad al iniciar sesión": "Seguridad al iniciar sesión",
+    "Exigir verificación en dos pasos": "Exigir verificación en dos pasos",
+    "La contraseña caduca cada": "La contraseña caduca cada",
+    "días": "días",
+    "Quien no cumpla estas reglas solo podrá entrar a Seguridad o Contraseña hasta resolverlo. Deja los días vacíos para que no caduque.": "Quien no cumpla estas reglas solo podrá entrar a Seguridad o Contraseña hasta resolverlo. Deja los días vacíos para que no caduque."
 }

@@ -58,7 +58,12 @@ class LoginRequest extends FormRequest
         }
 
         RateLimiter::clear($this->throttleKey());
+        // A stronger hash of the same password is not a new password: keep its age
+        $changedAt = $user->password_changed_at;
         $guard->getProvider()->rehashPasswordIfRequired($user, $credentials);
+        if ($user->isDirty('password_changed_at') || $user->password_changed_at != $changedAt) {
+            $user->forceFill(['password_changed_at' => $changedAt])->saveQuietly();
+        }
 
         // The password was right; the code from the app comes next, before signing in
         if ($user->hasTwoFactorEnabled()) {

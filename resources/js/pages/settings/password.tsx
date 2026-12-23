@@ -4,7 +4,7 @@ import SettingsLayout from '@/layouts/settings/layout';
 import { generateBreadcrumb } from '@/lib/breadcrumbs';
 import { type BreadcrumbItem } from '@/types';
 import { Transition } from '@headlessui/react';
-import { Head } from '@inertiajs/react';
+import { Head, usePage } from '@inertiajs/react';
 import { FormEventHandler, useRef, useState } from 'react';
 
 import HeadingSmall from '@/components/heading-small';
@@ -17,6 +17,7 @@ import { updatePassword } from '@/services/auth';
 const breadcrumbs: BreadcrumbItem[] = generateBreadcrumb(t('Password settings'), '', route('password.edit'));
 
 export default function Password() {
+    const { expired, maxAgeDays } = usePage<{ expired?: boolean; maxAgeDays?: number | null }>().props;
     const passwordInput = useRef<HTMLInputElement>(null);
     const currentPasswordInput = useRef<HTMLInputElement>(null);
 
@@ -76,7 +77,14 @@ export default function Password() {
                     />
                     <p className="text-muted-foreground -mt-3 text-sm">
                         {t('Al guardar una contraseña nueva se cierran tus sesiones en otros dispositivos.')}
+                        {maxAgeDays ? ' ' + t('Tu perfil pide cambiarla cada :days días.', { days: maxAgeDays }) : ''}
                     </p>
+
+                    {expired && (
+                        <p className="border-warning/40 bg-warning/10 rounded-lg border p-4 text-sm">
+                            {t('Tu contraseña caducó. Elige una nueva para seguir usando el panel.')}
+                        </p>
+                    )}
 
                     <form onSubmit={updatePasswordHandler} className="space-y-6">
                         <div className="grid gap-2">

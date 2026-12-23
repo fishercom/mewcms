@@ -17,6 +17,8 @@ export default function Create() {
         active: true,
         sa: false,
         all_sites: true,
+        require_two_factor: false,
+        password_max_age_days: null,
         permissions: [],
         site_ids: [],
     };

@@ -16,6 +16,8 @@ export default function Edit() {
         active: item.active ?? false,
         sa: item.sa ?? false,
         all_sites: item.all_sites ?? true,
+        require_two_factor: item.require_two_factor ?? false,
+        password_max_age_days: item.password_max_age_days ?? null,
         permissions: item.permissions ?? [],
         site_ids: item.site_ids ?? [],
     });

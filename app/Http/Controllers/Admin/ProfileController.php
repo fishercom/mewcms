@@ -135,11 +135,16 @@ class ProfileController extends Controller
             'active' => 'nullable|boolean',
             'sa' => 'nullable|boolean',
             'all_sites' => 'nullable|boolean',
+            'require_two_factor' => 'nullable|boolean',
+            'password_max_age_days' => 'nullable|integer|min:1|max:3650',
             'permissions' => 'nullable|array',
             'permissions.*' => 'integer|exists:adm_events,id',
             'site_ids' => 'nullable|array',
             'site_ids.*' => 'integer|exists:cms_sites,id',
         ]);
+
+        $data['require_two_factor'] = (bool) ($data['require_two_factor'] ?? false);
+        $data['password_max_age_days'] ??= null;
 
         // Only super administrators may grant (or take away) super admin access
         if ($request->user()->isSuperAdmin()) {

@@ -1399,5 +1399,15 @@
     "Desactivar verificación en dos pasos": "Turn off two-step verification",
     "¿Desactivar la verificación en dos pasos?": "Turn off two-step verification?",
     "Úsalo si perdió su teléfono y sus códigos de respaldo. Podrá entrar solo con su contraseña y volver a activarla.": "Use this if they lost their phone and backup codes. They can sign in with their password alone and turn it on again.",
-    "Verificación en dos pasos desactivada para este usuario.": "Two-step verification turned off for this user."
+    "Verificación en dos pasos desactivada para este usuario.": "Two-step verification turned off for this user.",
+    "Tu perfil exige la verificación en dos pasos. Actívala para seguir usando el panel.": "Your profile requires two-step verification. Turn it on to keep using the panel.",
+    "Tu contraseña caducó. Elige una nueva para seguir usando el panel.": "Your password has expired. Choose a new one to keep using the panel.",
+    "Tu perfil exige la verificación en dos pasos.": "Your profile requires two-step verification.",
+    "Tu perfil exige la verificación en dos pasos, así que no se puede desactivar.": "Your profile requires two-step verification, so it can't be turned off.",
+    "Tu perfil pide cambiarla cada :days días.": "Your profile asks you to change it every :days days.",
+    "Seguridad al iniciar sesión": "Sign-in security",
+    "Exigir verificación en dos pasos": "Require two-step verification",
+    "La contraseña caduca cada": "Password expires every",
+    "días": "days",
+    "Quien no cumpla estas reglas solo podrá entrar a Seguridad o Contraseña hasta resolverlo. Deja los días vacíos para que no caduque.": "Users who don't meet these rules can only open Security or Password until they do. Leave the days empty so it never expires."
 }

@@ -35,6 +35,7 @@ class User extends Authenticatable
         'two_factor_secret' => 'encrypted',
         'two_factor_recovery_codes' => 'array',
         'two_factor_confirmed_at' => 'datetime',
+        'password_changed_at' => 'datetime',
     ];
 
     /**
@@ -52,6 +53,39 @@ class User extends Authenticatable
     public function hasTwoFactorEnabled(): bool
     {
         return $this->two_factor_confirmed_at !== null && filled($this->two_factor_secret);
+    }
+
+    /**
+     * The user's profile asks for two-step verification and they have not turned it on yet.
+     */
+    public function mustSetUpTwoFactor(): bool
+    {
+        return (bool) $this->profile?->require_two_factor && ! $this->hasTwoFactorEnabled();
+    }
+
+    /**
+     * The user's profile limits how long a password lasts and theirs is older than that.
+     */
+    public function passwordExpired(): bool
+    {
+        $days = $this->profile?->password_max_age_days;
+        if (! $days) {
+            return false;
+        }
+
+        $changedAt = $this->password_changed_at ?? $this->created_at;
+
+        return $changedAt === null || $changedAt->lte(now()->subDays($days));
+    }
+
+    protected static function booted(): void
+    {
+        // Remember when the password was set, for profiles whose passwords expire
+        static::saving(function (self $user): void {
+            if ($user->isDirty('password') && ! $user->isDirty('password_changed_at')) {
+                $user->password_changed_at = now();
+            }
+        });
     }
 
     public function profile()

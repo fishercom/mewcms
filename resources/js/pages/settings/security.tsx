@@ -35,6 +35,7 @@ interface LoginItem {
 
 interface TwoFactorState {
     enabled: boolean;
+    required: boolean;
     confirmedAt: string | null;
     recoveryCodesLeft: number;
     recoveryCodes: string[] | null;
@@ -192,6 +193,12 @@ function TwoFactorSection({ state }: { state: TwoFactorState }) {
                 )}
             />
 
+            {state.required && !state.enabled && (
+                <p className="border-warning/40 bg-warning/10 rounded-lg border p-4 text-sm">
+                    {t('Tu perfil exige la verificación en dos pasos. Actívala para seguir usando el panel.')}
+                </p>
+            )}
+
             {state.recoveryCodes && <RecoveryCodes codes={state.recoveryCodes} />}
 
             {state.enabled ? (
@@ -201,6 +208,11 @@ function TwoFactorSection({ state }: { state: TwoFactorState }) {
                         <span className="font-medium">{t('Activada')}</span>
                         {state.confirmedAt && <span className="text-muted-foreground">· {t('desde :when', { when: when(state.confirmedAt) })}</span>}
                     </p>
+                    {state.required && (
+                        <p className="text-muted-foreground text-sm">
+                            {t('Tu perfil exige la verificación en dos pasos, así que no se puede desactivar.')}
+                        </p>
+                    )}
                     <p className={state.recoveryCodesLeft <= 2 ? 'text-warning text-sm' : 'text-muted-foreground text-sm'}>
                         {t('Te quedan :count códigos de respaldo.', { count: state.recoveryCodesLeft })}
                     </p>
@@ -213,15 +225,17 @@ function TwoFactorSection({ state }: { state: TwoFactorState }) {
                             method="post"
                             url={route('two-factor.recovery-codes')}
                         />
-                        <PasswordDialog
-                            trigger={<Button variant="destructive">{t('Desactivar')}</Button>}
-                            title={t('Desactivar la verificación en dos pasos')}
-                            description={t('Tu cuenta volverá a quedar protegida solo con la contraseña. Escribe tu contraseña para confirmar.')}
-                            confirmLabel={t('Desactivar')}
-                            destructive
-                            method="delete"
-                            url={route('two-factor.disable')}
-                        />
+                        {!state.required && (
+                            <PasswordDialog
+                                trigger={<Button variant="destructive">{t('Desactivar')}</Button>}
+                                title={t('Desactivar la verificación en dos pasos')}
+                                description={t('Tu cuenta volverá a quedar protegida solo con la contraseña. Escribe tu contraseña para confirmar.')}
+                                confirmLabel={t('Desactivar')}
+                                destructive
+                                method="delete"
+                                url={route('two-factor.disable')}
+                            />
+                        )}
                     </div>
                 </div>
             ) : state.setup ? (
