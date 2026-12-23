@@ -16,6 +16,8 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
             $table->boolean('successful');
+            // Why a failed attempt failed: "password" or "two_factor" (right password, wrong code)
+            $table->string('failure', 20)->nullable();
             $table->string('ip_address', 45)->nullable();
             $table->string('user_agent', 512)->nullable();
             $table->timestamp('created_at')->nullable();

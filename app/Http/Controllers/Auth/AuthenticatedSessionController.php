@@ -30,7 +30,10 @@ class AuthenticatedSessionController extends Controller
      */
     public function store(LoginRequest $request): RedirectResponse
     {
-        $request->authenticate();
+        $pending = $request->authenticate();
+        if ($pending) {
+            return TwoFactorChallengeController::begin($request, $pending, $request->boolean('remember'));
+        }
 
         $request->session()->regenerate();
 

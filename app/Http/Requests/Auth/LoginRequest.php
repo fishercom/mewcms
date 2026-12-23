@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Models\User;
+use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -38,11 +40,16 @@ class LoginRequest extends FormRequest
      *
      * @throws ValidationException
      */
-    public function authenticate(): void
+    public function authenticate(): ?User
     {
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+        $guard = Auth::guard('web');
+        $credentials = $this->only('email', 'password');
+        $user = $guard->getProvider()->retrieveByCredentials(['email' => $credentials['email']]);
+
+        if (! $user instanceof User || ! $guard->getProvider()->validateCredentials($user, $credentials)) {
+            event(new Failed('web', $user, $credentials));
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
@@ -51,13 +58,18 @@ class LoginRequest extends FormRequest
         }
 
         RateLimiter::clear($this->throttleKey());
+        $guard->getProvider()->rehashPasswordIfRequired($user, $credentials);
+
+        // The password was right; the code from the app comes next, before signing in
+        if ($user->hasTwoFactorEnabled()) {
+            return $user;
+        }
+
+        $guard->login($user, $this->boolean('remember'));
+
+        return null;
     }
 
-    /**
-     * Ensure the login request is not rate limited.
-     *
-     * @throws ValidationException
-     */
     public function ensureIsNotRateLimited(): void
     {
         if (! RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {

@@ -11,6 +11,7 @@ export interface User {
     active?: boolean;
     default?: boolean;
     remember_token?: string;
+    two_factor_confirmed_at?: string | null;
     created_at: string;
     updated_at: string;
     avatar?: string;
