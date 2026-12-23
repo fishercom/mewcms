@@ -11,7 +11,8 @@ import { Check, Edit, Plus, Search, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 export default function Index() {
-    const { items } = usePage<{ items: Pagination<User> }>().props;
+    const { items, auth } = usePage<{ items: Pagination<User>; auth: { user?: { id: number } | null } }>().props;
+    const meId = auth?.user?.id;
     const [query, setQuery] = useState({ s: '' });
 
     useEffect(() => {
@@ -88,6 +89,7 @@ export default function Index() {
                                     <tr key={item.id} className="border-b">
                                         <th scope="row" className="text-foreground px-4 py-3 font-medium whitespace-nowrap">
                                             {item.name}
+                                            {item.id === meId && <span className="text-muted-foreground ml-2 text-xs font-normal">({t('tú')})</span>}
                                         </th>
                                         <td className="px-4 py-3">{item.active ? <Check /> : <></>}</td>
                                         <td className="px-4 py-3">{format(item.created_at, 'dd/MM/yyyy HH:mm')}</td>
@@ -108,6 +110,8 @@ export default function Index() {
                                                 size="sm"
                                                 className="text-destructive hover:bg-destructive/10 hover:text-destructive flex h-8 items-center gap-1 px-2.5"
                                                 onClick={() => deleteUserHandler(item.id)}
+                                                disabled={item.id === meId}
+                                                title={item.id === meId ? t('No puedes eliminar tu propia cuenta.') : undefined}
                                             >
                                                 <Trash2 className="h-3.5 w-3.5" />
                                                 <span>{t('Eliminar')}</span>
