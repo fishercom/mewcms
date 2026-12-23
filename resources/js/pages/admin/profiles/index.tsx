@@ -1,3 +1,4 @@
+import { Badge } from '@/components/ui/badge';
 import { useEffect, useState } from 'react';
 
 import { deleteProfile, getProfiles } from '@/services/profiles';
@@ -76,6 +77,9 @@ export default function Index() {
                                     {t('Active')}
                                 </th>
                                 <th scope="col" className="px-4 py-3">
+                                    {t('Acceso')}
+                                </th>
+                                <th scope="col" className="px-4 py-3">
                                     {t('Created Date')}
                                 </th>
                                 <th scope="col" className="px-4 py-3">
@@ -92,6 +96,17 @@ export default function Index() {
                                             {item.name}
                                         </th>
                                         <td className="px-4 py-3">{item.active ? <Check /> : <></>}</td>
+                                        <td className="px-4 py-3">
+                                            {item.sa ? (
+                                                <Badge>{t('Superadministrador')}</Badge>
+                                            ) : item.all_sites === false ? (
+                                                <Badge variant="outline">
+                                                    {item.sites_count === 1 ? t('1 sitio') : t(':count sitios', { count: item.sites_count ?? 0 })}
+                                                </Badge>
+                                            ) : (
+                                                <Badge variant="secondary">{t('Todos los sitios')}</Badge>
+                                            )}
+                                        </td>
                                         <td className="px-4 py-3">{format(item.created_at, 'dd/MM/yyyy HH:mm')}</td>
                                         <td className="px-4 py-3">{format(item.updated_at, 'dd/MM/yyyy HH:mm')}</td>
                                         <td className="flex items-center justify-end gap-2 px-4 py-3">

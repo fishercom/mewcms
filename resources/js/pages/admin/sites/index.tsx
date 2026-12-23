@@ -13,7 +13,12 @@ import { format } from 'date-fns';
 import { AlertTriangle, Edit, ExternalLink, LogIn, Palette, Plus, Search, Trash2 } from 'lucide-react';
 
 export default function Index() {
-    const { items, themes, site } = usePage<{ items: Pagination<CmsSite>; themes: Record<string, CmsTheme>; site: { id: number } | null }>().props;
+    const { items, themes, site, can_create } = usePage<{
+        items: Pagination<CmsSite>;
+        themes: Record<string, CmsTheme>;
+        site: { id: number } | null;
+        can_create?: boolean;
+    }>().props;
     const [query, setQuery] = useState({ s: '' });
 
     useEffect(() => {
@@ -60,13 +65,15 @@ export default function Index() {
                             <Palette className="h-4 w-4" />
                             <span>{t('Temas')}</span>
                         </Link>
-                        <Link
-                            href={route('sites.create')}
-                            className="bg-primary text-primary-foreground hover:bg-primary/90 flex items-center justify-center gap-1.5 rounded-md px-4 py-2 text-sm font-medium transition-colors"
-                        >
-                            <Plus className="h-4 w-4" />
-                            <span>{t('Agregar sitio')}</span>
-                        </Link>
+                        {can_create !== false && (
+                            <Link
+                                href={route('sites.create')}
+                                className="bg-primary text-primary-foreground hover:bg-primary/90 flex items-center justify-center gap-1.5 rounded-md px-4 py-2 text-sm font-medium transition-colors"
+                            >
+                                <Plus className="h-4 w-4" />
+                                <span>{t('Agregar sitio')}</span>
+                            </Link>
+                        )}
                     </div>
                 </div>
                 <div className="overflow-x-auto">

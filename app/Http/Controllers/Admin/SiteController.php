@@ -30,7 +30,10 @@ class SiteController extends Controller
     {
         $s = $request->get('s');
 
+        $allowed = $request->user()->allowedSiteIds();
+
         $items = CmsSite::select()
+            ->when($allowed !== null, fn ($query) => $query->whereIn('id', $allowed))
             ->where(function ($query) use ($s): void {
                 if (! empty($s)) {
                     $query->where('name', 'LIKE', '%'.str_replace(' ', '%', $s).'%');
@@ -46,17 +49,22 @@ class SiteController extends Controller
 
         return Inertia::render('admin/sites/index', [
             'items' => $items,
+            // A profile limited to some sites can't create sites: it could not see them
+            'can_create' => $allowed === null,
             'themes' => Themes::all(),
         ]);
     }
 
-    public function create(): Response
+    public function create(Request $request): Response
     {
+        $this->authorizeNewSite($request);
+
         return Inertia::render('admin/sites/create', $this->formOptions());
     }
 
     public function store(Request $request): Redirector|RedirectResponse
     {
+        $this->authorizeNewSite($request);
         $data = $this->validatedData($request);
         $site = new CmsSite(Arr::except($data, 'lang_ids'));
         $site->save();
@@ -70,7 +78,7 @@ class SiteController extends Controller
      */
     public function edit($id, Request $request): Response
     {
-        $item = CmsSite::findOrFail($id);
+        $item = $this->findAllowed($id, $request);
         $item->setAttribute('lang_ids', $item->langs()->pluck('cms_langs.id')->all());
 
         return Inertia::render('admin/sites/edit', [
@@ -84,7 +92,7 @@ class SiteController extends Controller
      */
     public function update($id, Request $request): RedirectResponse
     {
-        $item = CmsSite::findOrFail($id);
+        $item = $this->findAllowed($id, $request);
         $data = $this->validatedData($request, $item->id);
         $item->fill(Arr::except($data, 'lang_ids'));
         $item->save();
@@ -104,7 +112,7 @@ class SiteController extends Controller
      */
     public function destroy($id, Request $request): RedirectResponse
     {
-        $item = CmsSite::findOrFail($id);
+        $item = $this->findAllowed($id, $request);
 
         // Deleting a site would orphan its pages, posts and menus: they must go first
         if ($item->hasContent()) {
@@ -120,6 +128,22 @@ class SiteController extends Controller
         }
 
         return redirect('admin/sites')->with('success', __('Sitio eliminado.'));
+    }
+
+    /**
+     * A site the user's profile may work on. Other sites look like sites that don't exist.
+     */
+    protected function findAllowed(mixed $id, Request $request): CmsSite
+    {
+        $site = CmsSite::findOrFail($id);
+        abort_unless($request->user()->canUseSite($site->id), 404);
+
+        return $site;
+    }
+
+    protected function authorizeNewSite(Request $request): void
+    {
+        abort_unless($request->user()->allowedSiteIds() === null, 403, __('Tu perfil solo puede trabajar en algunos sitios y no puede crear sitios nuevos.'));
     }
 
     /**
@@ -172,7 +196,7 @@ class SiteController extends Controller
      */
     public function switch($id, Request $request): RedirectResponse
     {
-        $site = CmsSite::findOrFail($id);
+        $site = $this->findAllowed($id, $request);
         $request->session()->put(Sites::SESSION_KEY, $site->id);
 
         return redirect()->to($this->afterSwitchUrl())

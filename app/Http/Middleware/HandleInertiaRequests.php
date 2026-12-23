@@ -119,7 +119,9 @@ class HandleInertiaRequests extends Middleware
             'texts' => fn (): array => $this->isPublic($request) ? ThemeTexts::forCurrentSite() : [],
             // Sites the admin can switch between (see the site switcher)
             'sites' => fn (): array => $request->user()?->canAccessAdmin()
-                ? Sites::all()->map(fn ($site): array => $site->only(['id', 'name', 'active']))->values()->all()
+                ? Sites::all()
+                    ->filter(fn ($site): bool => $request->user()->canUseSite($site->id))
+                    ->map(fn ($site): array => $site->only(['id', 'name', 'active']))->values()->all()
                 : [],
             'menus' => fn (): array => FrontCache::menus(),
             'layout_settings' => fn (): array => FrontCache::layoutSettings(),
