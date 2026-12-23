@@ -29,6 +29,8 @@ class SiteLanguageController extends Controller
 {
     public function show(CmsSite $site, int $lang, Request $request, LanguagePreparer $preparer, AiManager $ai): Response|RedirectResponse
     {
+        abort_unless($request->user()->canUseSite($site->id), 404);
+
         // The work happens on the site the admin is in: switch to it first
         if ($site->id !== Sites::currentId()) {
             $request->session()->put(Sites::SESSION_KEY, $site->id);

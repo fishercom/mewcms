@@ -1341,5 +1341,22 @@
     "Dispositivo desconocido": "Dispositivo desconocido",
     ":browser en :platform": ":browser en :platform",
     "Al guardar una contraseña nueva se cierran tus sesiones en otros dispositivos.": "Al guardar una contraseña nueva se cierran tus sesiones en otros dispositivos.",
-    "Las sesiones solo se pueden ver y cerrar cuando se guardan en la base de datos (SESSION_DRIVER=database).": "Las sesiones solo se pueden ver y cerrar cuando se guardan en la base de datos (SESSION_DRIVER=database)."
+    "Las sesiones solo se pueden ver y cerrar cuando se guardan en la base de datos (SESSION_DRIVER=database).": "Las sesiones solo se pueden ver y cerrar cuando se guardan en la base de datos (SESSION_DRIVER=database).",
+    "Perfil activo": "Perfil activo",
+    "Superadministrador (puede hacer todo)": "Superadministrador (puede hacer todo)",
+    "Un superadministrador puede entrar a todos los módulos y todos los sitios, y gestionar a otros superadministradores.": "Un superadministrador puede entrar a todos los módulos y todos los sitios, y gestionar a otros superadministradores.",
+    "Módulo": "Módulo",
+    "Sin acceso": "Sin acceso",
+    "Administrar": "Administrar",
+    "Aplicar a todos los módulos": "Aplicar a todos los módulos",
+    "«Ver» permite consultar el módulo; «Administrar» además permite crear, editar y eliminar.": "«Ver» permite consultar el módulo; «Administrar» además permite crear, editar y eliminar.",
+    "Sitios permitidos": "Sitios permitidos",
+    "Todos los sitios (también los que se creen después)": "Todos los sitios (también los que se creen después)",
+    "Todos los sitios": "Todos los sitios",
+    "Superadministrador": "Superadministrador",
+    "1 sitio": "1 sitio",
+    ":count sitios": ":count sitios",
+    "Elige al menos un sitio, o permite todos.": "Elige al menos un sitio, o permite todos.",
+    "Tu perfil no tiene sitios asignados.": "Tu perfil no tiene sitios asignados.",
+    "Tu perfil solo puede trabajar en algunos sitios y no puede crear sitios nuevos.": "Tu perfil solo puede trabajar en algunos sitios y no puede crear sitios nuevos."
 }

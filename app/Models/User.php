@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\LogsAdminActivity;
+use App\Support\Sites;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -128,6 +129,35 @@ class User extends Authenticatable
         }
 
         return $this->adminPermissionCache = array_map(fn (array $actions): array => array_values(array_unique($actions)), $permissions);
+    }
+
+    /**
+     * @var array{0: list<int>|null}|null
+     */
+    protected ?array $allowedSitesCache = null;
+
+    /**
+     * The ids of the sites the user may work on in the admin, or null for every site.
+     * With no sites configured nothing is limited.
+     *
+     * @return list<int>|null
+     */
+    public function allowedSiteIds(): ?array
+    {
+        if ($this->allowedSitesCache !== null) {
+            return $this->allowedSitesCache[0];
+        }
+
+        $ids = Sites::all()->isEmpty() ? null : $this->profile?->allowedSiteIds();
+
+        return ($this->allowedSitesCache = [$ids])[0];
+    }
+
+    public function canUseSite(int $siteId): bool
+    {
+        $allowed = $this->allowedSiteIds();
+
+        return $allowed === null || in_array($siteId, $allowed, true);
     }
 
     public function adminActivityModule(): string

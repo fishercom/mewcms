@@ -1341,5 +1341,22 @@
     "Dispositivo desconocido": "Unknown device",
     ":browser en :platform": ":browser on :platform",
     "Al guardar una contraseña nueva se cierran tus sesiones en otros dispositivos.": "Saving a new password signs you out of your other devices.",
-    "Las sesiones solo se pueden ver y cerrar cuando se guardan en la base de datos (SESSION_DRIVER=database).": "Sessions can only be listed and closed when they are stored in the database (SESSION_DRIVER=database)."
+    "Las sesiones solo se pueden ver y cerrar cuando se guardan en la base de datos (SESSION_DRIVER=database).": "Sessions can only be listed and closed when they are stored in the database (SESSION_DRIVER=database).",
+    "Perfil activo": "Active profile",
+    "Superadministrador (puede hacer todo)": "Super administrator (can do everything)",
+    "Un superadministrador puede entrar a todos los módulos y todos los sitios, y gestionar a otros superadministradores.": "A super administrator can open every module and every site, and manage other super administrators.",
+    "Módulo": "Module",
+    "Sin acceso": "No access",
+    "Administrar": "Manage",
+    "Aplicar a todos los módulos": "Apply to every module",
+    "«Ver» permite consultar el módulo; «Administrar» además permite crear, editar y eliminar.": "“View” lets the profile browse the module; “Manage” also lets it create, edit and delete.",
+    "Sitios permitidos": "Allowed sites",
+    "Todos los sitios (también los que se creen después)": "All sites (also the ones created later)",
+    "Todos los sitios": "All sites",
+    "Superadministrador": "Super administrator",
+    "1 sitio": "1 site",
+    ":count sitios": ":count sites",
+    "Elige al menos un sitio, o permite todos.": "Choose at least one site, or allow all of them.",
+    "Tu perfil no tiene sitios asignados.": "Your profile has no sites assigned.",
+    "Tu perfil solo puede trabajar en algunos sitios y no puede crear sitios nuevos.": "Your profile can only work on some sites and cannot create new sites."
 }
