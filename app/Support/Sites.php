@@ -113,9 +113,21 @@ class Sites
     public static function resolve(Request $request): ?CmsSite
     {
         if (self::isAdminRequest($request) && $request->hasSession()) {
+            $allowed = $request->user()?->allowedSiteIds();
             $chosen = self::find((int) $request->session()->get(self::SESSION_KEY));
-            if ($chosen) {
+            if ($chosen && ($allowed === null || in_array($chosen->id, $allowed, true))) {
                 return $chosen;
+            }
+
+            // A profile limited to some sites works on the first of them (the default site first)
+            if ($allowed !== null) {
+                $sites = self::all()->whereIn('id', $allowed);
+                $site = $sites->first(fn (CmsSite $site): bool => (bool) $site->default)
+                    ?? $sites->firstWhere('active', true)
+                    ?? $sites->first();
+                abort_unless($site, 403, __('Tu perfil no tiene sitios asignados.'));
+
+                return $site;
             }
         }
 
