@@ -3,8 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AdmAction;
 use App\Models\Profile;
 use App\Models\User;
+use App\Support\AdminActivity;
+use App\Support\TwoFactor;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Redirector;
@@ -92,6 +95,20 @@ class UserController extends Controller
         $item->delete();
 
         return redirect('admin/users')->with('success', __('Usuario eliminado.'));
+    }
+
+    /**
+     * Turn off a user's two-step verification, for someone who lost their phone and
+     * their backup codes. They sign in with the password alone and can turn it on again.
+     */
+    public function resetTwoFactor($id, Request $request, TwoFactor $twoFactor): RedirectResponse
+    {
+        $item = User::findOrFail($id);
+        $this->authorizeSuperAdminChange($request, $item);
+        $twoFactor->disable($item);
+        AdminActivity::record('users', AdmAction::MANAGE, 'Verificación en dos pasos desactivada', $item->email);
+
+        return back()->with('success', __('Verificación en dos pasos desactivada para este usuario.'));
     }
 
     /**

@@ -54,6 +54,7 @@ Route::middleware(['auth', 'admin.permission'])->prefix('admin')->group(function
     Route::get('custom-fields/{custom_field}/children', [CustomFieldController::class, 'children'])->name('custom-fields.children');
 
     Route::resource('profiles', ProfileController::class);
+    Route::delete('users/{user}/two-factor', [UserController::class, 'resetTwoFactor'])->name('users.two-factor');
     Route::resource('users', UserController::class);
     Route::resource('langs', LangController::class);
     Route::resource('logs', LogController::class)->only(['index']);

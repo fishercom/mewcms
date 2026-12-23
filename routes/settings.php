@@ -4,6 +4,7 @@ use App\Http\Controllers\Settings\BrandController;
 use App\Http\Controllers\Settings\PasswordController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
+use App\Http\Controllers\Settings\TwoFactorController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -21,6 +22,14 @@ Route::middleware('auth')->group(function (): void {
     Route::delete('settings/security/sessions', [SecurityController::class, 'destroyOtherSessions'])
         ->middleware('throttle:6,1')
         ->name('security.sessions.destroy');
+
+    Route::middleware('throttle:6,1')->group(function (): void {
+        Route::post('settings/security/two-factor', [TwoFactorController::class, 'enable'])->name('two-factor.enable');
+        Route::post('settings/security/two-factor/confirm', [TwoFactorController::class, 'confirm'])->name('two-factor.confirm');
+        Route::delete('settings/security/two-factor/setup', [TwoFactorController::class, 'cancel'])->name('two-factor.cancel');
+        Route::post('settings/security/two-factor/recovery-codes', [TwoFactorController::class, 'regenerateRecoveryCodes'])->name('two-factor.recovery-codes');
+        Route::delete('settings/security/two-factor', [TwoFactorController::class, 'disable'])->name('two-factor.disable');
+    });
 
     Route::get('settings/appearance', fn () => Inertia::render('settings/appearance'))->name('appearance');
 

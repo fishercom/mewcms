@@ -116,6 +116,40 @@ export default function ProfileFormFields({ data, setData, errors, processing, m
                 )}
             </div>
 
+            <div className="grid gap-3">
+                <h3 className="text-sm font-medium">{t('Seguridad al iniciar sesión')}</h3>
+                <div className="flex items-center gap-2">
+                    <Checkbox
+                        id="require_two_factor"
+                        checked={Boolean(data.require_two_factor)}
+                        onCheckedChange={(v) => setData({ ...data, require_two_factor: v === true })}
+                        disabled={processing}
+                    />
+                    <Label htmlFor="require_two_factor">{t('Exigir verificación en dos pasos')}</Label>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                    <Label htmlFor="password_max_age_days">{t('La contraseña caduca cada')}</Label>
+                    <Input
+                        id="password_max_age_days"
+                        type="number"
+                        min={1}
+                        max={3650}
+                        className="w-24"
+                        placeholder="—"
+                        value={data.password_max_age_days ?? ''}
+                        onChange={(e) => setData({ ...data, password_max_age_days: e.target.value === '' ? null : Number(e.target.value) })}
+                        disabled={processing}
+                    />
+                    <span className="text-sm">{t('días')}</span>
+                </div>
+                <p className="text-muted-foreground text-xs">
+                    {t(
+                        'Quien no cumpla estas reglas solo podrá entrar a Seguridad o Contraseña hasta resolverlo. Deja los días vacíos para que no caduque.',
+                    )}
+                </p>
+                <InputError message={errors.require_two_factor || errors.password_max_age_days} />
+            </div>
+
             {data.sa ? (
                 <div className="border-border bg-muted/40 text-muted-foreground flex items-start gap-3 rounded-md border p-4 text-sm">
                     <ShieldCheck className="text-primary mt-0.5 h-5 w-5 shrink-0" />

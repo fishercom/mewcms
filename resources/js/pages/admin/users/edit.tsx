@@ -1,6 +1,8 @@
+import { confirmDialog } from '@/components/confirm-dialog';
 import FormLayout from '@/layouts/module/Form';
 import ModuleLayout from '@/layouts/module/layout';
-import { Link, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
+import { ShieldCheck } from 'lucide-react';
 import { FormEventHandler, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -43,11 +45,35 @@ export default function Edit() {
         });
     };
 
+    const resetTwoFactor = async () => {
+        const confirmed = await confirmDialog({
+            tone: 'warning',
+            title: t('¿Desactivar la verificación en dos pasos?'),
+            description: t('Úsalo si perdió su teléfono y sus códigos de respaldo. Podrá entrar solo con su contraseña y volver a activarla.'),
+            confirmLabel: t('Desactivar'),
+        });
+        if (confirmed) {
+            router.delete(route('users.two-factor', item.id), { preserveScroll: true });
+        }
+    };
+
     return (
         <ModuleLayout view={t('Editar')}>
             <FormLayout>
                 <form onSubmit={updateUserHandler} className="space-y-6">
                     <UserFormFields data={data} setData={setData} errors={errors} processing={processing} profiles={profiles} />
+
+                    {item.two_factor_confirmed_at && (
+                        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4">
+                            <p className="flex items-center gap-2 text-sm">
+                                <ShieldCheck className="text-success size-5" />
+                                {t('Este usuario tiene activada la verificación en dos pasos.')}
+                            </p>
+                            <Button type="button" variant="outline" size="sm" onClick={resetTwoFactor}>
+                                {t('Desactivar verificación en dos pasos')}
+                            </Button>
+                        </div>
+                    )}
 
                     <div className="flex items-center gap-4">
                         <Button disabled={processing}>{t('Guardar')}</Button>

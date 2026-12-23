@@ -22,6 +22,8 @@ class PasswordController extends Controller
         return Inertia::render('settings/password', [
             'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
             'status' => $request->session()->get('status'),
+            'expired' => $request->user()->passwordExpired(),
+            'maxAgeDays' => $request->user()->profile?->password_max_age_days,
         ]);
     }
 

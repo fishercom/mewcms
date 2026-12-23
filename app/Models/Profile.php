@@ -13,12 +13,14 @@ class Profile extends Model
 
     protected $table = 'profiles';
 
-    protected $fillable = ['name', 'active', 'sa', 'all_sites'];
+    protected $fillable = ['name', 'active', 'sa', 'all_sites', 'require_two_factor', 'password_max_age_days'];
 
     protected $casts = [
         'active' => 'boolean',
         'sa' => 'boolean',
         'all_sites' => 'boolean',
+        'require_two_factor' => 'boolean',
+        'password_max_age_days' => 'integer',
     ];
 
     public function permissions()

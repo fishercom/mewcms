@@ -14,14 +14,17 @@ trait LogsAdminActivity
     /**
      * Permission key of the admin module that manages this model, e.g. "pages".
      */
+    /** Columns whose changes alone are not logged */
+    private const NOT_LOGGED = ['updated_at', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes', 'two_factor_confirmed_at'];
+
     abstract public function adminActivityModule(): string;
 
     public static function bootLogsAdminActivity(): void
     {
         static::created(fn (self $model) => $model->logAdminActivity('Creado'));
         static::updated(function (self $model): void {
-            // Session bookkeeping such as remember tokens is not an admin change
-            if (array_diff(array_keys($model->getChanges()), ['updated_at', 'remember_token']) !== []) {
+            // Session bookkeeping (remember tokens) and a user's own sign-in settings are not admin changes
+            if (array_diff(array_keys($model->getChanges()), self::NOT_LOGGED) !== []) {
                 $model->logAdminActivity('Actualizado');
             }
         });

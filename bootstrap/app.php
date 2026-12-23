@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnforceSecurityPolicy;
 use App\Http\Middleware\EnsureAdminAccess;
 use App\Http\Middleware\EnsureAdminPermission;
 use App\Http\Middleware\HandleAppearance;
@@ -45,6 +46,7 @@ return Application::configure(basePath: dirname(__DIR__))
             HandleLocale::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
+            EnforceSecurityPolicy::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

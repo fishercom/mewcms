@@ -25,7 +25,7 @@ const sidebarNavItems: NavItem[] = [
     {
         id: 4,
         title: t('Seguridad'),
-        description: t('Sesiones abiertas e inicios de sesión'),
+        description: t('Verificación en dos pasos, sesiones e inicios de sesión'),
         url: route('security.edit'),
         icon: null,
     },
