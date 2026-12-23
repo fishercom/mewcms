@@ -48,6 +48,7 @@ it('exports a site with its content, media files and references by id', function
     $post = CmsPost::create(['user_id' => 1, 'lang_id' => $es->id, 'post_type' => 'post', 'title' => 'Hola', 'slug' => 'hola', 'status' => 'published', 'published_at' => now()]);
     $form = CmsForm::create(['name' => 'Contacto', 'alias' => 'contacto', 'active' => true]);
     $field = $form->fields()->create(['name' => 'Empresa', 'alias' => 'empresa', 'type' => 'text', 'active' => true]);
+    $form->fields()->create(['name' => 'Servicio', 'alias' => 'servicio', 'type' => 'select', 'options' => ['Web', 'SEO'], 'active' => true]);
     $lead = DB::table('cms_registers')->insertGetId(['form_id' => $form->id, 'name' => 'Ana', 'email' => 'ana@example.com', 'created_at' => now()]);
     DB::table('cms_register_fields')->insert(['register_id' => $lead, 'field_id' => $field->id, 'value' => 'ACME']);
     DB::table('cms_redirects')->insert(['site_id' => $this->site->id, 'from_path' => 'viejo', 'to_path' => 'nosotros', 'status_code' => 301]);
@@ -66,6 +67,7 @@ it('exports a site with its content, media files and references by id', function
         ->and(collect($data['pages'])->firstWhere('slug', 'equipo')['blocks'][0]['data']['html'])->toContain('/storage/media/2026/12/portada.jpg')
         ->and($data['posts'][0])->toMatchArray(['id' => $post->id, 'author' => 'adminc@mewcms.com', 'post_type' => 'post'])
         ->and($data['forms'][0]['fields'][0]['alias'])->toBe('empresa')
+        ->and($data['forms'][0]['fields'][1]['options'])->toBe(['Web', 'SEO'])
         ->and($data['leads'][0])->toMatchArray(['form_id' => $form->id, 'email' => 'ana@example.com', 'fields' => ['empresa' => 'ACME']])
         ->and($data['redirects'][0])->toBe(['from' => 'viejo', 'to' => 'nosotros', 'status' => 301])
         ->and($data['users'][0]['email'])->toBe('adminc@mewcms.com')

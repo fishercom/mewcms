@@ -200,7 +200,7 @@ class SiteExporter
             'recipients' => $r->recipients, 'active' => (bool) $r->active,
             'fields' => ($fields[$r->id] ?? collect())->map(fn ($f) => [
                 'id' => $f->id, 'name' => $f->name, 'alias' => $f->alias, 'type' => $f->type,
-                'options' => $f->options, 'option_settings' => $this->json($f->option_settings), 'active' => (bool) $f->active,
+                'options' => $this->json($f->options), 'option_settings' => $this->json($f->option_settings), 'active' => (bool) $f->active,
             ])->values(),
         ])->values();
     }

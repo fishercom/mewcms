@@ -33,7 +33,7 @@ The exporter reads the current schema. For a site running an older MewCMS:
 | `post_types` | `id`, `name`, `singular_name`, `slug`, `icon`, `description`, `default_custom_field_id`, `per_page`, `order`, `active`. |
 | `custom_fields` | Field groups: `id`, `name`, `type` (`HOME`, `PAGE` or null), `template` (`front/templates/<name>`), `fields`, `allowed_blocks`, `default_blocks`, `active`. |
 | `patterns` | Reusable blocks: `id`, `name`, `key`, `description`, `category`, `blocks`, `synced`, `active`. |
-| `forms` | `id`, `name`, `alias`, `info`, `recipients`, `active`, `fields[]` (`id`, `name`, `alias`, `type`, `options`, `option_settings`, `active`). |
+| `forms` | `id`, `name`, `alias`, `info`, `recipients`, `active`, `fields[]` (`id`, `name`, `alias`, `type`, `options` (list of labels), `option_settings` (per option: `image`, `recipients`), `active`). |
 | `leads` | Messages received: `id`, `form_id`, `name`, `email`, `phone`, `message`, `acceptance`, `reviewed`, `reviewed_at`, `created_at`, `fields` (extra field alias → value). |
 | `sliders` | `id`, `name`, `key`, `description`, `settings`, `slides[]` (`title`, `caption`, `image`, `image_mobile`, `video`, `secondary_image`, `url`, `button_label`, `dark_text`, `active`). |
 | `pages` | `id`, `parent_id`, `language`, `translation_group`, `title`, `slug`, `uri`, `position`, `custom_field_id`, `blocks`, `content` (HTML of pages without blocks), `excerpt`, `featured_image`, `metadata` (custom field values), `tag_ids`, `status`, `active`, `published_at`, `created_at`, `updated_at`, `deleted_at` (in the trash). Parents come before their children. |
