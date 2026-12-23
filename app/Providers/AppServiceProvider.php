@@ -4,14 +4,17 @@ namespace App\Providers;
 
 use App\Ai\AiManager;
 use App\Models\AdmAction;
+use App\Models\UserLogin;
 use App\Support\AdminActivity;
 use App\Support\Locales;
 use App\Support\PublicSsrGateway;
+use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
@@ -44,7 +47,18 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Event::listen(function (Login $event): void {
+            // A "remember me" cookie restoring a session is not a new sign-in
+            if (Auth::guard($event->guard)->viaRemember()) {
+                return;
+            }
             AdminActivity::record('login', AdmAction::LOGIN, 'Inicio de sesión', userId: $event->user->getAuthIdentifier());
+            UserLogin::record((int) $event->user->getAuthIdentifier(), true, request());
+        });
+        Event::listen(function (Failed $event): void {
+            // Only attempts on an existing account: the owner sees someone trying it
+            if ($event->user) {
+                UserLogin::record((int) $event->user->getAuthIdentifier(), false, request());
+            }
         });
         Event::listen(function (Logout $event): void {
             if ($event->user) {
