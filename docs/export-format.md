@@ -1,8 +1,8 @@
 # Site export format (`cms:export`)
 
-`php artisan cms:export [file] [--site=ID] [--without-leads] [--without-users]` writes one site to a `.zip`:
-
 The admin has the same export as a button: Sitios Web → Editar → "Exportar sitio" downloads the .zip of that site (leads and users included).
+
+`php artisan cms:export [file] [--site=ID] [--without-leads] [--without-users]` writes one site to a `.zip`:
 
 - `export.json`: the data below.
 - `files/<path>`: every media file of the library (not in the trash), at the path it has on the `public` disk, plus the files
