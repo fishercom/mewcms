@@ -19,7 +19,6 @@ export default function Create() {
         name: '',
         lastname: '',
         role_id: roles[0]?.id || 0,
-        metadata: {},
         active: false,
         default: false,
     };

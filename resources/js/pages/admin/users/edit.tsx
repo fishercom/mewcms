@@ -22,7 +22,6 @@ export default function Edit() {
         name: item.name,
         lastname: item.lastname || '',
         role_id: item.role_id || 0,
-        metadata: item.metadata || {},
         active: Boolean(item.active),
         default: Boolean(item.default),
     });

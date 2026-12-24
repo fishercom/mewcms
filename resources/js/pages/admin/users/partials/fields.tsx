@@ -4,7 +4,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Textarea } from '@/components/ui/textarea';
 import { t } from '@/lib/i18n';
 import { Role } from '@/types/models/role';
 
@@ -16,7 +15,6 @@ export interface UserForm {
     name: string;
     lastname: string;
     role_id: number;
-    metadata: Record<string, unknown>;
     active: boolean;
     default: boolean;
     [key: string]: string | number | boolean | null | undefined | Record<string, unknown>;
@@ -127,32 +125,13 @@ export default function UserFormFields({ data, setData, errors, processing, role
                 <InputError message={errors.role_id} />
             </div>
 
-            <div className="grid gap-2">
-                <Label htmlFor="metadata">{t('Metadata')}</Label>
-                <Textarea
-                    id="metadata"
-                    tabIndex={7}
-                    autoComplete="metadata"
-                    value={JSON.stringify(data.metadata, null, 2)}
-                    onChange={(e) => {
-                        try {
-                            setData({ ...data, metadata: JSON.parse(e.target.value) });
-                        } catch (error) {
-                            console.error('Invalid JSON for metadata:', error);
-                        }
-                    }}
-                    disabled={processing}
-                />
-                <InputError message={errors.metadata} />
-            </div>
-
             <div className="flex items-center space-x-3">
                 <Checkbox
                     id="active"
                     name="active"
                     checked={Boolean(data.active)}
                     onClick={() => setData({ ...data, active: !data.active })}
-                    tabIndex={8}
+                    tabIndex={7}
                 />
                 <Label htmlFor="active">{t('Active')}</Label>
             </div>
@@ -163,7 +142,7 @@ export default function UserFormFields({ data, setData, errors, processing, role
                     name="default"
                     checked={Boolean(data.default)}
                     onClick={() => setData({ ...data, default: !data.default })}
-                    tabIndex={9}
+                    tabIndex={8}
                 />
                 <Label htmlFor="default">{t('Default')}</Label>
             </div>
