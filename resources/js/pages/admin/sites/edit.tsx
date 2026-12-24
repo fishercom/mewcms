@@ -12,12 +12,14 @@ import { CmsSite, CmsSiteForm, CmsSiteLang, CmsTheme } from '@/types/models/cms-
 import SiteFormFields from './partials/fields';
 
 export default function Edit() {
-    const { item, langs, themes, offerThemeContent } = usePage<{
+    const { item, langs, themes, offerThemeContent, auth } = usePage<{
         item: CmsSite;
         langs: CmsSiteLang[];
         themes: CmsTheme[];
         offerThemeContent: { theme: string; hasContent: boolean } | null;
+        auth?: { permissions?: { super_admin?: boolean } | null };
     }>().props;
+    const isSuperAdmin = Boolean(auth?.permissions?.super_admin);
 
     // Once, right after the site was created or changed theme: load the theme's example content?
     useEffect(() => {
@@ -114,18 +116,20 @@ export default function Edit() {
                     </div>
                 )}
 
-                <div className="border-border mt-8 space-y-2 border-t pt-6">
-                    <h3 className="text-foreground text-sm font-semibold">{t('Exportar sitio')}</h3>
-                    <p className="text-muted-foreground text-xs">
-                        {t('Descarga el sitio completo en un .zip (páginas, entradas, menús, formularios y leads, sliders, medios, usuarios y ajustes) para llevarlo a MewCMS .NET con «Importar sitio desde .zip».')}
-                    </p>
-                    <Button variant="outline" size="sm" className="gap-1.5" asChild>
-                        <a href={route('sites.export', item.id)} download>
-                            <Download className="h-3.5 w-3.5" />
-                            {t('Exportar sitio')}
-                        </a>
-                    </Button>
-                </div>
+                {isSuperAdmin && (
+                    <div className="border-border mt-8 space-y-2 border-t pt-6">
+                        <h3 className="text-foreground text-sm font-semibold">{t('Exportar sitio')}</h3>
+                        <p className="text-muted-foreground text-xs">
+                            {t('Descarga el sitio completo en un .zip (páginas, entradas, menús, formularios y leads, sliders, medios, usuarios y ajustes) para llevarlo a MewCMS .NET con «Importar sitio desde .zip».')}
+                        </p>
+                        <Button variant="outline" size="sm" className="gap-1.5" asChild>
+                            <a href={route('sites.export', item.id)} download>
+                                <Download className="h-3.5 w-3.5" />
+                                {t('Exportar sitio')}
+                            </a>
+                        </Button>
+                    </div>
+                )}
             </FormLayout>
         </ModuleLayout>
     );

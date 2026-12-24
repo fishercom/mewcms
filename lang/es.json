@@ -1427,5 +1427,20 @@
     "No, gracias": "No, gracias",
     "Este tema no trae contenido de ejemplo.": "Este tema no trae contenido de ejemplo.",
     "El sitio ya tiene contenido.": "El sitio ya tiene contenido.",
-    "Contenido de ejemplo cargado.": "Contenido de ejemplo cargado."
+    "Contenido de ejemplo cargado.": "Contenido de ejemplo cargado.",
+    "Solo los superadministradores pueden eliminar temas.": "Solo los superadministradores pueden eliminar temas.",
+    "Solo los superadministradores pueden exportar sitios.": "Solo los superadministradores pueden exportar sitios.",
+    "El tema por defecto no se puede eliminar.": "El tema por defecto no se puede eliminar.",
+    "Otro tema subido depende de este tema como diseño base.": "Otro tema subido depende de este tema como diseño base.",
+    "Escribe «:slug» para confirmar.": "Escribe «:slug» para confirmar.",
+    "Escribe exactamente «:slug» para confirmar.": "Escribe exactamente «:slug» para confirmar.",
+    "Tema :name eliminado.": "Tema :name eliminado.",
+    "Eliminar permanentemente el tema :name": "Eliminar permanentemente el tema :name",
+    "Atención: esta acción es permanente y no se puede deshacer.": "Atención: esta acción es permanente y no se puede deshacer.",
+    "Se eliminarán definitivamente todos los archivos del tema en :path (plantillas, estilos, bloques, traducciones y contenido de ejemplo).": "Se eliminarán definitivamente todos los archivos del tema en :path (plantillas, estilos, bloques, traducciones y contenido de ejemplo).",
+    "Como este tema forma parte del código fuente, si despliegas desde Git un futuro despliegue lo volverá a crear salvo que también lo elimines del repositorio y recompiles los assets.": "Como este tema forma parte del código fuente, si despliegas desde Git un futuro despliegue lo volverá a crear salvo que también lo elimines del repositorio y recompiles los assets.",
+    "Se eliminarán definitivamente todos los archivos del tema subido en :path.": "Se eliminarán definitivamente todos los archivos del tema subido en :path.",
+    "Escribe :slug para confirmar": "Escribe :slug para confirmar",
+    "Contraseña de superadministrador": "Contraseña de superadministrador",
+    "Eliminar permanentemente": "Eliminar permanentemente"
 }
