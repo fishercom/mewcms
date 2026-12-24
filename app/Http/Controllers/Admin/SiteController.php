@@ -8,6 +8,7 @@ use App\Models\CmsSite;
 use App\Rules\SafeUrl;
 use App\Support\FrontCache;
 use App\Support\Locales;
+use App\Support\SiteExporter;
 use App\Support\Sites;
 use App\Support\Themes;
 use Illuminate\Http\RedirectResponse;
@@ -105,6 +106,21 @@ class SiteController extends Controller
         }
 
         return redirect('admin/sites')->with('success', __('Sitio actualizado.'));
+    }
+
+    /**
+     * "Exportar sitio": downloads the site as the .zip that php artisan cms:export writes (export.json plus its media
+     * files), the format MewCMS .NET imports with "Importar sitio desde .zip".
+     */
+    public function export($id, Request $request): BinaryFileResponse
+    {
+        $item = $this->findAllowed($id, $request);
+        set_time_limit(0);
+        $file = tempnam(sys_get_temp_dir(), 'cms-export-');
+        (new SiteExporter($item))->write($file);
+        $name = (Str::slug($item->name) ?: 'sitio-'.$item->id).'-'.now()->format('Y-m-d').'.zip';
+
+        return response()->download($file, $name, ['Content-Type' => 'application/zip'])->deleteFileAfterSend();
     }
 
     /**

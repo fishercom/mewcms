@@ -7,6 +7,7 @@ use App\Models\CmsPage;
 use App\Models\CmsPost;
 use App\Models\CmsSite;
 use App\Models\CmsTag;
+use App\Models\User;
 use App\Support\SiteExporter;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -121,4 +122,18 @@ it('writes the same data the exporter returns', function (): void {
         'format', 'version', 'exported_at', 'source', 'site', 'languages', 'settings', 'translations', 'media', 'tags', 'post_types',
         'custom_fields', 'patterns', 'forms', 'leads', 'sliders', 'pages', 'posts', 'menus', 'redirects', 'users',
     ]);
+});
+
+it('downloads the site export from the admin', function (): void {
+    $admin = User::where('username', 'admincms')->first();
+    $response = $this->actingAs($admin)->get("/admin/sites/{$this->site->id}/export");
+
+    $response->assertOk()->assertDownload();
+    copy($response->baseResponse->getFile()->getPathname(), $this->file);
+    [$data] = readExport($this->file);
+    expect($data['format'])->toBe('mewcms-export')->and($data['site']['name'])->toBe($this->site->name);
+});
+
+it('does not export a site to a guest', function (): void {
+    $this->get("/admin/sites/{$this->site->id}/export")->assertRedirect();
 });

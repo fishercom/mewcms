@@ -79,6 +79,8 @@ Route::middleware(['auth', 'admin.permission'])->prefix('admin')->group(function
     Route::get('sites/{site}/languages/{lang}', [SiteLanguageController::class, 'show'])->whereNumber(['site', 'lang'])->name('sites.languages.show');
     Route::post('sites/{site}/languages/{lang}/step', [SiteLanguageController::class, 'step'])->whereNumber(['site', 'lang'])->name('sites.languages.step');
     Route::post('sites/{site}/languages/{lang}/publish', [SiteLanguageController::class, 'publish'])->whereNumber(['site', 'lang'])->name('sites.languages.publish');
+    // "Exportar sitio": the same .zip as php artisan cms:export, to move the site to MewCMS .NET
+    Route::get('sites/{site}/export', [SiteController::class, 'export'])->whereNumber('site')->name('sites.export');
     Route::resource('sites', SiteController::class);
     Route::resource('custom-fields', CustomFieldController::class);
     Route::resource('forms', FormController::class);

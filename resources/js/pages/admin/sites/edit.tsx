@@ -1,7 +1,7 @@
 import FormLayout from '@/layouts/module/Form';
 import ModuleLayout from '@/layouts/module/layout';
 import { Link, usePage } from '@inertiajs/react';
-import { Languages } from 'lucide-react';
+import { Download, Languages } from 'lucide-react';
 import { FormEventHandler, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -81,6 +81,19 @@ export default function Edit() {
                         </div>
                     </div>
                 )}
+
+                <div className="border-border mt-8 space-y-2 border-t pt-6">
+                    <h3 className="text-foreground text-sm font-semibold">{t('Exportar sitio')}</h3>
+                    <p className="text-muted-foreground text-xs">
+                        {t('Descarga el sitio completo en un .zip (páginas, entradas, menús, formularios y leads, sliders, medios, usuarios y ajustes) para llevarlo a MewCMS .NET con «Importar sitio desde .zip».')}
+                    </p>
+                    <Button variant="outline" size="sm" className="gap-1.5" asChild>
+                        <a href={route('sites.export', item.id)} download>
+                            <Download className="h-3.5 w-3.5" />
+                            {t('Exportar sitio')}
+                        </a>
+                    </Button>
+                </div>
             </FormLayout>
         </ModuleLayout>
     );

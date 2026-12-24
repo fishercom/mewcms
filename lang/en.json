@@ -1411,5 +1411,7 @@
     "días": "days",
     "Quien no cumpla estas reglas solo podrá entrar a Seguridad o Contraseña hasta resolverlo. Deja los días vacíos para que no caduque.": "Users who don't meet these rules can only open Security or Password until they do. Leave the days empty so it never expires.",
     "tú": "you",
-    "No puedes eliminar tu propia cuenta.": "You cannot delete your own account."
+    "No puedes eliminar tu propia cuenta.": "You cannot delete your own account.",
+    "Exportar sitio": "Export site",
+    "Descarga el sitio completo en un .zip (páginas, entradas, menús, formularios y leads, sliders, medios, usuarios y ajustes) para llevarlo a MewCMS .NET con «Importar sitio desde .zip».": "Download the whole site as a .zip (pages, posts, menus, forms and leads, sliders, media, users and settings) to move it to MewCMS .NET with «Importar sitio desde .zip»."
 }

@@ -1,5 +1,7 @@
 # Site export format (`cms:export`)
 
+The admin has the same export as a button: Sitios Web → Editar → "Exportar sitio" downloads the .zip of that site (leads and users included).
+
 `php artisan cms:export [file] [--site=ID] [--without-leads] [--without-users]` writes one site to a `.zip`:
 
 - `export.json`: the data below.
