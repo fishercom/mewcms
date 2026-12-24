@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\CmsLang;
 use App\Models\CmsSite;
 use App\Rules\SafeUrl;
+use App\Support\ContentImporter;
 use App\Support\FrontCache;
 use App\Support\Locales;
 use App\Support\SiteExporter;
@@ -20,6 +21,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use RuntimeException;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class SiteController extends Controller
@@ -71,6 +73,10 @@ class SiteController extends Controller
         $site->save();
         $this->syncLangs($site, $data);
 
+        if (ContentImporter::themeFile((string) $site->theme) !== null) {
+            return redirect()->route('sites.edit', $site->id)->with('success', __('Sitio creado.'))->with('offer_theme_content', true);
+        }
+
         return redirect('admin/sites')->with('success', __('Sitio creado.'));
     }
 
@@ -82,8 +88,15 @@ class SiteController extends Controller
         $item = $this->findAllowed($id, $request);
         $item->setAttribute('lang_ids', $item->langs()->pluck('cms_langs.id')->all());
 
+        // Once, right after the site was created or changed theme: offer the theme's example content
+        $offer = null;
+        if ($request->session()->get('offer_theme_content') && ContentImporter::themeFile((string) $item->theme) !== null) {
+            $offer = ['theme' => Themes::all()[$item->theme]['name'] ?? $item->theme, 'hasContent' => $item->hasContent()];
+        }
+
         return Inertia::render('admin/sites/edit', [
             'item' => $item,
+            'offerThemeContent' => $offer,
             ...$this->formOptions(),
         ]);
     }
@@ -95,9 +108,14 @@ class SiteController extends Controller
     {
         $item = $this->findAllowed($id, $request);
         $data = $this->validatedData($request, $item->id);
+        $oldTheme = $item->theme;
         $item->fill(Arr::except($data, 'lang_ids'));
         $item->save();
         $added = $this->syncLangs($item, $data);
+
+        if ($item->theme !== $oldTheme && ContentImporter::themeFile((string) $item->theme) !== null) {
+            return redirect()->route('sites.edit', $item->id)->with('success', __('Sitio actualizado.'))->with('offer_theme_content', true);
+        }
 
         // A language just added has nothing yet: offer to build it from the main language
         $new = $item->langs()->whereIn('cms_langs.id', $added)->where('active', true)->first();
@@ -106,6 +124,35 @@ class SiteController extends Controller
         }
 
         return redirect('admin/sites')->with('success', __('Sitio actualizado.'));
+    }
+
+    /**
+     * Loads the example content of the site's theme. A site that has content only takes it with "replace", which first
+     * deletes its pages, posts, menus, forms and sliders (the importer adds pages, it does not merge them).
+     */
+    public function themeContent($id, Request $request): RedirectResponse
+    {
+        $item = $this->findAllowed($id, $request);
+        $file = ContentImporter::themeFile((string) $item->theme);
+        if ($file === null) {
+            return back()->withErrors(['error' => __('Este tema no trae contenido de ejemplo.')]);
+        }
+        $replace = $request->boolean('replace');
+        if ($item->hasContent() && ! $replace) {
+            return back()->withErrors(['error' => __('El sitio ya tiene contenido.')]);
+        }
+
+        set_time_limit(0);
+        try {
+            if ($replace) {
+                ContentImporter::fresh($item);
+            }
+            ContentImporter::fromFile($file)->keepSite()->import($item);
+        } catch (RuntimeException $e) {
+            return back()->withErrors(['error' => $e->getMessage()]);
+        }
+
+        return redirect('admin/sites')->with('success', __('Contenido de ejemplo cargado.'));
     }
 
     /**

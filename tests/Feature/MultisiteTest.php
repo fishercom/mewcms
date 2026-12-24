@@ -1,11 +1,11 @@
 <?php
 
-use App\Models\CmsPage;
 use App\Models\CmsConfig;
+use App\Models\CmsCustomField;
 use App\Models\CmsLang;
 use App\Models\CmsMenu;
+use App\Models\CmsPage;
 use App\Models\CmsPost;
-use App\Models\CmsCustomField;
 use App\Models\CmsSite;
 use App\Models\Profile;
 use App\Models\User;
@@ -166,7 +166,7 @@ it('saves a site with its domains and theme', function (): void {
         'theme' => 'velvet',
         'lang_id' => $this->lang->id,
         'active' => 1,
-    ])->assertRedirect('/admin/sites');
+    ])->assertSessionHas('offer_theme_content'); // velvet ships example content: its edit page offers it
 
     $site = CmsSite::where('name', 'Site C')->first();
     expect($site->domains)->toBe(['c.test', 'www.c.test'])

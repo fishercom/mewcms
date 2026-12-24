@@ -68,6 +68,9 @@ class ContentImporter
     /** @var (callable(string): void)|null */
     private $log = null;
 
+    /** False when the site's own fields (name, title, language...) must stay as the admin left them. */
+    private bool $siteFields = true;
+
     /**
      * @param  array<string, mixed>  $data
      */
@@ -132,6 +135,17 @@ class ContentImporter
     /**
      * @param  callable(string): void  $log
      */
+    /**
+     * Keep the site's name, title, description, language, currency and favicon: only its content is loaded
+     * ("Cargar contenido de ejemplo" in the admin, where the site was just set up by hand).
+     */
+    public function keepSite(): self
+    {
+        $this->siteFields = false;
+
+        return $this;
+    }
+
     public function logUsing(callable $log): self
     {
         $this->log = $log;
@@ -237,6 +251,9 @@ class ContentImporter
 
     private function updateSite(CmsSite $site, ?string $theme): void
     {
+        if (! $this->siteFields) {
+            return;
+        }
         $info = (array) ($this->data['site'] ?? []);
 
         if (isset($info['lang'])) {

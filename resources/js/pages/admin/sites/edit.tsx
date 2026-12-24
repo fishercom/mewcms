@@ -1,9 +1,10 @@
 import FormLayout from '@/layouts/module/Form';
 import ModuleLayout from '@/layouts/module/layout';
-import { Link, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import { Download, Languages } from 'lucide-react';
-import { FormEventHandler, useState } from 'react';
+import { FormEventHandler, useEffect, useState } from 'react';
 
+import { confirmDialog } from '@/components/confirm-dialog';
 import { Button } from '@/components/ui/button';
 import { t } from '@/lib/i18n';
 import { updateSite } from '@/services/sites';
@@ -11,7 +12,38 @@ import { CmsSite, CmsSiteForm, CmsSiteLang, CmsTheme } from '@/types/models/cms-
 import SiteFormFields from './partials/fields';
 
 export default function Edit() {
-    const { item, langs, themes } = usePage<{ item: CmsSite; langs: CmsSiteLang[]; themes: CmsTheme[] }>().props;
+    const { item, langs, themes, offerThemeContent } = usePage<{
+        item: CmsSite;
+        langs: CmsSiteLang[];
+        themes: CmsTheme[];
+        offerThemeContent: { theme: string; hasContent: boolean } | null;
+    }>().props;
+
+    // Once, right after the site was created or changed theme: load the theme's example content?
+    useEffect(() => {
+        if (!offerThemeContent) return;
+        const { theme, hasContent } = offerThemeContent;
+        void confirmDialog(
+            hasContent
+                ? {
+                      tone: 'warning',
+                      title: t('¿Reemplazar el contenido del sitio por el de ejemplo de «:theme»?', { theme }),
+                      description: t('Se borran las páginas, entradas, menús, formularios y sliders del sitio y se cargan los del tema. No se puede deshacer.'),
+                      confirmLabel: t('Reemplazar contenido'),
+                      cancelLabel: t('Mantener mi contenido'),
+                  }
+                : {
+                      tone: 'info',
+                      title: t('¿Cargar el contenido de ejemplo de «:theme»?', { theme }),
+                      description: t('Se añaden al sitio las páginas, entradas, menús y formularios de ejemplo que trae el tema. Solo se ofrece ahora, al elegir el tema.'),
+                      confirmLabel: t('Cargar contenido'),
+                      cancelLabel: t('No, gracias'),
+                  },
+        ).then((confirmed) => {
+            if (confirmed) router.post(route('sites.theme-content', item.id), { replace: hasContent });
+        });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     const [data, setData] = useState<CmsSiteForm>({
         id: item.id,
