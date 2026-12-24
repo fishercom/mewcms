@@ -41,6 +41,10 @@ beforeEach(function (): void {
 
 afterEach(function (): void {
     File::deleteDirectory(Themes::uploadPath());
+    if (Themes::$builtRoot !== null) {
+        File::deleteDirectory(Themes::$builtRoot);
+    }
+    Themes::$builtRoot = null;
     Themes::$uploadRoot = null;
     Themes::flush();
 });
@@ -122,18 +126,83 @@ it('downloads an uploaded theme as a zip', function (): void {
     $this->actingAs($this->user)->get('/admin/sites/themes/default/download')->assertNotFound();
 });
 
-it('deletes an uploaded theme only when no site uses it', function (): void {
+it('deletes an uploaded theme only for super admins with slug confirmation and password when no site uses it', function (): void {
     $this->actingAs($this->user)->post('/admin/sites/themes', ['file' => ($this->zip)(['theme.json' => ($this->manifest)(), 'css/main.css' => 'a'])]);
     $site = CmsSite::create(['name' => 'Blog', 'domains' => ['blog.test'], 'theme' => 'aurora', 'active' => true]);
 
-    $this->actingAs($this->user)->delete('/admin/sites/themes/aurora')->assertSessionHasErrors('error');
+    // Blocked while a site uses it
+    $this->actingAs($this->user)->delete('/admin/sites/themes/aurora', [
+        'confirmation' => 'aurora',
+        'password' => 'password',
+    ])->assertSessionHasErrors('error');
     expect(Themes::uploadPath('aurora'))->toBeDirectory();
 
     $site->update(['theme' => 'default']);
-    $this->actingAs($this->user)->delete('/admin/sites/themes/aurora')->assertRedirect('/admin/sites/themes');
+
+    // Requires exact slug confirmation and valid password
+    $this->actingAs($this->user)->delete('/admin/sites/themes/aurora', [
+        'confirmation' => 'wrong',
+        'password' => 'password',
+    ])->assertSessionHasErrors('confirmation');
+    $this->actingAs($this->user)->delete('/admin/sites/themes/aurora', [
+        'confirmation' => 'aurora',
+        'password' => 'wrong-password',
+    ])->assertSessionHasErrors('password');
+    expect(Themes::uploadPath('aurora'))->toBeDirectory();
+
+    // Non-super-admin with sites permission cannot delete
+    $manager = User::factory()->create();
+    grantPermissions($manager, ['sites' => 'administrar']);
+    $this->actingAs($manager)->delete('/admin/sites/themes/aurora', [
+        'confirmation' => 'aurora',
+        'password' => 'password',
+    ])->assertForbidden();
+    expect(Themes::uploadPath('aurora'))->toBeDirectory();
+
+    // Super admin with valid confirmation and password succeeds
+    $this->actingAs($this->user)->delete('/admin/sites/themes/aurora', [
+        'confirmation' => 'aurora',
+        'password' => 'password',
+    ])->assertRedirect('/admin/sites/themes')->assertSessionHasNoErrors();
     expect(Themes::uploadPath('aurora'))->not->toBeDirectory();
 
-    $this->actingAs($this->user)->delete('/admin/sites/themes/default')->assertSessionHasErrors('error');
+    // Default theme can never be deleted
+    $this->actingAs($this->user)->delete('/admin/sites/themes/default', [
+        'confirmation' => 'default',
+        'password' => 'password',
+    ])->assertSessionHasErrors('error');
+});
+
+it('permanently deletes an unused built-in theme for super admins while protecting active and parent layouts', function (): void {
+    Themes::$builtRoot = sys_get_temp_dir().'/mewcms-built-themes-'.uniqid();
+    File::ensureDirectoryExists(Themes::path('default'));
+    File::put(Themes::path('default', 'theme.json'), json_encode(['name' => 'Default']));
+    File::ensureDirectoryExists(Themes::path('demo'));
+    File::put(Themes::path('demo', 'theme.json'), json_encode(['name' => 'Demo Theme']));
+    Themes::flush();
+
+    // Uploaded theme using "demo" as its layout blocks deleting "demo"
+    $this->actingAs($this->user)->post('/admin/sites/themes', [
+        'file' => ($this->zip)(['theme.json' => ($this->manifest)(['layout' => 'demo']), 'css/main.css' => 'a']),
+    ]);
+    $this->actingAs($this->user)->delete('/admin/sites/themes/demo', [
+        'confirmation' => 'demo',
+        'password' => 'password',
+    ])->assertSessionHasErrors('error');
+    expect(Themes::path('demo'))->toBeDirectory();
+
+    // Remove dependent uploaded theme first, then deleting built-in "demo" succeeds
+    $this->actingAs($this->user)->delete('/admin/sites/themes/aurora', [
+        'confirmation' => 'aurora',
+        'password' => 'password',
+    ])->assertRedirect('/admin/sites/themes');
+
+    $this->actingAs($this->user)->delete('/admin/sites/themes/demo', [
+        'confirmation' => 'demo',
+        'password' => 'password',
+    ])->assertRedirect('/admin/sites/themes')->assertSessionHasNoErrors();
+    expect(Themes::path('demo'))->not->toBeDirectory();
+    expect(Themes::path('default'))->toBeDirectory();
 });
 
 it('keeps themes away from users without access to sites', function (): void {

@@ -135,6 +135,10 @@ it('downloads the site export from the admin', function (): void {
     expect($data['format'])->toBe('mewcms-export')->and($data['site']['name'])->toBe($this->site->name);
 });
 
-it('does not export a site to a guest', function (): void {
+it('does not export a site to a guest or non-super-admin', function (): void {
     $this->get("/admin/sites/{$this->site->id}/export")->assertRedirect();
+
+    $editor = User::factory()->create();
+    grantPermissions($editor, ['sites' => 'administrar']);
+    $this->actingAs($editor)->get("/admin/sites/{$this->site->id}/export")->assertForbidden();
 });

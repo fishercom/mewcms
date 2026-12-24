@@ -3,32 +3,46 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AdmAction;
 use App\Models\CmsSite;
+use App\Support\AdminActivity;
 use App\Support\FrontCache;
 use App\Support\ThemeInstaller;
 use App\Support\Themes;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
  * Admin → Sites → Themes: the installed themes, and the ones uploaded as a .zip.
- * Built themes (resources/themes) come with the code and are only listed here.
+ * Super administrators may permanently delete unused themes (except the default theme).
  */
 class ThemeController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
+        $all = Themes::all();
         $sites = CmsSite::query()->get(['id', 'name', 'theme'])->groupBy('theme');
+
+        // Uploaded themes that depend on a built-in theme as their base layout
+        $dependents = [];
+        foreach ($all as $item) {
+            if ($item['uploaded'] && $item['layout'] !== $item['slug']) {
+                $dependents[$item['layout']][] = $item['name'];
+            }
+        }
 
         return Inertia::render('admin/sites/themes', [
             'themes' => array_values(array_map(fn (array $theme): array => [
                 ...$theme,
                 'sites' => $sites->get($theme['slug'], collect())->pluck('name')->values()->all(),
-            ], Themes::all())),
+                'dependent_themes' => $dependents[$theme['slug']] ?? [],
+            ], $all)),
+            'canDelete' => (bool) $request->user()?->isSuperAdmin(),
             'limits' => ['max_mb' => ThemeInstaller::MAX_SIZE / 1024 / 1024, 'extensions' => ThemeInstaller::EXTENSIONS],
         ]);
     }
@@ -67,20 +81,50 @@ class ThemeController extends Controller
             ->deleteFileAfterSend();
     }
 
-    public function destroy(string $theme): RedirectResponse
+    /**
+     * Permanently delete an unused theme (uploaded or built-in, never "default").
+     * Requires super administrator privileges, current password, and typing the theme slug.
+     */
+    public function destroy(string $theme, Request $request): RedirectResponse
     {
+        abort_unless($request->user()?->isSuperAdmin(), 403, __('Solo los superadministradores pueden eliminar temas.'));
         abort_unless(Themes::exists($theme), 404);
-        if (! Themes::all()[$theme]['uploaded']) {
-            return back()->withErrors(['error' => __('Este tema forma parte del código y no se puede eliminar desde aquí.')]);
+
+        $all = Themes::all();
+        $info = $all[$theme];
+
+        if ($theme === Themes::DEFAULT) {
+            return back()->withErrors(['error' => __('El tema por defecto no se puede eliminar.')]);
         }
+
         if (CmsSite::where('theme', $theme)->exists()) {
             return back()->withErrors(['error' => __('Hay sitios que usan este tema. Cámbiales el tema antes de eliminarlo.')]);
         }
 
-        File::deleteDirectory(Themes::uploadPath($theme));
+        foreach ($all as $other) {
+            if ($other['uploaded'] && $other['layout'] === $theme) {
+                return back()->withErrors(['error' => __('Otro tema subido depende de este tema como diseño base.')]);
+            }
+        }
+
+        $request->validate([
+            'confirmation' => ['required', 'string', Rule::in([$theme])],
+            'password' => ['required', 'current_password'],
+        ], [
+            'confirmation.required' => __('Escribe «:slug» para confirmar.', ['slug' => $theme]),
+            'confirmation.in' => __('Escribe exactamente «:slug» para confirmar.', ['slug' => $theme]),
+        ]);
+
+        $root = realpath($info['uploaded'] ? Themes::uploadPath() : Themes::path(''));
+        $target = realpath($info['uploaded'] ? Themes::uploadPath($theme) : Themes::path($theme));
+        abort_if($root === false || $target === false || ! str_starts_with($target, $root.DIRECTORY_SEPARATOR), 403);
+
+        File::deleteDirectory($target);
         Themes::flush();
         FrontCache::flush();
 
-        return redirect()->route('themes.index')->with('success', __('Tema eliminado.'));
+        AdminActivity::record('sites', AdmAction::MANAGE, 'Tema eliminado', $theme);
+
+        return redirect()->route('themes.index')->with('success', __('Tema :name eliminado.', ['name' => $info['name']]));
     }
 }

@@ -161,6 +161,7 @@ class SiteController extends Controller
      */
     public function export($id, Request $request): BinaryFileResponse
     {
+        abort_unless($request->user()?->isSuperAdmin(), 403, __('Solo los superadministradores pueden exportar sitios.'));
         $item = $this->findAllowed($id, $request);
         set_time_limit(0);
         $file = tempnam(sys_get_temp_dir(), 'cms-export-');

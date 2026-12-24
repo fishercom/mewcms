@@ -27,6 +27,9 @@ class Themes
     /** Folder of the uploaded themes, on the public disk */
     public const UPLOADS = 'themes';
 
+    /** Where built themes live, when not resources/themes (tests) */
+    public static ?string $builtRoot = null;
+
     /** Where uploaded themes live, when not storage/app/public/themes (tests) */
     public static ?string $uploadRoot = null;
 
@@ -38,7 +41,9 @@ class Themes
      */
     public static function path(string $theme = self::DEFAULT, string $file = ''): string
     {
-        return resource_path('themes/'.$theme.($file !== '' ? '/'.ltrim($file, '/') : ''));
+        $root = self::$builtRoot ?? resource_path('themes');
+
+        return $root.($theme !== '' ? '/'.$theme : '').($file !== '' ? '/'.ltrim($file, '/') : '');
     }
 
     /**
