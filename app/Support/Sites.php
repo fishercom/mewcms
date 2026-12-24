@@ -119,13 +119,13 @@ class Sites
                 return $chosen;
             }
 
-            // A profile limited to some sites works on the first of them (the default site first)
+            // A role limited to some sites works on the first of them (the default site first)
             if ($allowed !== null) {
                 $sites = self::all()->whereIn('id', $allowed);
                 $site = $sites->first(fn (CmsSite $site): bool => (bool) $site->default)
                     ?? $sites->firstWhere('active', true)
                     ?? $sites->first();
-                abort_unless($site, 403, __('Tu perfil no tiene sitios asignados.'));
+                abort_unless($site, 403, __('Tu rol no tiene sitios asignados.'));
 
                 return $site;
             }

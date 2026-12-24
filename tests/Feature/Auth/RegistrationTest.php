@@ -33,13 +33,13 @@ test('registered users get no admin access', function (): void {
         'email' => 'test@example.com',
         'password' => 'password',
         'password_confirmation' => 'password',
-        'profile_id' => 1,
+        'role_id' => 1,
     ]);
 
     $this->assertAuthenticated();
     $response->assertRedirect(route('home', absolute: false));
 
-    expect(User::first()->profile_id)->toBeNull();
+    expect(User::first()->role_id)->toBeNull();
 
     $this->get('/admin')->assertForbidden();
     $this->get('/admin/pages')->assertForbidden();

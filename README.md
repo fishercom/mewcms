@@ -53,7 +53,7 @@ Combining the rock-solid foundation of **Laravel 12** with the reactivity and sp
 - 🌐 **Multi-Site & Multi-Language**: One install and one build serve several sites, each picked by its domain (`CmsSite`), with its own pages, posts, menus, forms, sliders, redirects and layout settings. Built-in multi-language translation management (`CmsLang`, `CmsTranslation`).
 - 🎨 **Themes**: Each site chooses a theme from `resources/themes/<theme>`: its own pages, stylesheet and assets, falling back to the default theme for any page it does not change.
 - 🔍 **Native SEO & Discovery**: Automated dynamic XML sitemaps (`/sitemap.xml`), configurable `robots.txt`, and full OpenGraph social metadata out of the box.
-- 🔐 **Granular Access Control**: Role-based permissions across profiles (Super Admin, Admin, Webmaster) mapped to individual modules and actions.
+- 🔐 **Granular Access Control**: Role-based permissions across roles (Super Admin, Admin, Webmaster) mapped to individual modules and actions.
 - 🏢 **Client Branding** (*Marca del panel*): Super admins can replace MewCMS's logo in the admin sidebar, the login screen and the footer with the client's name, subtitle, wide logo (with an optional dark version) and square icon. A name alone is enough: its initial becomes the icon. Uploaded SVG logos are cleaned to an allow-list of drawing elements. MewCMS's own logo files (horizontal, stacked and wordmark, in light, dark and one colour) are in [`public/brand`](public/brand).
 
 ---
@@ -306,7 +306,7 @@ DB_PASSWORD=your_password
 
 ### Step 5: Run Database Migrations & Seeders
 
-Create the tables and what the admin needs to work: languages, a default site, profiles, the administrator, the admin modules and permissions, and an empty field group for each page template. The seeder adds no site content:
+Create the tables and what the admin needs to work: languages, a default site, roles, the administrator, the admin modules and permissions, and an empty field group for each page template. The seeder adds no site content:
 
 ```bash
 php artisan migrate --seed
@@ -330,8 +330,8 @@ php artisan cms:content-import default
 
 #### Access control & security settings
 
-- **Profiles and permissions are enforced.** Each admin module has a *Listar* (read) and *Administrar* (create/edit/delete) permission. Assign them to profiles under *Perfiles*; the sidebar only shows modules the user can open. Profiles flagged as super admin bypass these checks.
-- **Public registration is off by default.** Set `CMS_ALLOW_REGISTRATION=true` to enable `/register`. Self-registered users get no profile, so they cannot open the admin until an administrator assigns one.
+- **Roles and permissions are enforced.** Each admin module has a *Listar* (read) and *Administrar* (create/edit/delete) permission. Assign them to roles under *Roles*; the sidebar only shows modules the user can open. Roles flagged as super admin bypass these checks.
+- **Public registration is off by default.** Set `CMS_ALLOW_REGISTRATION=true` to enable `/register`. Self-registered users get no role, so they cannot open the admin until an administrator assigns one.
 - **The template file editor is limited.** Writing `.tsx` templates from the browser is only allowed for super admins, and only when `CMS_TEMPLATE_EDITOR=true` (enabled by default only when `APP_ENV=local`).
 - Page and post HTML is sanitized on save, link fields only accept relative, `http(s)`, `mailto` and `tel` URLs, public form submissions are rate limited, and admin changes and logins are recorded in the audit log (*Logs*).
 

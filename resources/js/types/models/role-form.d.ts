@@ -1,4 +1,4 @@
-export type ProfileForm = {
+export type RoleForm = {
     id: number;
     name: string;
     active: boolean;

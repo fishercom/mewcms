@@ -1,7 +1,7 @@
 <?php
 
 use App\Models\CmsSite;
-use App\Models\Profile;
+use App\Models\Role;
 use App\Models\User;
 use App\Support\Themes;
 use Illuminate\Http\UploadedFile;
@@ -13,13 +13,13 @@ beforeEach(function (): void {
     Themes::$uploadRoot = sys_get_temp_dir().'/mewcms-themes-'.uniqid();
     Themes::flush();
 
-    $profile = Profile::create(['name' => 'Super Admin', 'sa' => 1, 'active' => 1]);
+    $role = Role::create(['name' => 'Super Admin', 'sa' => 1, 'active' => 1]);
     $this->user = User::create([
         'username' => 'testadmin',
         'name' => 'Test Admin',
         'email' => 'admin@test.com',
         'password' => bcrypt('password'),
-        'profile_id' => $profile->id,
+        'role_id' => $role->id,
         'active' => 1,
     ]);
 
@@ -137,8 +137,8 @@ it('deletes an uploaded theme only when no site uses it', function (): void {
 });
 
 it('keeps themes away from users without access to sites', function (): void {
-    $profile = Profile::create(['name' => 'Editor', 'sa' => 0, 'active' => 1]);
-    $editor = User::create(['username' => 'editor', 'name' => 'Editor', 'email' => 'editor@test.com', 'password' => bcrypt('password'), 'profile_id' => $profile->id, 'active' => 1]);
+    $role = Role::create(['name' => 'Editor', 'sa' => 0, 'active' => 1]);
+    $editor = User::create(['username' => 'editor', 'name' => 'Editor', 'email' => 'editor@test.com', 'password' => bcrypt('password'), 'role_id' => $role->id, 'active' => 1]);
 
     $this->actingAs($editor)->post('/admin/sites/themes', ['file' => ($this->zip)(['theme.json' => ($this->manifest)()])])->assertForbidden();
     expect(Themes::uploadPath('aurora'))->not->toBeDirectory();

@@ -3,7 +3,7 @@
 use App\Models\AdmLog;
 use App\Models\CmsLang;
 use App\Models\CmsTag;
-use App\Models\Profile;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
@@ -15,23 +15,23 @@ beforeEach(function (): void {
     Storage::fake('public');
 });
 
-test('users without an admin profile cannot enter the admin', function (): void {
-    $user = User::factory()->withoutProfile()->create();
+test('users without an admin role cannot enter the admin', function (): void {
+    $user = User::factory()->withoutRole()->create();
 
     $this->actingAs($user)->get('/admin')->assertForbidden();
     $this->actingAs($user)->get('/admin/pages')->assertForbidden();
     $this->actingAs($user)->get('/laravel-filemanager/jsonitems?type=Images&working_dir=/')->assertForbidden();
 });
 
-test('deactivated users cannot enter the admin even with a super admin profile', function (): void {
+test('deactivated users cannot enter the admin even with a super admin role', function (): void {
     $user = User::factory()->superAdmin()->create(['active' => false]);
 
     $this->actingAs($user)->get('/admin')->assertForbidden();
     $this->actingAs($user)->get('/admin/pages')->assertForbidden();
 });
 
-test('users without an admin profile are sent home after logging in', function (): void {
-    $user = User::factory()->withoutProfile()->create();
+test('users without an admin role are sent home after logging in', function (): void {
+    $user = User::factory()->withoutRole()->create();
 
     $this->post('/login', ['email' => $user->email, 'password' => 'password'])
         ->assertRedirect(route('home', absolute: false));
@@ -96,16 +96,16 @@ test('the admin sidebar only lists permitted modules', function (): void {
 
 test('admins who are not super administrators cannot grant or edit super admin access', function (): void {
     $admin = User::factory()->create();
-    grantPermissions($admin, ['users' => 'administrar', 'profiles' => 'administrar']);
+    grantPermissions($admin, ['users' => 'administrar', 'roles' => 'administrar']);
 
-    $superProfile = Profile::factory()->superAdmin()->create();
-    $superUser = User::factory()->create(['profile_id' => $superProfile->id]);
+    $superRole = Role::factory()->superAdmin()->create();
+    $superUser = User::factory()->create(['role_id' => $superRole->id]);
 
     $this->actingAs($admin)->post('/admin/users', [
         'name' => 'Sneaky',
         'email' => 'sneaky@example.com',
         'password' => 'password',
-        'profile_id' => $superProfile->id,
+        'role_id' => $superRole->id,
     ])->assertForbidden();
 
     $this->actingAs($admin)->put("/admin/users/{$superUser->id}", [
@@ -115,7 +115,7 @@ test('admins who are not super administrators cannot grant or edit super admin a
 
     $this->actingAs($admin)->delete("/admin/users/{$superUser->id}")->assertForbidden();
 
-    $this->actingAs($admin)->put("/admin/profiles/{$superProfile->id}", ['name' => 'Hijacked'])->assertForbidden();
+    $this->actingAs($admin)->put("/admin/roles/{$superRole->id}", ['name' => 'Hijacked'])->assertForbidden();
 
     expect(User::where('email', 'sneaky@example.com')->exists())->toBeFalse();
 });

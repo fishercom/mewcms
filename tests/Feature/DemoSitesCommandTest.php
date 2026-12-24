@@ -8,7 +8,7 @@ use App\Models\CmsMenu;
 use App\Models\CmsPost;
 use App\Models\CmsSite;
 use App\Models\CmsTag;
-use App\Models\Profile;
+use App\Models\Role;
 use App\Models\User;
 use App\Support\Sites;
 use Illuminate\Support\Facades\Http;
@@ -26,8 +26,8 @@ beforeEach(function (): void {
     $jpeg = ob_get_clean();
     Http::fake(['images.unsplash.com/*' => Http::response($jpeg, 200, ['Content-Type' => 'image/jpeg'])]);
 
-    $profile = Profile::create(['name' => 'Super Admin', 'sa' => 1, 'active' => 1]);
-    User::create(['username' => 'admin', 'name' => 'Admin', 'email' => 'admin@test.com', 'password' => bcrypt('password'), 'profile_id' => $profile->id, 'active' => 1]);
+    $role = Role::create(['name' => 'Super Admin', 'sa' => 1, 'active' => 1]);
+    User::create(['username' => 'admin', 'name' => 'Admin', 'email' => 'admin@test.com', 'password' => bcrypt('password'), 'role_id' => $role->id, 'active' => 1]);
     CmsLang::create(['name' => 'Español', 'iso' => 'es', 'active' => 1]);
     $this->english = CmsLang::create(['name' => 'English', 'iso' => 'en', 'active' => 1]);
 

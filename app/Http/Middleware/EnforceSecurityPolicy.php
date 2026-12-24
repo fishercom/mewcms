@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Apply the sign-in rules of the user's profile in the panel: someone whose profile asks
+ * Apply the sign-in rules of the user's role in the panel: someone whose role asks
  * for two-step verification must turn it on, and someone whose password expired must
  * choose a new one, before they can use anything else there.
  */
@@ -24,7 +24,7 @@ class EnforceSecurityPolicy
         }
 
         if ($user->mustSetUpTwoFactor() && ! $request->is('settings/security', 'settings/security/*')) {
-            return $this->sendTo($request, 'security.edit', __('Tu perfil exige la verificación en dos pasos. Actívala para seguir usando el panel.'));
+            return $this->sendTo($request, 'security.edit', __('Tu rol exige la verificación en dos pasos. Actívala para seguir usando el panel.'));
         }
 
         if ($user->passwordExpired() && ! $request->is('settings/password', 'settings/password/*')) {

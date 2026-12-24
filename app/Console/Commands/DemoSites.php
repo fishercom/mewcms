@@ -21,7 +21,7 @@ use RuntimeException;
  * the photos are downloaded from Unsplash into the media library (and kept in
  * storage/app/private/content-cache, so a re-run needs no network).
  *
- * Users, profiles, the admin tables, languages and themes are not touched.
+ * Users, roles, the admin tables, languages and themes are not touched.
  */
 class DemoSites extends Command
 {

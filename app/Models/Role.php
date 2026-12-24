@@ -6,12 +6,12 @@ use App\Models\Concerns\LogsAdminActivity;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class Profile extends Model
+class Role extends Model
 {
     use HasFactory;
     use LogsAdminActivity;
 
-    protected $table = 'profiles';
+    protected $table = 'roles';
 
     protected $fillable = ['name', 'active', 'sa', 'all_sites', 'require_two_factor', 'password_max_age_days'];
 
@@ -25,20 +25,20 @@ class Profile extends Model
 
     public function permissions()
     {
-        return $this->hasMany(AdmPermission::class, 'profile_id');
+        return $this->hasMany(AdmPermission::class, 'role_id');
     }
 
     /**
-     * The sites a profile that is not allowed on every site may work on.
+     * The sites a role that is not allowed on every site may work on.
      */
     public function sites()
     {
-        return $this->belongsToMany(CmsSite::class, 'profile_sites', 'profile_id', 'site_id');
+        return $this->belongsToMany(CmsSite::class, 'role_sites', 'role_id', 'site_id');
     }
 
     /**
-     * The ids of the sites this profile is limited to, or null when it may work on every
-     * site (super administrators, and profiles with "all sites", also the ones created later).
+     * The ids of the sites this role is limited to, or null when it may work on every
+     * site (super administrators, and roles with "all sites", also the ones created later).
      *
      * @return list<int>|null
      */
@@ -53,6 +53,6 @@ class Profile extends Model
 
     public function adminActivityModule(): string
     {
-        return 'profiles';
+        return 'roles';
     }
 }

@@ -195,7 +195,7 @@ function TwoFactorSection({ state }: { state: TwoFactorState }) {
 
             {state.required && !state.enabled && (
                 <p className="border-warning/40 bg-warning/10 rounded-lg border p-4 text-sm">
-                    {t('Tu perfil exige la verificación en dos pasos. Actívala para seguir usando el panel.')}
+                    {t('Tu rol exige la verificación en dos pasos. Actívala para seguir usando el panel.')}
                 </p>
             )}
 
@@ -210,7 +210,7 @@ function TwoFactorSection({ state }: { state: TwoFactorState }) {
                     </p>
                     {state.required && (
                         <p className="text-muted-foreground text-sm">
-                            {t('Tu perfil exige la verificación en dos pasos, así que no se puede desactivar.')}
+                            {t('Tu rol exige la verificación en dos pasos, así que no se puede desactivar.')}
                         </p>
                     )}
                     <p className={state.recoveryCodesLeft <= 2 ? 'text-warning text-sm' : 'text-muted-foreground text-sm'}>

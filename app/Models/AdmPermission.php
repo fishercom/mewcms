@@ -11,7 +11,7 @@ class AdmPermission extends Model
      *
      * @var array
      */
-    protected $fillable = ['event_id', 'profile_id'];
+    protected $fillable = ['event_id', 'role_id'];
 
     protected $table = 'adm_permissions';
 }

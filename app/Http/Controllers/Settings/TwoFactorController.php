@@ -72,7 +72,7 @@ class TwoFactorController extends Controller
     public function disable(Request $request): RedirectResponse
     {
         $request->validate(['password' => ['required', 'current_password']]);
-        abort_if((bool) $request->user()->profile?->require_two_factor, 403, __('Tu perfil exige la verificación en dos pasos.'));
+        abort_if((bool) $request->user()->role?->require_two_factor, 403, __('Tu rol exige la verificación en dos pasos.'));
 
         $this->twoFactor->disable($request->user());
 

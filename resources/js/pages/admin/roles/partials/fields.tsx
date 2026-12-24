@@ -4,7 +4,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { t } from '@/lib/i18n';
-import { ProfileForm } from '@/types';
+import { RoleForm } from '@/types';
 import { AdmModule } from '@/types/models/adm-module';
 import { Link, usePage } from '@inertiajs/react';
 import { Save, ShieldCheck, X } from 'lucide-react';
@@ -28,8 +28,8 @@ export interface SiteOption {
 }
 
 interface Props {
-    data: ProfileForm;
-    setData: (data: ProfileForm) => void;
+    data: RoleForm;
+    setData: (data: RoleForm) => void;
     errors: Record<string, string>;
     processing: boolean;
     modules: AdmModule[];
@@ -65,7 +65,7 @@ function canSet(module: AdmModule, level: Level): boolean {
     return level === 'none' || (level === 'list' ? list !== undefined : manage !== undefined);
 }
 
-export default function ProfileFormFields({ data, setData, errors, processing, modules, sites }: Props) {
+export default function RoleFormFields({ data, setData, errors, processing, modules, sites }: Props) {
     const { auth } = usePage<{ auth?: { permissions?: { super_admin?: boolean } | null } }>().props;
     const isSuperAdmin = Boolean(auth?.permissions?.super_admin);
     const permissions = data.permissions ?? [];
@@ -101,7 +101,7 @@ export default function ProfileFormFields({ data, setData, errors, processing, m
             <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
                 <div className="flex items-center gap-2">
                     <Checkbox id="active" checked={Boolean(data.active)} onCheckedChange={(v) => setData({ ...data, active: v === true })} />
-                    <Label htmlFor="active">{t('Perfil activo')}</Label>
+                    <Label htmlFor="active">{t('Rol activo')}</Label>
                 </div>
                 {(isSuperAdmin || data.sa) && (
                     <div className="flex items-center gap-2">
@@ -252,12 +252,12 @@ export default function ProfileFormFields({ data, setData, errors, processing, m
     );
 }
 
-/** Cancelar / Guardar at the end of the profile form. */
-export function ProfileFormActions({ processing }: { processing: boolean }) {
+/** Cancelar / Guardar at the end of the role form. */
+export function RoleFormActions({ processing }: { processing: boolean }) {
     return (
         <div className="flex items-center justify-end gap-3">
             <Button variant="outline" asChild>
-                <Link href={route('profiles.index')}>
+                <Link href={route('roles.index')}>
                     <X className="h-4 w-4" />
                     {t('Cancelar')}
                 </Link>

@@ -52,7 +52,7 @@ class SiteController extends Controller
 
         return Inertia::render('admin/sites/index', [
             'items' => $items,
-            // A profile limited to some sites can't create sites: it could not see them
+            // A role limited to some sites can't create sites: it could not see them
             'can_create' => $allowed === null,
             'themes' => Themes::all(),
         ]);
@@ -194,7 +194,7 @@ class SiteController extends Controller
     }
 
     /**
-     * A site the user's profile may work on. Other sites look like sites that don't exist.
+     * A site the user's role may work on. Other sites look like sites that don't exist.
      */
     protected function findAllowed(mixed $id, Request $request): CmsSite
     {
@@ -206,7 +206,7 @@ class SiteController extends Controller
 
     protected function authorizeNewSite(Request $request): void
     {
-        abort_unless($request->user()->allowedSiteIds() === null, 403, __('Tu perfil solo puede trabajar en algunos sitios y no puede crear sitios nuevos.'));
+        abort_unless($request->user()->allowedSiteIds() === null, 403, __('Tu rol solo puede trabajar en algunos sitios y no puede crear sitios nuevos.'));
     }
 
     /**

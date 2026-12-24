@@ -1,16 +1,16 @@
 import FormLayout from '@/layouts/module/Form';
 import ModuleLayout from '@/layouts/module/layout';
 import { t } from '@/lib/i18n';
-import { updateProfile } from '@/services/profiles';
-import { Profile, ProfileForm } from '@/types';
+import { updateRole } from '@/services/roles';
+import { Role, RoleForm } from '@/types';
 import { AdmModule } from '@/types/models/adm-module';
 import { usePage } from '@inertiajs/react';
 import { FormEventHandler, useState } from 'react';
-import ProfileFormFields, { ProfileFormActions, SiteOption } from './partials/fields';
+import RoleFormFields, { RoleFormActions, SiteOption } from './partials/fields';
 
 export default function Edit() {
-    const { item, modules, sites } = usePage<{ item: Profile; modules: AdmModule[]; sites: SiteOption[] }>().props;
-    const [data, setData] = useState<Required<ProfileForm>>({
+    const { item, modules, sites } = usePage<{ item: Role; modules: AdmModule[]; sites: SiteOption[] }>().props;
+    const [data, setData] = useState<Required<RoleForm>>({
         id: item.id,
         name: item.name,
         active: item.active ?? false,
@@ -24,12 +24,12 @@ export default function Edit() {
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [processing, setProcessing] = useState(false);
 
-    const updateProfileHandler: FormEventHandler = (e) => {
+    const updateRoleHandler: FormEventHandler = (e) => {
         e.preventDefault();
         setProcessing(true);
         setErrors({});
 
-        updateProfile(data.id!, data, {
+        updateRole(data.id!, data, {
             onSuccess: () => {
                 setProcessing(false);
             },
@@ -43,10 +43,10 @@ export default function Edit() {
     return (
         <ModuleLayout view={t('Editar')}>
             <FormLayout>
-                <form onSubmit={updateProfileHandler} className="max-w-4xl space-y-6">
-                    <ProfileFormFields data={data} setData={setData} errors={errors} processing={processing} modules={modules} sites={sites} />
+                <form onSubmit={updateRoleHandler} className="max-w-4xl space-y-6">
+                    <RoleFormFields data={data} setData={setData} errors={errors} processing={processing} modules={modules} sites={sites} />
 
-                    <ProfileFormActions processing={processing} />
+                    <RoleFormActions processing={processing} />
                 </form>
             </FormLayout>
         </ModuleLayout>

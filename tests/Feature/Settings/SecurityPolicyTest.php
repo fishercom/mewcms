@@ -10,13 +10,13 @@ uses(RefreshDatabase::class);
 function panelUser(array $policy = []): User
 {
     $user = User::factory()->create();
-    $user->profile->forceFill($policy)->save();
+    $user->role->forceFill($policy)->save();
     grantPermissions($user, ['pages' => 'administrar']);
 
     return $user->fresh();
 }
 
-test('a profile that requires two-step verification sends users without it to turn it on', function (): void {
+test('a role that requires two-step verification sends users without it to turn it on', function (): void {
     $user = panelUser(['require_two_factor' => true]);
 
     $this->actingAs($user)->get('/admin/pages')
@@ -31,7 +31,7 @@ test('a profile that requires two-step verification sends users without it to tu
     $this->get('/admin/pages')->assertOk();
 });
 
-test('it cannot be turned off while the profile requires it', function (): void {
+test('it cannot be turned off while the role requires it', function (): void {
     $user = panelUser(['require_two_factor' => true]);
     $user->forceFill(['two_factor_secret' => app(TwoFactor::class)->newSecret(), 'two_factor_confirmed_at' => now()])->save();
 
@@ -80,21 +80,21 @@ test('signing in does not reset the age of a password', function (): void {
     $this->get('/admin/pages')->assertRedirect(route('password.edit'));
 });
 
-test('the rules can be set on a profile', function (): void {
+test('the rules can be set on a role', function (): void {
     $admin = User::factory()->superAdmin()->create();
-    $profile = User::factory()->create()->profile;
+    $role = User::factory()->create()->role;
 
-    $this->actingAs($admin)->put("/admin/profiles/{$profile->id}", [
+    $this->actingAs($admin)->put("/admin/roles/{$role->id}", [
         'name' => 'Editores',
         'active' => true,
         'require_two_factor' => true,
         'password_max_age_days' => 60,
-    ])->assertRedirect('/admin/profiles');
+    ])->assertRedirect('/admin/roles');
 
-    $profile->refresh();
-    expect($profile->require_two_factor)->toBeTrue()->and($profile->password_max_age_days)->toBe(60);
+    $role->refresh();
+    expect($role->require_two_factor)->toBeTrue()->and($role->password_max_age_days)->toBe(60);
 
-    $this->put("/admin/profiles/{$profile->id}", ['name' => 'Editores', 'password_max_age_days' => 0])->assertSessionHasErrors('password_max_age_days');
-    $this->put("/admin/profiles/{$profile->id}", ['name' => 'Editores'])->assertSessionHasNoErrors();
-    expect($profile->fresh()->require_two_factor)->toBeFalse()->and($profile->fresh()->password_max_age_days)->toBeNull();
+    $this->put("/admin/roles/{$role->id}", ['name' => 'Editores', 'password_max_age_days' => 0])->assertSessionHasErrors('password_max_age_days');
+    $this->put("/admin/roles/{$role->id}", ['name' => 'Editores'])->assertSessionHasNoErrors();
+    expect($role->fresh()->require_two_factor)->toBeFalse()->and($role->fresh()->password_max_age_days)->toBeNull();
 });

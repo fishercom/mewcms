@@ -8,7 +8,7 @@ return [
     |--------------------------------------------------------------------------
     |
     | When disabled, the /register routes return 404. Users created through
-    | public registration have no profile, so they cannot reach the admin
+    | public registration have no role, so they cannot reach the admin
     | until an administrator assigns them one.
     |
     */
