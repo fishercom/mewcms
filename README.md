@@ -326,6 +326,8 @@ php artisan cms:content-import default
 
 `php artisan cms:demo-sites` instead builds the two demo sites (a pet boutique with the `velvet` theme and its journal with the `journal` theme) from the starting content of those themes. It replaces all the content, so use it on a fresh install.
 
+`php artisan cms:export` writes a site's content and media to a `.zip`, to move it to another installation or to MewCMS .NET (see [Site export format](docs/export-format.md)).
+
 #### Access control & security settings
 
 - **Profiles and permissions are enforced.** Each admin module has a *Listar* (read) and *Administrar* (create/edit/delete) permission. Assign them to profiles under *Perfiles*; the sidebar only shows modules the user can open. Profiles flagged as super admin bypass these checks.
