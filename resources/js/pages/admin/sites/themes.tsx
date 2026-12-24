@@ -52,6 +52,9 @@ export default function Themes() {
     };
 
     const deleteBlockReason = (theme: ThemeCard): string | undefined => {
+        if (themes.length <= 1) {
+            return t('Debe quedar al menos un tema instalado.');
+        }
         if (theme.sites.length > 0) {
             return t('Hay sitios que usan este tema.');
         }
@@ -101,7 +104,7 @@ export default function Themes() {
 
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                     {themes.map((theme) => {
-                        const showDelete = canDelete && theme.slug !== 'default';
+                        const showDelete = canDelete;
                         const blockReason = deleteBlockReason(theme);
 
                         return (

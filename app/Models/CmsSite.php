@@ -42,7 +42,7 @@ class CmsSite extends Model
             $site->currency = filled($site->currency) ? strtoupper((string) $site->currency) : null;
 
             if (blank($site->theme) || ! Themes::exists($site->theme)) {
-                $site->theme = Themes::DEFAULT;
+                $site->theme = Themes::fallback();
             }
         });
 

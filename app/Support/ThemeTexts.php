@@ -42,17 +42,29 @@ class ThemeTexts
     }
 
     /**
-     * Keys used by the pages of $theme's own folder (and, for the default theme, by the shared parts).
+     * Keys used by the pages of $theme's own folder.
      *
      * @return list<string>
      */
     public static function used(string $theme): array
     {
         $keys = self::extract(Themes::dir($theme));
-        if ($theme === Themes::DEFAULT) {
-            foreach (self::coreSources() as $source) {
-                $keys = [...$keys, ...self::extract($source)];
-            }
+        $keys = array_values(array_unique($keys));
+        sort($keys);
+
+        return $keys;
+    }
+
+    /**
+     * Keys used by shared core front-end components (blocks, forms, sliders, language switcher).
+     *
+     * @return list<string>
+     */
+    public static function coreUsed(): array
+    {
+        $keys = [];
+        foreach (self::coreSources() as $source) {
+            $keys = [...$keys, ...self::extract($source)];
         }
         $keys = array_values(array_unique($keys));
         sort($keys);
@@ -185,15 +197,16 @@ class ThemeTexts
     }
 
     /**
-     * Folders whose catalogs make up $theme's texts, weakest first: the default theme,
-     * the built theme whose pages $theme uses, and $theme itself.
+     * Folders whose catalogs make up $theme's texts, weakest first: shared CMS core front-end
+     * texts, the built theme whose pages $theme uses (for uploaded themes), and $theme itself.
      *
      * @return list<string>
      */
     public static function sources(string $theme): array
     {
-        $folders = [Themes::path(Themes::DEFAULT), Themes::path(Themes::layout($theme))];
+        $folders = [resource_path('js/front')];
         if (Themes::exists($theme)) {
+            $folders[] = Themes::path(Themes::layout($theme));
             $folders[] = Themes::dir($theme);
         }
 

@@ -121,7 +121,8 @@ class Themes
 
         $layout = $slug;
         if ($uploaded) {
-            $layout = in_array($info['layout'] ?? null, $layouts, true) ? $info['layout'] : self::DEFAULT;
+            $fallbackLayout = in_array(self::DEFAULT, $layouts, true) ? self::DEFAULT : ($layouts[0] ?? self::DEFAULT);
+            $layout = in_array($info['layout'] ?? null, $layouts, true) ? $info['layout'] : $fallbackLayout;
         }
 
         $styles = [];
@@ -261,13 +262,33 @@ class Themes
     }
 
     /**
+     * Fallback theme slug when a site has none or names a removed theme:
+     * prefers "default" when installed, otherwise the first available built-in theme.
+     */
+    public static function fallback(): string
+    {
+        $all = self::all();
+        if (isset($all[self::DEFAULT])) {
+            return self::DEFAULT;
+        }
+
+        foreach ($all as $slug => $theme) {
+            if (! $theme['uploaded']) {
+                return $slug;
+            }
+        }
+
+        return array_key_first($all) ?? self::DEFAULT;
+    }
+
+    /**
      * The current site's theme.
      */
     public static function current(): string
     {
         $theme = Sites::current()?->theme;
 
-        return self::exists($theme) ? $theme : self::DEFAULT;
+        return self::exists($theme) ? $theme : self::fallback();
     }
 
     /**
@@ -278,7 +299,7 @@ class Themes
     {
         $theme ??= self::current();
 
-        return self::all()[$theme]['layout'] ?? self::DEFAULT;
+        return self::all()[$theme]['layout'] ?? self::fallback();
     }
 
     /**
@@ -301,7 +322,11 @@ class Themes
         $theme = self::layout($theme);
         $file = $component.'.tsx';
 
-        return 'resources/themes/'.(is_file(self::path($theme, $file)) ? $theme : self::DEFAULT).'/'.$file;
+        if (is_file(self::path($theme, $file))) {
+            return 'resources/themes/'.$theme.'/'.$file;
+        }
+
+        return 'resources/themes/'.self::fallback().'/'.$file;
     }
 
     /**
@@ -311,7 +336,11 @@ class Themes
     {
         $theme = self::layout($theme);
 
-        return 'resources/themes/'.(is_file(self::path($theme, 'css/theme.css')) ? $theme : self::DEFAULT).'/css/theme.css';
+        if (is_file(self::path($theme, 'css/theme.css'))) {
+            return 'resources/themes/'.$theme.'/css/theme.css';
+        }
+
+        return 'resources/themes/'.self::fallback().'/css/theme.css';
     }
 
     /**
@@ -340,8 +369,7 @@ class Themes
     }
 
     /**
-     * Page template files ("front/templates/*.tsx") of the default theme and $theme,
-     * keyed by file name; the theme's own copy wins.
+     * Page template files ("front/templates/*.tsx") of $theme (each theme is self-contained).
      *
      * @return array<string, string>
      */
@@ -350,10 +378,8 @@ class Themes
         $theme = self::layout($theme);
 
         $files = [];
-        foreach (array_unique([self::DEFAULT, $theme]) as $slug) {
-            foreach (glob(self::templatesPath($slug).'/*.tsx') ?: [] as $file) {
-                $files[basename($file)] = $file;
-            }
+        foreach (glob(self::templatesPath($theme).'/*.tsx') ?: [] as $file) {
+            $files[basename($file)] = $file;
         }
         ksort($files);
 
@@ -363,9 +389,9 @@ class Themes
     /**
      * Folder of a theme's page templates.
      */
-    public static function templatesPath(string $theme = self::DEFAULT): string
+    public static function templatesPath(?string $theme = null): string
     {
-        return self::path($theme, 'front/templates');
+        return self::path($theme ?? self::fallback(), 'front/templates');
     }
 
     /**

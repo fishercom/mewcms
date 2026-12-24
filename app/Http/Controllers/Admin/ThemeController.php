@@ -19,7 +19,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
  * Admin → Sites → Themes: the installed themes, and the ones uploaded as a .zip.
- * Super administrators may permanently delete unused themes (except the default theme).
+ * Super administrators may permanently delete any unused theme as long as at least one remains.
  */
 class ThemeController extends Controller
 {
@@ -82,7 +82,7 @@ class ThemeController extends Controller
     }
 
     /**
-     * Permanently delete an unused theme (uploaded or built-in, never "default").
+     * Permanently delete any unused theme (uploaded or built-in) as long as at least one theme remains.
      * Requires super administrator privileges, current password, and typing the theme slug.
      */
     public function destroy(string $theme, Request $request): RedirectResponse
@@ -93,8 +93,8 @@ class ThemeController extends Controller
         $all = Themes::all();
         $info = $all[$theme];
 
-        if ($theme === Themes::DEFAULT) {
-            return back()->withErrors(['error' => __('El tema por defecto no se puede eliminar.')]);
+        if (count($all) <= 1) {
+            return back()->withErrors(['error' => __('Debe quedar al menos un tema instalado.')]);
         }
 
         if (CmsSite::where('theme', $theme)->exists()) {

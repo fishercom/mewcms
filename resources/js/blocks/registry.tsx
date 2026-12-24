@@ -43,11 +43,7 @@ const THEME_RENDERERS = import.meta.glob<ComponentType<BlockRenderProps>>('../..
 
 /** The renderer of a block type for a theme: the theme's own, else the CMS's */
 export function blockRenderer(type: string, theme?: string | null): ComponentType<BlockRenderProps> | undefined {
-    return (
-        (theme ? THEME_RENDERERS[`../../themes/${theme}/front/blocks/${type}.tsx`] : undefined) ??
-        BLOCK_RENDERERS[type] ??
-        THEME_RENDERERS[`../../themes/default/front/blocks/${type}.tsx`]
-    );
+    return (theme ? THEME_RENDERERS[`../../themes/${theme}/front/blocks/${type}.tsx`] : undefined) ?? BLOCK_RENDERERS[type];
 }
 
 /** blockRenderer for the theme of the current site */
