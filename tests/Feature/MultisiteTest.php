@@ -7,7 +7,7 @@ use App\Models\CmsMenu;
 use App\Models\CmsPage;
 use App\Models\CmsPost;
 use App\Models\CmsSite;
-use App\Models\Profile;
+use App\Models\Role;
 use App\Models\User;
 use App\Support\FrontCache;
 use App\Support\Sites;
@@ -16,13 +16,13 @@ use Illuminate\Support\Facades\File;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function (): void {
-    $profile = Profile::create(['name' => 'Super Admin', 'sa' => 1, 'active' => 1]);
+    $role = Role::create(['name' => 'Super Admin', 'sa' => 1, 'active' => 1]);
     $this->user = User::create([
         'username' => 'testadmin',
         'name' => 'Test Admin',
         'email' => 'admin@test.com',
         'password' => bcrypt('password'),
-        'profile_id' => $profile->id,
+        'role_id' => $role->id,
         'active' => 1,
     ]);
 

@@ -1,6 +1,6 @@
 export interface User {
     id: number;
-    profile_id?: number;
+    role_id?: number;
     email: string;
     email_verified_at?: string;
     username?: string;

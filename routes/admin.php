@@ -14,7 +14,7 @@ use App\Http\Controllers\Admin\MenuController;
 use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\PostController;
 use App\Http\Controllers\Admin\PostTypeController;
-use App\Http\Controllers\Admin\ProfileController;
+use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\RedirectController;
 use App\Http\Controllers\Admin\RegisterController;
 use App\Http\Controllers\Admin\SeoReviewController;
@@ -53,7 +53,7 @@ Route::middleware(['auth', 'admin.permission'])->prefix('admin')->group(function
     Route::get('custom-fields/root', [CustomFieldController::class, 'root'])->name('custom-fields.root');
     Route::get('custom-fields/{custom_field}/children', [CustomFieldController::class, 'children'])->name('custom-fields.children');
 
-    Route::resource('profiles', ProfileController::class);
+    Route::resource('roles', RoleController::class);
     Route::delete('users/{user}/two-factor', [UserController::class, 'resetTwoFactor'])->name('users.two-factor');
     Route::resource('users', UserController::class);
     Route::resource('langs', LangController::class);

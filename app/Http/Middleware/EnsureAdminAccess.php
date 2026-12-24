@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Allow only users with an active admin profile into the admin panel.
+ * Allow only users with an active admin role into the admin panel.
  */
 class EnsureAdminAccess
 {

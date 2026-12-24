@@ -4,9 +4,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Textarea } from '@/components/ui/textarea';
 import { t } from '@/lib/i18n';
-import { Profile } from '@/types/models/profile';
+import { Role } from '@/types/models/role';
 
 export interface UserForm {
     id?: number;
@@ -15,8 +14,7 @@ export interface UserForm {
     password?: string;
     name: string;
     lastname: string;
-    profile_id: number;
-    metadata: Record<string, unknown>;
+    role_id: number;
     active: boolean;
     default: boolean;
     [key: string]: string | number | boolean | null | undefined | Record<string, unknown>;
@@ -27,10 +25,10 @@ interface Props {
     setData: (data: UserForm) => void;
     errors: Record<string, string>;
     processing: boolean;
-    profiles: Profile[];
+    roles: Role[];
 }
 
-export default function UserFormFields({ data, setData, errors, processing, profiles }: Props) {
+export default function UserFormFields({ data, setData, errors, processing, roles }: Props) {
     return (
         <>
             <div className="grid gap-2">
@@ -107,43 +105,24 @@ export default function UserFormFields({ data, setData, errors, processing, prof
             </div>
 
             <div className="grid gap-2">
-                <Label htmlFor="profile_id">{t('Profile')}</Label>
+                <Label htmlFor="role_id">{t('Role')}</Label>
                 <Select
-                    value={data.profile_id.toString()}
-                    onValueChange={(value) => setData({ ...data, profile_id: Number(value) })}
+                    value={data.role_id.toString()}
+                    onValueChange={(value) => setData({ ...data, role_id: Number(value) })}
                     disabled={processing}
                 >
                     <SelectTrigger>
-                        <SelectValue placeholder={t('Select a profile')} />
+                        <SelectValue placeholder={t('Select a role')} />
                     </SelectTrigger>
                     <SelectContent>
-                        {profiles.map((profile) => (
-                            <SelectItem key={profile.id} value={profile.id.toString()}>
-                                {profile.name}
+                        {roles.map((role) => (
+                            <SelectItem key={role.id} value={role.id.toString()}>
+                                {role.name}
                             </SelectItem>
                         ))}
                     </SelectContent>
                 </Select>
-                <InputError message={errors.profile_id} />
-            </div>
-
-            <div className="grid gap-2">
-                <Label htmlFor="metadata">{t('Metadata')}</Label>
-                <Textarea
-                    id="metadata"
-                    tabIndex={7}
-                    autoComplete="metadata"
-                    value={JSON.stringify(data.metadata, null, 2)}
-                    onChange={(e) => {
-                        try {
-                            setData({ ...data, metadata: JSON.parse(e.target.value) });
-                        } catch (error) {
-                            console.error('Invalid JSON for metadata:', error);
-                        }
-                    }}
-                    disabled={processing}
-                />
-                <InputError message={errors.metadata} />
+                <InputError message={errors.role_id} />
             </div>
 
             <div className="flex items-center space-x-3">
@@ -152,7 +131,7 @@ export default function UserFormFields({ data, setData, errors, processing, prof
                     name="active"
                     checked={Boolean(data.active)}
                     onClick={() => setData({ ...data, active: !data.active })}
-                    tabIndex={8}
+                    tabIndex={7}
                 />
                 <Label htmlFor="active">{t('Active')}</Label>
             </div>
@@ -163,7 +142,7 @@ export default function UserFormFields({ data, setData, errors, processing, prof
                     name="default"
                     checked={Boolean(data.default)}
                     onClick={() => setData({ ...data, default: !data.default })}
-                    tabIndex={9}
+                    tabIndex={8}
                 />
                 <Label htmlFor="default">{t('Default')}</Label>
             </div>

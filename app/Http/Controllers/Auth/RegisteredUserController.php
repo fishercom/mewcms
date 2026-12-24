@@ -41,13 +41,13 @@ class RegisteredUserController extends Controller
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
-        // Self-registered users get no profile: an administrator must grant admin access
+        // Self-registered users get no role: an administrator must grant admin access
         $user = new User([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
         ]);
-        $user->profile_id = null;
+        $user->role_id = null;
         $user->save();
 
         event(new Registered($user));

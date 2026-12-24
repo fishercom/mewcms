@@ -6,11 +6,11 @@ import { FormEventHandler, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { t } from '@/lib/i18n';
 import { createUser } from '@/services/users';
-import { Profile } from '@/types/models/profile';
+import { Role } from '@/types/models/role';
 import UserFormFields, { UserForm } from './partials/fields';
 
 export default function Create() {
-    const { profiles } = usePage<{ profiles: Profile[] }>().props;
+    const { roles } = usePage<{ roles: Role[] }>().props;
 
     const item: UserForm = {
         username: '',
@@ -18,8 +18,7 @@ export default function Create() {
         password: '',
         name: '',
         lastname: '',
-        profile_id: profiles[0]?.id || 0,
-        metadata: {},
+        role_id: roles[0]?.id || 0,
         active: false,
         default: false,
     };
@@ -48,7 +47,7 @@ export default function Create() {
         <ModuleLayout view={t('Crear')}>
             <FormLayout>
                 <form onSubmit={createUserHandler} className="space-y-6">
-                    <UserFormFields data={data} setData={setData} errors={errors} processing={processing} profiles={profiles} />
+                    <UserFormFields data={data} setData={setData} errors={errors} processing={processing} roles={roles} />
 
                     <div className="flex items-center gap-4">
                         <Button disabled={processing}>{t('Guardar')}</Button>

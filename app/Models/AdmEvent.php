@@ -30,9 +30,9 @@ class AdmEvent extends Model
         return $this->belongsTo(AdmPermission::class, 'event_id', 'id');
     }
 
-    public function profile_permissions($profile_id)
+    public function role_permissions($role_id)
     {
         return $this->hasMany(AdmPermission::class, 'event_id', 'id')
-            ->where('profile_id', $profile_id);
+            ->where('role_id', $role_id);
     }
 }

@@ -348,11 +348,11 @@ class SiteExporter
     /** Accounts without passwords or two-step secrets: they sign in again with a new password */
     private function users(): Collection
     {
-        $profiles = DB::table('profiles')->pluck('name', 'id');
+        $roles = DB::table('roles')->pluck('name', 'id');
 
         return DB::table('users')->orderBy('id')->get()->map(fn ($r) => [
             'email' => strtolower($r->email), 'username' => $r->username, 'name' => $r->name, 'lastname' => $r->lastname,
-            'profile' => $profiles[$r->profile_id] ?? null, 'metadata' => $this->json($r->metadata), 'active' => (bool) $r->active,
+            'role' => $roles[$r->role_id] ?? null, 'metadata' => $this->json($r->metadata), 'active' => (bool) $r->active,
             'created_at' => $this->date($r->created_at),
         ]);
     }

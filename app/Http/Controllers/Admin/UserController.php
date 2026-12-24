@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AdmAction;
-use App\Models\Profile;
+use App\Models\Role;
 use App\Models\User;
 use App\Support\AdminActivity;
 use App\Support\TwoFactor;
@@ -25,7 +25,7 @@ class UserController extends Controller
     {
         $s = $request->get('s');
 
-        $profiles = Profile::all();
+        $roles = Role::all();
 
         $items = User::select()
             ->where(function ($query) use ($s): void {
@@ -37,16 +37,16 @@ class UserController extends Controller
 
         return Inertia::render('admin/users/index', [
             'items' => $items,
-            'profiles' => $profiles,
+            'roles' => $roles,
         ]);
     }
 
     public function create()
     {
-        $profiles = Profile::all();
+        $roles = Role::all();
 
         return Inertia::render('admin/users/create', [
-            'profiles' => $profiles,
+            'roles' => $roles,
         ]);
     }
 
@@ -64,11 +64,11 @@ class UserController extends Controller
     public function edit($id, Request $request): Response
     {
         $item = User::find($id);
-        $profiles = Profile::all();
+        $roles = Role::all();
 
         return Inertia::render('admin/users/edit', [
             'item' => $item,
-            'profiles' => $profiles,
+            'roles' => $roles,
         ]);
     }
 
@@ -122,12 +122,12 @@ class UserController extends Controller
             'username' => 'nullable|string|max:255',
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user?->id)],
             'password' => [$user ? 'nullable' : 'required', 'string', Password::defaults()],
-            'profile_id' => 'nullable|integer|exists:profiles,id',
+            'role_id' => 'nullable|integer|exists:roles,id',
             'metadata' => 'nullable|array',
             'active' => 'nullable|boolean',
         ]);
 
-        $this->authorizeSuperAdminChange($request, $user, $data['profile_id'] ?? null);
+        $this->authorizeSuperAdminChange($request, $user, $data['role_id'] ?? null);
 
         if (empty($data['password'])) {
             unset($data['password']);
@@ -139,14 +139,14 @@ class UserController extends Controller
     /**
      * Only super administrators may create, edit or remove super administrators.
      */
-    protected function authorizeSuperAdminChange(Request $request, ?User $target, ?int $profileId = null): void
+    protected function authorizeSuperAdminChange(Request $request, ?User $target, ?int $roleId = null): void
     {
         if ($request->user()->isSuperAdmin()) {
             return;
         }
 
-        $grantsSuperAdmin = $profileId !== null && (bool) Profile::find($profileId)?->sa;
-        $touchesSuperAdmin = (bool) $target?->profile?->sa;
+        $grantsSuperAdmin = $roleId !== null && (bool) Role::find($roleId)?->sa;
+        $touchesSuperAdmin = (bool) $target?->role?->sa;
 
         abort_if($grantsSuperAdmin || $touchesSuperAdmin, 403);
     }

@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Enforce profile permissions on admin routes.
+ * Enforce role permissions on admin routes.
  *
  * The module is derived from the route name ("pages.edit" => "pages") unless
  * passed explicitly ("admin.permission:media"). Safe requests need the list action;

@@ -2,7 +2,7 @@
 
 use App\Models\CmsConfig;
 use App\Models\CmsSite;
-use App\Models\Profile;
+use App\Models\Role;
 use App\Models\User;
 use App\Support\Sites;
 use App\Support\Themes;
@@ -13,13 +13,13 @@ use Inertia\Testing\AssertableInertia as Assert;
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    $profile = Profile::create(['name' => 'Super Admin', 'sa' => 1, 'active' => 1]);
+    $role = Role::create(['name' => 'Super Admin', 'sa' => 1, 'active' => 1]);
     $this->user = User::create([
         'username' => 'testadmin',
         'name' => 'Test Admin',
         'email' => 'admin@test.com',
         'password' => bcrypt('password'),
-        'profile_id' => $profile->id,
+        'role_id' => $role->id,
         'active' => 1,
     ]);
 

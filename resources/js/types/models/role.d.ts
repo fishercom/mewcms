@@ -1,4 +1,4 @@
-export interface Profile {
+export interface Role {
     id: number;
     name: string;
     active?: boolean;

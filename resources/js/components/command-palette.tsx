@@ -1,9 +1,9 @@
+import { CachedIcon } from '@/components/cached-icon';
 import { t } from '@/lib/i18n';
 import { NavGroup, NavItem, SharedData } from '@/types';
 import { router, usePage } from '@inertiajs/react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { ArrowRight, ExternalLink, FilePlus, Globe, Menu as MenuIcon, PenTool, PlusCircle, Search, Sliders, X } from 'lucide-react';
-import { DynamicIcon, IconName } from 'lucide-react/dynamic';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 interface QuickAction {
@@ -270,7 +270,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
                                                                 }`}
                                                             >
                                                                 {mod.icon ? (
-                                                                    <DynamicIcon name={mod.icon as IconName} className="h-3.5 w-3.5" />
+                                                                    <CachedIcon name={mod.icon} className="h-3.5 w-3.5" />
                                                                 ) : (
                                                                     <PlusCircle className="h-3.5 w-3.5" />
                                                                 )}

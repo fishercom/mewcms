@@ -1,25 +1,25 @@
 import { Badge } from '@/components/ui/badge';
 import { useEffect, useState } from 'react';
 
-import { deleteProfile, getProfiles } from '@/services/profiles';
+import { deleteRole, getRoles } from '@/services/roles';
 import { router, usePage } from '@inertiajs/react';
 
 import { Button } from '@/components/ui/button';
 import { PaginationNav } from '@/components/ui/pagination-nav';
 import ModuleLayout from '@/layouts/module/layout';
 import { t } from '@/lib/i18n';
-import { Pagination, Profile } from '@/types';
+import { Pagination, Role } from '@/types';
 import { Input } from '@headlessui/react';
 import { format } from 'date-fns';
 import { Check, Edit, Plus, Search, Trash2 } from 'lucide-react';
 
 export default function Index() {
-    const { items } = usePage<{ items: Pagination<Profile> }>().props;
+    const { items } = usePage<{ items: Pagination<Role> }>().props;
     const [query, setQuery] = useState({ s: '' });
 
     useEffect(() => {
         if (query.s) {
-            getProfiles(query);
+            getRoles(query);
         }
     }, [query]);
 
@@ -28,8 +28,8 @@ export default function Index() {
         setQuery({ s: value });
     };
 
-    const deleteProfileHandler = (id: number) => {
-        deleteProfile(id);
+    const deleteRoleHandler = (id: number) => {
+        deleteRole(id);
     };
 
     return (
@@ -58,11 +58,11 @@ export default function Index() {
                     </div>
                     <div className="flex w-full justify-end md:w-auto">
                         <Button
-                            onClick={() => router.visit('/admin/profiles/create')}
+                            onClick={() => router.visit('/admin/roles/create')}
                             className="bg-primary text-primary-foreground hover:bg-primary/90 flex items-center gap-1.5"
                         >
                             <Plus className="h-4 w-4" />
-                            <span>{t('Agregar Perfil')}</span>
+                            <span>{t('Agregar Rol')}</span>
                         </Button>
                     </div>
                 </div>
@@ -89,7 +89,7 @@ export default function Index() {
                             </tr>
                         </thead>
                         <tbody>
-                            {items.data.map((item: Profile) => {
+                            {items.data.map((item: Role) => {
                                 return (
                                     <tr key={item.id} className="border-b">
                                         <th scope="row" className="text-foreground px-4 py-3 font-medium whitespace-nowrap">
@@ -114,7 +114,7 @@ export default function Index() {
                                                 variant="outline"
                                                 size="sm"
                                                 className="flex h-8 items-center gap-1 px-2.5"
-                                                onClick={() => router.visit(route('profiles.edit', item.id))}
+                                                onClick={() => router.visit(route('roles.edit', item.id))}
                                             >
                                                 <Edit className="h-3.5 w-3.5" />
                                                 <span>{t('Editar')}</span>
@@ -124,7 +124,7 @@ export default function Index() {
                                                 variant="ghost"
                                                 size="sm"
                                                 className="text-destructive hover:bg-destructive/10 hover:text-destructive flex h-8 items-center gap-1 px-2.5"
-                                                onClick={() => deleteProfileHandler(item.id)}
+                                                onClick={() => deleteRoleHandler(item.id)}
                                             >
                                                 <Trash2 className="h-3.5 w-3.5" />
                                                 <span>{t('Eliminar')}</span>

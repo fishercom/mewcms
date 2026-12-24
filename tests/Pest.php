@@ -49,7 +49,7 @@ expect()->extend('toBeOne', fn () => $this->toBe(1));
 */
 
 /**
- * Grant admin module permissions to a user's profile, e.g. ['pages' => 'administrar'].
+ * Grant admin module permissions to a user's role, e.g. ['pages' => 'administrar'].
  *
  * @param  array<string, string>  $permissions
  */
@@ -74,6 +74,6 @@ function grantPermissions(User $user, array $permissions): void
 
         $event = AdmEvent::firstOrCreate(['module_id' => $module->id, 'action_id' => $action->id]);
 
-        AdmPermission::firstOrCreate(['profile_id' => $user->profile_id, 'event_id' => $event->id]);
+        AdmPermission::firstOrCreate(['role_id' => $user->role_id, 'event_id' => $event->id]);
     }
 }

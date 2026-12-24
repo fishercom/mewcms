@@ -8,12 +8,12 @@ import { FormEventHandler, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { t } from '@/lib/i18n';
 import { updateUser } from '@/services/users';
-import { Profile } from '@/types/models/profile';
+import { Role } from '@/types/models/role';
 import { User } from '@/types/models/user';
 import UserFormFields, { UserForm } from './partials/fields';
 
 export default function Edit() {
-    const { item, profiles } = usePage<{ item: User; profiles: Profile[] }>().props;
+    const { item, roles } = usePage<{ item: User; roles: Role[] }>().props;
 
     const [data, setData] = useState<UserForm>({
         id: item.id,
@@ -21,8 +21,7 @@ export default function Edit() {
         email: item.email,
         name: item.name,
         lastname: item.lastname || '',
-        profile_id: item.profile_id || 0,
-        metadata: item.metadata || {},
+        role_id: item.role_id || 0,
         active: Boolean(item.active),
         default: Boolean(item.default),
     });
@@ -61,7 +60,7 @@ export default function Edit() {
         <ModuleLayout view={t('Editar')}>
             <FormLayout>
                 <form onSubmit={updateUserHandler} className="space-y-6">
-                    <UserFormFields data={data} setData={setData} errors={errors} processing={processing} profiles={profiles} />
+                    <UserFormFields data={data} setData={setData} errors={errors} processing={processing} roles={roles} />
 
                     {item.two_factor_confirmed_at && (
                         <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4">

@@ -77,7 +77,7 @@ export default function Password() {
                     />
                     <p className="text-muted-foreground -mt-3 text-sm">
                         {t('Al guardar una contraseña nueva se cierran tus sesiones en otros dispositivos.')}
-                        {maxAgeDays ? ' ' + t('Tu perfil pide cambiarla cada :days días.', { days: maxAgeDays }) : ''}
+                        {maxAgeDays ? ' ' + t('Tu rol pide cambiarla cada :days días.', { days: maxAgeDays }) : ''}
                     </p>
 
                     {expired && (

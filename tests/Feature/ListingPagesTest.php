@@ -137,6 +137,6 @@ it('looks for the listing among the pages of each site', function (): void {
         ->and(ListingPages::for('productos')['title'])->toBe('Nuestros productos');
 });
 
-it('keeps the choice away from a profile that cannot manage pages', function (): void {
+it('keeps the choice away from a role that cannot manage pages', function (): void {
     $this->actingAs(User::factory()->create())->post(route('pages.listing', $this->catalog->id), ['type' => 'productos'])->assertForbidden();
 });

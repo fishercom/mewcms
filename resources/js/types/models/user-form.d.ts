@@ -4,6 +4,6 @@ export interface UserForm {
     email: string;
     password: string;
     avatar: string;
-    profile_id: number;
+    role_id: number;
     active: boolean;
 }

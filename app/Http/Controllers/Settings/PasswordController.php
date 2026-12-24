@@ -23,7 +23,7 @@ class PasswordController extends Controller
             'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
             'status' => $request->session()->get('status'),
             'expired' => $request->user()->passwordExpired(),
-            'maxAgeDays' => $request->user()->profile?->password_max_age_days,
+            'maxAgeDays' => $request->user()->role?->password_max_age_days,
         ]);
     }
 

@@ -72,6 +72,7 @@ it('exports a site with its content, media files and references by id', function
         ->and($data['leads'][0])->toMatchArray(['form_id' => $form->id, 'email' => 'ana@example.com', 'fields' => ['empresa' => 'ACME']])
         ->and($data['redirects'][0])->toBe(['from' => 'viejo', 'to' => 'nosotros', 'status' => 301])
         ->and($data['users'][0]['email'])->toBe('adminc@mewcms.com')
+        ->and($data['users'][0]['role'])->toBe('Super')
         ->and($data['users'][0])->not->toHaveKey('password');
 });
 

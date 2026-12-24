@@ -2,13 +2,13 @@
 
 namespace Database\Factories;
 
-use App\Models\Profile;
+use App\Models\Role;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<Profile>
+ * @extends Factory<Role>
  */
-class ProfileFactory extends Factory
+class RoleFactory extends Factory
 {
     /**
      * Define the model's default state.
@@ -24,7 +24,7 @@ class ProfileFactory extends Factory
     }
 
     /**
-     * A super administrator profile, which bypasses module permissions.
+     * A super administrator role, which bypasses module permissions.
      */
     public function superAdmin(): static
     {

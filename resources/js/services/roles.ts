@@ -11,23 +11,23 @@ interface Callbacks {
     onFinish?: () => void;
 }
 
-export const getProfiles = (query: Record<string, unknown>) => {
+export const getRoles = (query: Record<string, unknown>) => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    router.get(route('profiles.index'), query as any, {
+    router.get(route('roles.index'), query as any, {
         preserveState: true,
         replace: true,
     });
 };
 
-export const deleteProfile = async (id: number) => {
+export const deleteRole = async (id: number) => {
     const confirmed = await confirmDialog({
-        title: t('¿Eliminar este perfil?'),
+        title: t('¿Eliminar este rol?'),
         description: t('Esta acción no se puede deshacer.'),
         confirmLabel: t('Eliminar'),
     });
     if (!confirmed) return;
 
-    router.delete(route('profiles.destroy', id), {
+    router.delete(route('roles.destroy', id), {
         preserveScroll: true,
         onError: () => {
             alert('Ocurrió un error al eliminar el registro.');
@@ -35,14 +35,14 @@ export const deleteProfile = async (id: number) => {
     });
 };
 
-export const createProfile = (data: Record<string, unknown>, callbacks: Callbacks) => {
-    router.post(route('profiles.store'), objectToFormData(data), callbacks);
+export const createRole = (data: Record<string, unknown>, callbacks: Callbacks) => {
+    router.post(route('roles.store'), objectToFormData(data), callbacks);
 };
 
-export const updateProfile = (id: number, data: Record<string, unknown>, callbacks: Callbacks) => {
+export const updateRole = (id: number, data: Record<string, unknown>, callbacks: Callbacks) => {
     const options = {
         ...data,
         _method: 'PUT',
     };
-    router.post(route('profiles.update', id), objectToFormData(options), callbacks);
+    router.post(route('roles.update', id), objectToFormData(options), callbacks);
 };

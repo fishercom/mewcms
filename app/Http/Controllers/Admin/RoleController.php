@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AdmModule;
 use App\Models\AdmPermission;
 use App\Models\CmsSite;
-use App\Models\Profile;
+use App\Models\Role;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Redirector;
@@ -15,16 +15,16 @@ use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
-class ProfileController extends Controller
+class RoleController extends Controller
 {
     /**
-     * Show the user's profile settings page.
+     * Display the roles index page.
      */
     public function index(Request $request): Response
     {
         $s = $request->get('s');
 
-        $items = Profile::select()
+        $items = Role::select()
             ->withCount('sites')
             ->where(function ($query) use ($s): void {
                 if (! empty($s)) {
@@ -33,66 +33,66 @@ class ProfileController extends Controller
             })
             ->paginate(15);
 
-        return Inertia::render('admin/profiles/index', [
+        return Inertia::render('admin/roles/index', [
             'items' => $items,
         ]);
     }
 
     public function create()
     {
-        return Inertia::render('admin/profiles/create', $this->formOptions());
+        return Inertia::render('admin/roles/create', $this->formOptions());
     }
 
     public function store(Request $request): Redirector|RedirectResponse
     {
         $data = $this->validatedData($request);
-        $profile = new Profile(Arr::except($data, ['permissions', 'site_ids']));
-        $profile->save();
-        $this->syncAccess($profile, $data);
+        $role = new Role(Arr::except($data, ['permissions', 'site_ids']));
+        $role->save();
+        $this->syncAccess($role, $data);
 
-        return redirect('admin/profiles')->with('success', __('Perfil creado.'));
+        return redirect('admin/roles')->with('success', __('Rol creado.'));
     }
 
     /**
-     * Show the user's profile settings page.
+     * Show the role edit page.
      */
     public function edit($id, Request $request): Response
     {
-        $item = Profile::findOrFail($id);
-        $item->permissions = AdmPermission::where('profile_id', $id)->pluck('event_id')->toArray();
+        $item = Role::findOrFail($id);
+        $item->permissions = AdmPermission::where('role_id', $id)->pluck('event_id')->toArray();
         $item->setAttribute('site_ids', $item->sites()->pluck('cms_sites.id')->all());
 
-        return Inertia::render('admin/profiles/edit', [
+        return Inertia::render('admin/roles/edit', [
             'item' => $item,
             ...$this->formOptions(),
         ]);
     }
 
     /**
-     * Update the user's profile settings.
+     * Update the role settings and permissions.
      */
     public function update($id, Request $request): RedirectResponse
     {
-        $item = Profile::findOrFail($id);
-        $this->authorizeProfileChange($request, $item);
+        $item = Role::findOrFail($id);
+        $this->authorizeRoleChange($request, $item);
         $data = $this->validatedData($request);
         $item->fill(Arr::except($data, ['permissions', 'site_ids']));
         $item->save();
         $this->syncAccess($item, $data);
 
-        return redirect('admin/profiles')->with('success', __('Perfil actualizado.'));
+        return redirect('admin/roles')->with('success', __('Rol actualizado.'));
     }
 
     /**
-     * Delete the user's account.
+     * Delete the role.
      */
     public function destroy($id, Request $request): RedirectResponse
     {
-        $item = Profile::findOrFail($id);
-        $this->authorizeProfileChange($request, $item);
+        $item = Role::findOrFail($id);
+        $this->authorizeRoleChange($request, $item);
         $item->delete();
 
-        return redirect('admin/profiles')->with('success', __('Perfil eliminado.'));
+        return redirect('admin/roles')->with('success', __('Rol eliminado.'));
     }
 
     /**
@@ -109,19 +109,19 @@ class ProfileController extends Controller
     }
 
     /**
-     * Replace the profile's permissions and allowed sites.
+     * Replace the role's permissions and allowed sites.
      *
      * @param  array<string, mixed>  $data
      */
-    protected function syncAccess(Profile $profile, array $data): void
+    protected function syncAccess(Role $role, array $data): void
     {
-        AdmPermission::where('profile_id', $profile->id)->delete();
+        AdmPermission::where('role_id', $role->id)->delete();
         foreach (array_unique($data['permissions'] ?? []) as $eventId) {
-            AdmPermission::create(['profile_id' => $profile->id, 'event_id' => $eventId]);
+            AdmPermission::create(['role_id' => $role->id, 'event_id' => $eventId]);
         }
 
         if (array_key_exists('all_sites', $data)) {
-            $profile->sites()->sync($profile->all_sites ? [] : array_unique($data['site_ids'] ?? []));
+            $role->sites()->sync($role->all_sites ? [] : array_unique($data['site_ids'] ?? []));
         }
     }
 
@@ -161,10 +161,10 @@ class ProfileController extends Controller
     }
 
     /**
-     * Only super administrators may change a super administrator profile.
+     * Only super administrators may change a super administrator role.
      */
-    protected function authorizeProfileChange(Request $request, Profile $profile): void
+    protected function authorizeRoleChange(Request $request, Role $role): void
     {
-        abort_if($profile->sa && ! $request->user()->isSuperAdmin(), 403);
+        abort_if($role->sa && ! $request->user()->isSuperAdmin(), 403);
     }
 }

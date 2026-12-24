@@ -1,13 +1,13 @@
 <?php
 
-use App\Models\Profile;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    $this->profile = Profile::create([
+    $this->role = Role::create([
         'name' => 'Super Admin',
         'sa' => 1,
         'active' => 1,
@@ -18,7 +18,7 @@ beforeEach(function (): void {
         'name' => 'Test Admin',
         'email' => 'admin@test.com',
         'password' => bcrypt('password'),
-        'profile_id' => $this->profile->id,
+        'role_id' => $this->role->id,
         'active' => 1,
     ]);
 

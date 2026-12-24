@@ -2,7 +2,7 @@
 
 namespace Database\Factories;
 
-use App\Models\Profile;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
@@ -24,10 +24,10 @@ class UserFactory extends Factory
      */
     public function definition(): array
     {
-        $profile = Profile::factory()->create();
+        $role = Role::factory()->create();
 
         return [
-            'profile_id' => $profile->id,
+            'role_id' => $role->id,
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
@@ -52,17 +52,17 @@ class UserFactory extends Factory
     public function superAdmin(): static
     {
         return $this->state(fn (array $attributes): array => [
-            'profile_id' => Profile::factory()->superAdmin()->create()->id,
+            'role_id' => Role::factory()->superAdmin()->create()->id,
         ]);
     }
 
     /**
-     * Indicate that the user has no admin profile, like a self-registered user.
+     * Indicate that the user has no admin role, like a self-registered user.
      */
-    public function withoutProfile(): static
+    public function withoutRole(): static
     {
         return $this->state(fn (array $attributes): array => [
-            'profile_id' => null,
+            'role_id' => null,
         ]);
     }
 }

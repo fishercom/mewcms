@@ -60,7 +60,7 @@ test('the dashboard shows what needs attention', function (): void {
         ->has('storage.size'));
 });
 
-test('the dashboard leaves out the sections a profile cannot open', function (): void {
+test('the dashboard leaves out the sections a role cannot open', function (): void {
     $user = User::factory()->create();
     grantPermissions($user, ['pages' => 'listar']);
 

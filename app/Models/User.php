@@ -20,7 +20,7 @@ class User extends Authenticatable
      * @var array
      */
     protected $fillable = [
-        'username', 'email', 'password', 'name', 'lastname', 'profile_id', 'metadata', 'active',
+        'username', 'email', 'password', 'name', 'lastname', 'role_id', 'metadata', 'active',
     ];
 
     /**
@@ -56,19 +56,19 @@ class User extends Authenticatable
     }
 
     /**
-     * The user's profile asks for two-step verification and they have not turned it on yet.
+     * The user's role asks for two-step verification and they have not turned it on yet.
      */
     public function mustSetUpTwoFactor(): bool
     {
-        return (bool) $this->profile?->require_two_factor && ! $this->hasTwoFactorEnabled();
+        return (bool) $this->role?->require_two_factor && ! $this->hasTwoFactorEnabled();
     }
 
     /**
-     * The user's profile limits how long a password lasts and theirs is older than that.
+     * The user's role limits how long a password lasts and theirs is older than that.
      */
     public function passwordExpired(): bool
     {
-        $days = $this->profile?->password_max_age_days;
+        $days = $this->role?->password_max_age_days;
         if (! $days) {
             return false;
         }
@@ -80,7 +80,7 @@ class User extends Authenticatable
 
     protected static function booted(): void
     {
-        // Remember when the password was set, for profiles whose passwords expire
+        // Remember when the password was set, for roles whose passwords expire
         static::saving(function (self $user): void {
             if ($user->isDirty('password') && ! $user->isDirty('password_changed_at')) {
                 $user->password_changed_at = now();
@@ -88,9 +88,9 @@ class User extends Authenticatable
         });
     }
 
-    public function profile()
+    public function role()
     {
-        return $this->hasOne(Profile::class, 'id', 'profile_id');
+        return $this->belongsTo(Role::class, 'role_id');
     }
 
     public function setPasswordAttribute($value)
@@ -109,7 +109,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Admin permissions granted through the user's profile, keyed by module.
+     * Admin permissions granted through the user's role, keyed by module.
      *
      * @var array<string, list<string>>|null
      */
@@ -124,12 +124,12 @@ class User extends Authenticatable
             return false;
         }
 
-        return (bool) $this->profile?->active;
+        return (bool) $this->role?->active;
     }
 
     public function isSuperAdmin(): bool
     {
-        return $this->canAccessAdmin() && (bool) $this->profile->sa;
+        return $this->canAccessAdmin() && (bool) $this->role->sa;
     }
 
     /**
@@ -162,7 +162,7 @@ class User extends Authenticatable
         }
 
         $events = AdmEvent::with(['module', 'action'])
-            ->whereIn('id', AdmPermission::where('profile_id', $this->profile_id)->select('event_id'))
+            ->whereIn('id', AdmPermission::where('role_id', $this->role_id)->select('event_id'))
             ->get();
 
         $permissions = [];
@@ -193,7 +193,7 @@ class User extends Authenticatable
             return $this->allowedSitesCache[0];
         }
 
-        $ids = Sites::all()->isEmpty() ? null : $this->profile?->allowedSiteIds();
+        $ids = Sites::all()->isEmpty() ? null : $this->role?->allowedSiteIds();
 
         return ($this->allowedSitesCache = [$ids])[0];
     }

@@ -142,7 +142,7 @@ it('offers the active patterns to the page and post editors', function (): void 
         ->where('blockPatterns.0.blocks.0.type', 'rich_text'));
 });
 
-it('keeps the module out of reach of a profile without permission', function (): void {
+it('keeps the module out of reach of a role without permission', function (): void {
     $user = User::factory()->create();
 
     $this->actingAs($user)->get('/admin/block-patterns')->assertForbidden();

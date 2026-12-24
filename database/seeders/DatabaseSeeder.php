@@ -10,7 +10,7 @@ use App\Models\CmsConfig;
 use App\Models\CmsCustomField;
 use App\Models\CmsLang;
 use App\Models\CmsSite;
-use App\Models\Profile;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
@@ -43,10 +43,10 @@ class DatabaseSeeder extends Seeder
             'active' => true,
         ]);
 
-        // 3. Profiles
-        $profileSa = Profile::create(['name' => 'Super', 'active' => true, 'sa' => '1']);
-        Profile::create(['name' => 'Admin', 'active' => true]);
-        Profile::create(['name' => 'Webmaster', 'active' => true]);
+        // 3. Roles
+        $roleSa = Role::create(['name' => 'Super', 'active' => true, 'sa' => '1']);
+        Role::create(['name' => 'Admin', 'active' => true]);
+        Role::create(['name' => 'Webmaster', 'active' => true]);
 
         // 4. Default Administrator User
         User::create([
@@ -54,7 +54,7 @@ class DatabaseSeeder extends Seeder
             'email' => 'adminc@mewcms.com',
             'password' => 'pwdMewCMS+77',
             'name' => 'Admin CMS',
-            'profile_id' => $profileSa->id,
+            'role_id' => $roleSa->id,
             'active' => '1',
             'default' => '1',
         ]);
@@ -248,9 +248,9 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'menu_id' => $menuAdmin->id,
-                'name' => 'Perfiles',
-                'url' => '/admin/profiles',
-                'route' => 'profiles.index',
+                'name' => 'Roles',
+                'url' => '/admin/roles',
+                'route' => 'roles.index',
                 'icon' => 'shield-check',
                 'position' => 3,
                 'visible' => true,

@@ -28,8 +28,8 @@ class SecurityController extends Controller
         return Inertia::render('settings/security', [
             'twoFactor' => [
                 'enabled' => $user->hasTwoFactorEnabled(),
-                // The user's profile asks for it: it cannot be turned off
-                'required' => (bool) $user->profile?->require_two_factor,
+                // The user's role asks for it: it cannot be turned off
+                'required' => (bool) $user->role?->require_two_factor,
                 'confirmedAt' => $user->two_factor_confirmed_at?->toIso8601String(),
                 'recoveryCodesLeft' => $twoFactor->remainingRecoveryCodes($user),
                 // Shown once, right after they are made

@@ -46,7 +46,7 @@ each of those sites.
 | `posts` | `id`, `post_type` (slug), `language`, `translation_group`, `author` (user email), `title`, `slug`, `custom_field_id`, `blocks`, `content`, `excerpt`, `featured_image`, `metadata`, `tag_ids`, `status`, `active`, `published_at`, `created_at`, `updated_at`, `deleted_at`. |
 | `menus` | `id`, `name`, `slug`, `description`, `language`, `auto_add_pages`, `auto_add_subpages`, `active`, `items[]` (`title`, `page_id`, `url`, `target`, `active`, `children[]`). |
 | `redirects` | `from`, `to`, `status`. |
-| `users` | `email`, `username`, `name`, `lastname`, `profile` (name), `metadata`, `active`, `created_at`. Never passwords or two-step secrets. |
+| `users` | `email`, `username`, `name`, `lastname`, `role` (name), `metadata`, `active`, `created_at`. Never passwords or two-step secrets. |
 
 Shared data (media, tags, post types, custom field groups, reusable blocks, users) goes with every site.
 References use the ids of this export (`parent_id`, `tag_ids`, `custom_field_id`, `page_id`, `form_id`).
