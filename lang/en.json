@@ -1413,5 +1413,15 @@
     "tú": "you",
     "No puedes eliminar tu propia cuenta.": "You cannot delete your own account.",
     "Exportar sitio": "Export site",
-    "Descarga el sitio completo en un .zip (páginas, entradas, menús, formularios y leads, sliders, medios, usuarios y ajustes) para llevarlo a MewCMS .NET con «Importar sitio desde .zip».": "Download the whole site as a .zip (pages, posts, menus, forms and leads, sliders, media, users and settings) to move it to MewCMS .NET with «Importar sitio desde .zip»."
+    "Descarga el sitio completo en un .zip (páginas, entradas, menús, formularios y leads, sliders, medios, usuarios y ajustes) para llevarlo a MewCMS .NET con «Importar sitio desde .zip».": "Download the whole site as a .zip (pages, posts, menus, forms and leads, sliders, media, users and settings) to move it to MewCMS .NET with «Importar sitio desde .zip».",
+    "¿Reemplazar el contenido del sitio por el de ejemplo de «:theme»?": "Replace the site's content with the example content of «:theme»?",
+    "Se borran las páginas, entradas, menús, formularios y sliders del sitio y se cargan los del tema. No se puede deshacer.": "The site's pages, posts, menus, forms and sliders are deleted and the theme's are loaded. This cannot be undone.",
+    "Mantener mi contenido": "Keep my content",
+    "¿Cargar el contenido de ejemplo de «:theme»?": "Load the example content of «:theme»?",
+    "Se añaden al sitio las páginas, entradas, menús y formularios de ejemplo que trae el tema. Solo se ofrece ahora, al elegir el tema.": "The theme's example pages, posts, menus and forms are added to the site. This is only offered now, when the theme is chosen.",
+    "Cargar contenido": "Load content",
+    "No, gracias": "No, thanks",
+    "Este tema no trae contenido de ejemplo.": "This theme has no example content.",
+    "El sitio ya tiene contenido.": "The site already has content.",
+    "Contenido de ejemplo cargado.": "Example content loaded."
 }

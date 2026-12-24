@@ -1413,5 +1413,15 @@
     "tú": "tú",
     "No puedes eliminar tu propia cuenta.": "No puedes eliminar tu propia cuenta.",
     "Exportar sitio": "Exportar sitio",
-    "Descarga el sitio completo en un .zip (páginas, entradas, menús, formularios y leads, sliders, medios, usuarios y ajustes) para llevarlo a MewCMS .NET con «Importar sitio desde .zip».": "Descarga el sitio completo en un .zip (páginas, entradas, menús, formularios y leads, sliders, medios, usuarios y ajustes) para llevarlo a MewCMS .NET con «Importar sitio desde .zip»."
+    "Descarga el sitio completo en un .zip (páginas, entradas, menús, formularios y leads, sliders, medios, usuarios y ajustes) para llevarlo a MewCMS .NET con «Importar sitio desde .zip».": "Descarga el sitio completo en un .zip (páginas, entradas, menús, formularios y leads, sliders, medios, usuarios y ajustes) para llevarlo a MewCMS .NET con «Importar sitio desde .zip».",
+    "¿Reemplazar el contenido del sitio por el de ejemplo de «:theme»?": "¿Reemplazar el contenido del sitio por el de ejemplo de «:theme»?",
+    "Se borran las páginas, entradas, menús, formularios y sliders del sitio y se cargan los del tema. No se puede deshacer.": "Se borran las páginas, entradas, menús, formularios y sliders del sitio y se cargan los del tema. No se puede deshacer.",
+    "Mantener mi contenido": "Mantener mi contenido",
+    "¿Cargar el contenido de ejemplo de «:theme»?": "¿Cargar el contenido de ejemplo de «:theme»?",
+    "Se añaden al sitio las páginas, entradas, menús y formularios de ejemplo que trae el tema. Solo se ofrece ahora, al elegir el tema.": "Se añaden al sitio las páginas, entradas, menús y formularios de ejemplo que trae el tema. Solo se ofrece ahora, al elegir el tema.",
+    "Cargar contenido": "Cargar contenido",
+    "No, gracias": "No, gracias",
+    "Este tema no trae contenido de ejemplo.": "Este tema no trae contenido de ejemplo.",
+    "El sitio ya tiene contenido.": "El sitio ya tiene contenido.",
+    "Contenido de ejemplo cargado.": "Contenido de ejemplo cargado."
 }
