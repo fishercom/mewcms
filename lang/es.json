@@ -1411,5 +1411,7 @@
     "días": "días",
     "Quien no cumpla estas reglas solo podrá entrar a Seguridad o Contraseña hasta resolverlo. Deja los días vacíos para que no caduque.": "Quien no cumpla estas reglas solo podrá entrar a Seguridad o Contraseña hasta resolverlo. Deja los días vacíos para que no caduque.",
     "tú": "tú",
-    "No puedes eliminar tu propia cuenta.": "No puedes eliminar tu propia cuenta."
+    "No puedes eliminar tu propia cuenta.": "No puedes eliminar tu propia cuenta.",
+    "Exportar sitio": "Exportar sitio",
+    "Descarga el sitio completo en un .zip (páginas, entradas, menús, formularios y leads, sliders, medios, usuarios y ajustes) para llevarlo a MewCMS .NET con «Importar sitio desde .zip».": "Descarga el sitio completo en un .zip (páginas, entradas, menús, formularios y leads, sliders, medios, usuarios y ajustes) para llevarlo a MewCMS .NET con «Importar sitio desde .zip»."
 }
