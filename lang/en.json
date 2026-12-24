@@ -1442,5 +1442,6 @@
     "Se eliminarán definitivamente todos los archivos del tema subido en :path.": "All uploaded theme files in :path will be permanently deleted.",
     "Escribe :slug para confirmar": "Type :slug to confirm",
     "Contraseña de superadministrador": "Super administrator password",
-    "Eliminar permanentemente": "Delete permanently"
+    "Eliminar permanentemente": "Delete permanently",
+    "Debe quedar al menos un tema instalado.": "At least one theme must remain installed."
 }

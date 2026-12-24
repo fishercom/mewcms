@@ -14,13 +14,14 @@ it('lists the installed themes, default first', function (): void {
         ->and($themes['velvet']['name'])->toBe('Velvet Paw Boutique');
 });
 
-it('takes a page from the theme, or from the default theme when it has none', function (): void {
+it('takes every page from the theme itself, independently of default', function (): void {
     expect(Themes::pageFile('front/templates/page', 'default'))->toBe('resources/themes/default/front/templates/page.tsx')
         ->and(Themes::pageFile('front/templates/page', 'velvet'))->toBe('resources/themes/velvet/front/templates/page.tsx')
-        ->and(Themes::pageFile('front/templates/post', 'velvet'))->toBe('resources/themes/default/front/templates/post.tsx')
+        ->and(Themes::pageFile('front/templates/post', 'velvet'))->toBe('resources/themes/velvet/front/templates/post.tsx')
+        ->and(Themes::pageFile('front/templates/post', 'journal'))->toBe('resources/themes/journal/front/templates/post.tsx')
         ->and(Themes::pageFile('admin/sites/index', 'velvet'))->toBe('resources/js/pages/admin/sites/index.tsx');
 
-    foreach (['default', 'velvet'] as $theme) {
+    foreach (['default', 'velvet', 'journal'] as $theme) {
         expect(base_path(Themes::pageFile('front/layout', $theme)))->toBeFile();
     }
 });
@@ -114,7 +115,7 @@ describe('uploaded themes', function (): void {
 
     it('uses the pages and stylesheet of its layout', function (): void {
         expect(Themes::pageFile('front/templates/page', 'aurora'))->toBe('resources/themes/velvet/front/templates/page.tsx')
-            ->and(Themes::pageFile('front/templates/post', 'aurora'))->toBe('resources/themes/default/front/templates/post.tsx')
+            ->and(Themes::pageFile('front/templates/post', 'aurora'))->toBe('resources/themes/velvet/front/templates/post.tsx')
             ->and(Themes::styleFile('aurora'))->toBe('resources/themes/velvet/css/theme.css');
     });
 

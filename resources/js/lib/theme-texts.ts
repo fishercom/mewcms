@@ -33,17 +33,17 @@ export const DEFAULT_CURRENCY = 'USD';
 export const FALLBACK_LOCALE = 'en';
 
 /**
- * The default theme's texts, bundled: shared parts (forms, galleries, sliders) also show
+ * Core CMS front-end texts, bundled: shared parts (forms, galleries, sliders) also show
  * outside public pages, such as block previews in the admin, where no texts are shared.
  */
-const bundled = import.meta.glob<Texts>('../../themes/default/lang/*.json', { eager: true, import: 'default' });
+const bundled = import.meta.glob<Texts>('../front/lang/*.json', { eager: true, import: 'default' });
 
-/** The default theme's texts in $locale ("es-PE": en, then es, then es-PE) */
+/** Core front-end texts in $locale ("es-PE": en, then es, then es-PE) */
 export function defaultTexts(locale: string): Texts {
     const parts = locale.split('-');
     const chain = [FALLBACK_LOCALE, ...parts.map((_, i) => parts.slice(0, i + 1).join('-'))];
 
-    return Object.assign({}, ...chain.map((code) => bundled[`../../themes/default/lang/${code}.json`] ?? {}));
+    return Object.assign({}, ...chain.map((code) => bundled[`../front/lang/${code}.json`] ?? {}));
 }
 
 /**

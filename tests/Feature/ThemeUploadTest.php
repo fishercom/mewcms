@@ -166,14 +166,14 @@ it('deletes an uploaded theme only for super admins with slug confirmation and p
     ])->assertRedirect('/admin/sites/themes')->assertSessionHasNoErrors();
     expect(Themes::uploadPath('aurora'))->not->toBeDirectory();
 
-    // Default theme can never be deleted
+    // Active site theme cannot be deleted
     $this->actingAs($this->user)->delete('/admin/sites/themes/default', [
         'confirmation' => 'default',
         'password' => 'password',
     ])->assertSessionHasErrors('error');
 });
 
-it('permanently deletes an unused built-in theme for super admins while protecting active and parent layouts', function (): void {
+it('permanently deletes any unused built-in theme including default while protecting active, parent layouts, and the last theme', function (): void {
     Themes::$builtRoot = sys_get_temp_dir().'/mewcms-built-themes-'.uniqid();
     File::ensureDirectoryExists(Themes::path('default'));
     File::put(Themes::path('default', 'theme.json'), json_encode(['name' => 'Default']));
@@ -191,18 +191,26 @@ it('permanently deletes an unused built-in theme for super admins while protecti
     ])->assertSessionHasErrors('error');
     expect(Themes::path('demo'))->toBeDirectory();
 
-    // Remove dependent uploaded theme first, then deleting built-in "demo" succeeds
+    // Remove dependent uploaded theme first
     $this->actingAs($this->user)->delete('/admin/sites/themes/aurora', [
         'confirmation' => 'aurora',
         'password' => 'password',
     ])->assertRedirect('/admin/sites/themes');
 
+    // Now even "default" itself can be permanently deleted when unused and another theme exists
+    $this->actingAs($this->user)->delete('/admin/sites/themes/default', [
+        'confirmation' => 'default',
+        'password' => 'password',
+    ])->assertRedirect('/admin/sites/themes')->assertSessionHasNoErrors();
+    expect(Themes::path('default'))->not->toBeDirectory()
+        ->and(Themes::fallback())->toBe('demo');
+
+    // The last remaining theme cannot be deleted
     $this->actingAs($this->user)->delete('/admin/sites/themes/demo', [
         'confirmation' => 'demo',
         'password' => 'password',
-    ])->assertRedirect('/admin/sites/themes')->assertSessionHasNoErrors();
-    expect(Themes::path('demo'))->not->toBeDirectory();
-    expect(Themes::path('default'))->toBeDirectory();
+    ])->assertSessionHasErrors('error');
+    expect(Themes::path('demo'))->toBeDirectory();
 });
 
 it('keeps themes away from users without access to sites', function (): void {

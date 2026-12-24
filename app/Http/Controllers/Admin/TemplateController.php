@@ -79,8 +79,8 @@ class TemplateController extends Controller
         ]);
 
         $filename = $request->input('filename').'.tsx';
-        // New templates go to the default theme, so every theme can use them
-        $directory = Themes::templatesPath();
+        // New templates go to the current site's theme
+        $directory = Themes::templatesPath(Themes::current());
         $filePath = $directory.'/'.$filename;
 
         // Ensure directory exists
@@ -218,8 +218,8 @@ class TemplateController extends Controller
             abort(400, 'Invalid template filename.');
         }
 
-        // The current site's theme copy when it has one, otherwise the default theme's
-        $filePath = Themes::templateFiles()[$filename] ?? Themes::templatesPath().'/'.$filename;
+        // The current site's theme copy
+        $filePath = Themes::templateFiles()[$filename] ?? Themes::templatesPath(Themes::current()).'/'.$filename;
 
         // Double check traversal
         $realDirectory = realpath(resource_path('themes'));

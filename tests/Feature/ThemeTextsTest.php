@@ -121,9 +121,9 @@ it('needs the translations permission', function (): void {
     $this->actingAs($user)->put('/admin/translations', ['texts' => [['key' => 'footer.explore', 'value' => 'x']]])->assertForbidden();
 });
 
-it('finds the keys used in theme pages', function (): void {
+it('finds the keys used in theme pages and core front components independently', function (): void {
     expect(ThemeTexts::used('velvet'))->toContain('shop.from_price', 'form.submit', 'nav.open_menu')
-        ->and(ThemeTexts::used('default'))->toContain('gallery.close', 'form.sending');
+        ->and(ThemeTexts::coreUsed())->toContain('gallery.close', 'form.sending');
 });
 
 it('ships every built theme with a text for each key it uses', function (): void {

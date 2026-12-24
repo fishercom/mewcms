@@ -1442,5 +1442,6 @@
     "Se eliminarán definitivamente todos los archivos del tema subido en :path.": "Se eliminarán definitivamente todos los archivos del tema subido en :path.",
     "Escribe :slug para confirmar": "Escribe :slug para confirmar",
     "Contraseña de superadministrador": "Contraseña de superadministrador",
-    "Eliminar permanentemente": "Eliminar permanentemente"
+    "Eliminar permanentemente": "Eliminar permanentemente",
+    "Debe quedar al menos un tema instalado.": "Debe quedar al menos un tema instalado."
 }
