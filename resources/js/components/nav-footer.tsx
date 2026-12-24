@@ -1,6 +1,6 @@
+import { CachedIcon } from '@/components/cached-icon';
 import { SidebarGroup, SidebarGroupContent, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem } from '@/types';
-import { DynamicIcon, type IconName } from 'lucide-react/dynamic';
 import { type ComponentPropsWithoutRef } from 'react';
 
 export function NavFooter({
@@ -18,7 +18,7 @@ export function NavFooter({
                         <SidebarMenuItem key={item.id}>
                             <SidebarMenuButton asChild className="text-muted-foreground hover:text-foreground">
                                 <a href={item.url} target="_blank" rel="noopener noreferrer">
-                                    {item.icon && <DynamicIcon name={item.icon as IconName} className="h-5 w-5" />}
+                                    {item.icon && <CachedIcon name={item.icon} className="h-5 w-5" />}
                                     <span>{item.title}</span>
                                 </a>
                             </SidebarMenuButton>

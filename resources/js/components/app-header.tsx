@@ -13,7 +13,7 @@ import { cn } from '@/lib/utils';
 import { type BreadcrumbItem, type NavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
 import { Menu, Search } from 'lucide-react';
-import { DynamicIcon } from 'lucide-react/dynamic';
+import { CachedIcon } from '@/components/cached-icon';
 import AppLogo, { BrandIcon } from './app-logo';
 
 const mainNavItems: NavItem[] = [
@@ -75,7 +75,7 @@ export function AppHeader({ breadcrumbs = [] }: AppHeaderProps) {
                                         <div className="flex flex-col space-y-4">
                                             {mainNavItems.map((item) => (
                                                 <Link key={item.title} href={item.url} className="flex items-center space-x-2 font-medium">
-                                                    {item.icon && <DynamicIcon name={item.icon} className="h-5 w-5" />}
+                                                    {item.icon && <CachedIcon name={item.icon} className="h-5 w-5" />}
                                                     <span>{item.title}</span>
                                                 </Link>
                                             ))}
@@ -90,7 +90,7 @@ export function AppHeader({ breadcrumbs = [] }: AppHeaderProps) {
                                                     rel="noopener noreferrer"
                                                     className="flex items-center space-x-2 font-medium"
                                                 >
-                                                    {item.icon && <DynamicIcon name={item.icon} className="h-5 w-5" />}
+                                                    {item.icon && <CachedIcon name={item.icon} className="h-5 w-5" />}
                                                     <span>{item.title}</span>
                                                 </a>
                                             ))}
@@ -119,7 +119,7 @@ export function AppHeader({ breadcrumbs = [] }: AppHeaderProps) {
                                                 'h-9 cursor-pointer px-3',
                                             )}
                                         >
-                                            {item.icon && <DynamicIcon name={item.icon} className="mr-2 h-4 w-4" />}
+                                            {item.icon && <CachedIcon name={item.icon} className="mr-2 h-4 w-4" />}
                                             {item.title}
                                         </Link>
                                         {page.url === item.url && (
@@ -149,7 +149,7 @@ export function AppHeader({ breadcrumbs = [] }: AppHeaderProps) {
                                                 >
                                                     <span className="sr-only">{item.title}</span>
                                                     {item.icon && (
-                                                        <DynamicIcon name={item.icon} className="size-5 opacity-80 group-hover:opacity-100" />
+                                                        <CachedIcon name={item.icon} className="size-5 opacity-80 group-hover:opacity-100" />
                                                     )}
                                                 </a>
                                             </TooltipTrigger>
