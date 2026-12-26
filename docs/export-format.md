@@ -5,10 +5,14 @@ The admin has the same export as a button: Sitios Web → Editar → "Exportar s
 `php artisan cms:export [file] [--site=ID] [--without-leads] [--without-users]` writes one site to a `.zip`:
 
 - `export.json`: the data below.
+- `theme/<path>`: only when the site uses an uploaded theme, its files in the shape a theme .zip is uploaded in
+  (`theme.json` at `theme/theme.json`).
 - `files/<path>`: every media file of the library (not in the trash), at the path it has on the `public` disk, plus the files
   the content points at (`/storage/...`) that are on that disk but not in the library, such as uploads of the old file manager.
 
-It is meant for moving a site to another installation or to MewCMS .NET, which imports it. Data is
+It is meant for moving a site to another installation, of MewCMS or of MewCMS .NET, in either direction: both write and read
+this format, so it names nothing that belongs to Laravel or .NET (ids are only references inside the file, dates are ISO 8601,
+locales lower case). Data is
 read from the tables as stored, without model events or scopes.
 
 ## Upgrading an old site first
@@ -27,10 +31,11 @@ each of those sites.
 
 | Key | Contents |
 | --- | --- |
-| `format`, `version` | `"mewcms-export"`, `1`. A new version means a change that an importer must know about. |
+| `format`, `version` | `"mewcms-export"`, `2`. A new version means a change that an importer must know about. Version 2 added `theme`; importers still read version 1. |
 | `exported_at` | ISO 8601 date. |
 | `source` | `app`, `version` (MewCMS `VERSION`), `url` (`APP_URL`), `storage_url` (public address of the `public` disk). |
 | `site` | `id`, `name`, `url`, `domains`, `theme`, `language` (main locale), `languages` (all locales of the site), `title`, `description`, `favicon`, `currency`, `head_scripts`, `body_scripts`, `default`, `active`. |
+| `theme` | The site's theme: `slug`, `name`, `version`, `kind` and, for an uploaded theme, `layout` (the built theme whose pages it uses) and `files` (`"theme/"`, where its files are). A built theme (`kind` `"code"`) is program code and travels by its slug only: the destination uses its own theme of that slug, or its default theme when it has none (and says so). An uploaded theme (`kind` `"uploaded"`) is installed from `theme/` at the destination, replacing an uploaded theme of the same slug. `null` when the site has no theme. |
 | `languages` | Every language of the install: `iso` (lower case), `name`, `active`. |
 | `settings` | Layout and other settings by alias (`layout_copyright`, `layout_social_links`...): shared values, overridden by the site's own. JSON settings are decoded. |
 | `translations` | Theme texts changed in the admin: `locale`, `key`, `value`. |

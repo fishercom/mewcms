@@ -6,6 +6,7 @@ use App\Models\CmsSite;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 use ZipArchive;
@@ -25,7 +26,10 @@ class SiteExporter
 {
     public const FORMAT = 'mewcms-export';
 
-    public const VERSION = 1;
+    public const VERSION = 2;
+
+    /** Folder of the zip that holds the files of an uploaded theme, in the shape it is uploaded in */
+    public const THEME_FOLDER = 'theme/';
 
     /** @var array<int, string> lang id → iso */
     private array $locales = [];
@@ -58,6 +62,10 @@ class SiteExporter
             $zip->addFile($disk->path($media['path']), $media['file']);
         }
 
+        foreach ($this->themeFiles() as $path => $relative) {
+            $zip->addFile($path, self::THEME_FOLDER.$relative);
+        }
+
         $zip->addFromString('export.json', json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
         $zip->close();
 
@@ -88,6 +96,7 @@ class SiteExporter
                 'storage_url' => rtrim(Storage::disk(MediaLibrary::DISK)->url(''), '/'),
             ],
             'site' => $this->siteInfo(),
+            'theme' => $this->theme(),
             'languages' => $this->languages(),
             'settings' => $this->settings(),
             'translations' => $this->rows('cms_translations', site: true)->map(fn ($r) => [
@@ -179,6 +188,55 @@ class SiteExporter
             'default' => (bool) $this->site->default,
             'active' => (bool) $this->site->active,
         ];
+    }
+
+    /**
+     * The site's theme. A built theme is code and travels by its slug only; an uploaded theme travels whole, its files under theme/.
+     *
+     * @return array{slug: string, name: string|null, version: string|null, kind: string, layout: string|null, files: string|null}|null
+     */
+    private function theme(): ?array
+    {
+        $slug = (string) $this->site->theme;
+        if ($slug === '') {
+            return null;
+        }
+        $theme = Themes::all()[$slug] ?? null;
+        $uploaded = (bool) ($theme['uploaded'] ?? false);
+
+        return [
+            'slug' => $slug,
+            'name' => $theme['name'] ?? null,
+            'version' => ($theme['version'] ?? '') !== '' ? $theme['version'] : null,
+            'kind' => $uploaded ? 'uploaded' : 'code',
+            'layout' => $uploaded ? ($theme['layout'] ?? null) : null,
+            'files' => $uploaded && $this->themeFiles() !== [] ? self::THEME_FOLDER : null,
+        ];
+    }
+
+    /**
+     * Files of the site's uploaded theme: absolute path → path inside the theme. Empty for a built theme.
+     *
+     * @return array<string, string>
+     */
+    private function themeFiles(): array
+    {
+        $slug = (string) $this->site->theme;
+        if ($slug === '' || ! (Themes::all()[$slug]['uploaded'] ?? false)) {
+            return [];
+        }
+        $folder = Themes::uploadPath($slug);
+        if (! File::isDirectory($folder)) {
+            return [];
+        }
+
+        $files = [];
+        foreach (File::allFiles($folder) as $file) {
+            $files[$file->getPathname()] = str_replace('\\', '/', $file->getRelativePathname());
+        }
+        ksort($files);
+
+        return $files;
     }
 
     private function languages(): Collection

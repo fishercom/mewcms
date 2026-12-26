@@ -9,7 +9,9 @@ use App\Models\CmsSite;
 use App\Models\CmsTag;
 use App\Models\User;
 use App\Support\SiteExporter;
+use App\Support\Themes;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 
 beforeEach(function (): void {
@@ -58,7 +60,8 @@ it('exports a site with its content, media files and references by id', function
     [$data, $names] = readExport($this->file);
 
     expect($data['format'])->toBe('mewcms-export')
-        ->and($data['version'])->toBe(1)
+        ->and($data['version'])->toBe(2)
+        ->and($data['theme'])->toMatchArray(['slug' => $this->site->theme, 'kind' => 'code', 'files' => null])
         ->and($data['site']['language'])->toBe('es')
         ->and($names)->toContain('export.json', 'files/media/2026/12/portada.jpg')
         ->and($data['media'][0])->toMatchArray(['id' => $media->id, 'path' => 'media/2026/12/portada.jpg', 'file' => 'files/media/2026/12/portada.jpg', 'alt' => 'Portada'])
@@ -74,6 +77,27 @@ it('exports a site with its content, media files and references by id', function
         ->and($data['users'][0]['email'])->toBe('adminc@mewcms.com')
         ->and($data['users'][0]['role'])->toBe('Super')
         ->and($data['users'][0])->not->toHaveKey('password');
+});
+
+it('packs the files of an uploaded theme under theme/', function (): void {
+    Themes::$uploadRoot = sys_get_temp_dir().'/mewcms-themes-'.uniqid();
+    File::ensureDirectoryExists(Themes::uploadPath('aurora', 'css'));
+    File::put(Themes::uploadPath('aurora', 'theme.json'), json_encode(['name' => 'Aurora', 'version' => '1.2.0', 'layout' => 'journal']));
+    File::put(Themes::uploadPath('aurora', 'css/main.css'), 'body{color:red}');
+    Themes::flush();
+    $this->site->update(['theme' => 'aurora']);
+
+    try {
+        $this->artisan('cms:export', ['file' => $this->file])->assertSuccessful();
+        [$data, $names] = readExport($this->file);
+
+        expect($data['theme'])->toBe(['slug' => 'aurora', 'name' => 'Aurora', 'version' => '1.2.0', 'kind' => 'uploaded', 'layout' => 'journal', 'files' => 'theme/'])
+            ->and($names)->toContain('theme/theme.json', 'theme/css/main.css');
+    } finally {
+        File::deleteDirectory(Themes::uploadPath());
+        Themes::$uploadRoot = null;
+        Themes::flush();
+    }
 });
 
 it('leaves out other sites, leads and users when asked', function (): void {
@@ -120,7 +144,7 @@ it('writes the same data the exporter returns', function (): void {
     $data = (new SiteExporter($this->site))->data();
 
     expect(array_keys($data))->toBe([
-        'format', 'version', 'exported_at', 'source', 'site', 'languages', 'settings', 'translations', 'media', 'tags', 'post_types',
+        'format', 'version', 'exported_at', 'source', 'site', 'theme', 'languages', 'settings', 'translations', 'media', 'tags', 'post_types',
         'custom_fields', 'patterns', 'forms', 'leads', 'sliders', 'pages', 'posts', 'menus', 'redirects', 'users',
     ]);
 });
