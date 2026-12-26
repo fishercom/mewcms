@@ -286,7 +286,7 @@ class SiteExporter
 
         return $this->rows('cms_forms', site: true)->map(fn ($r) => [
             'id' => $r->id, 'name' => $r->name, 'alias' => $r->alias, 'info' => $r->info,
-            'recipients' => $r->recipients, 'active' => (bool) $r->active,
+            'recipients' => $r->recipients, 'color' => $r->color ?? null, 'active' => (bool) $r->active,
             'fields' => ($fields[$r->id] ?? collect())->map(fn ($f) => [
                 'id' => $f->id, 'name' => $f->name, 'alias' => $f->alias, 'type' => $f->type,
                 'options' => $this->json($f->options), 'option_settings' => $this->json($f->option_settings), 'active' => (bool) $f->active,

@@ -1444,6 +1444,15 @@
     "Contraseña de superadministrador": "Contraseña de superadministrador",
     "Eliminar permanentemente": "Eliminar permanentemente",
     "Debe quedar al menos un tema instalado.": "Debe quedar al menos un tema instalado.",
+    "Importar sitio desde .zip": "Importar sitio desde .zip",
+    "Solo en un sitio nuevo y vacío: trae un sitio completo desde el .zip de «Exportar sitio» de MewCMS o MewCMS .NET, con su tema, idiomas, medios, páginas, entradas, menús, formularios y leads, sliders, redirecciones, traducciones y usuarios (llegan inactivos). Cuando el sitio ya tiene contenido, esta opción desaparece.": "Solo en un sitio nuevo y vacío: trae un sitio completo desde el .zip de «Exportar sitio» de MewCMS o MewCMS .NET, con su tema, idiomas, medios, páginas, entradas, menús, formularios y leads, sliders, redirecciones, traducciones y usuarios (llegan inactivos). Cuando el sitio ya tiene contenido, esta opción desaparece.",
+    "Importando…": "Importando…",
+    "Elegir archivo .zip": "Elegir archivo .zip",
+    ":name: :created creados, :skipped omitidos": ":name: :created creados, :skipped omitidos",
+    "Descarga el sitio completo en un .zip (páginas, entradas, menús, formularios y leads, sliders, medios, usuarios, ajustes y su tema) para llevarlo a otra instalación de MewCMS o MewCMS .NET con «Importar sitio desde .zip».": "Descarga el sitio completo en un .zip (páginas, entradas, menús, formularios y leads, sliders, medios, usuarios, ajustes y su tema) para llevarlo a otra instalación de MewCMS o MewCMS .NET con «Importar sitio desde .zip».",
+    "Sitio importado.": "Sitio importado.",
+    "Solo los superadministradores pueden importar sitios.": "Solo los superadministradores pueden importar sitios.",
+    "El sitio ya tiene contenido: importa en un sitio nuevo.": "El sitio ya tiene contenido: importa en un sitio nuevo.",
     "Compartido": "Compartido",
     "Compartido por todos los sitios": "Compartido por todos los sitios"
 }

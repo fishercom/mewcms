@@ -1,7 +1,7 @@
 import FormLayout from '@/layouts/module/Form';
 import ModuleLayout from '@/layouts/module/layout';
 import { Link, router, usePage } from '@inertiajs/react';
-import { Download, Languages } from 'lucide-react';
+import { Download, Languages, Upload } from 'lucide-react';
 import { FormEventHandler, useEffect, useState } from 'react';
 
 import { confirmDialog } from '@/components/confirm-dialog';
@@ -12,14 +12,30 @@ import { CmsSite, CmsSiteForm, CmsSiteLang, CmsTheme } from '@/types/models/cms-
 import SiteFormFields from './partials/fields';
 
 export default function Edit() {
-    const { item, langs, themes, offerThemeContent, auth } = usePage<{
+    const { item, langs, themes, offerThemeContent, hasContent, importReport, auth } = usePage<{
         item: CmsSite;
+        hasContent: boolean;
+        importReport: { steps: { name: string; created: number; skipped: number }[]; errors: string[] } | null;
         langs: CmsSiteLang[];
         themes: CmsTheme[];
         offerThemeContent: { theme: string; hasContent: boolean } | null;
         auth?: { permissions?: { super_admin?: boolean } | null };
     }>().props;
     const isSuperAdmin = Boolean(auth?.permissions?.super_admin);
+    const [importing, setImporting] = useState(false);
+    const importSite = (file: File | undefined) => {
+        if (!file) return;
+        router.post(
+            route('sites.import', item.id),
+            { file },
+            {
+                forceFormData: true,
+                preserveScroll: true,
+                onStart: () => setImporting(true),
+                onFinish: () => setImporting(false),
+            },
+        );
+    };
 
     // Once, right after the site was created or changed theme: load the theme's example content?
     useEffect(() => {
@@ -30,14 +46,18 @@ export default function Edit() {
                 ? {
                       tone: 'warning',
                       title: t('¿Reemplazar el contenido del sitio por el de ejemplo de «:theme»?', { theme }),
-                      description: t('Se borran las páginas, entradas, menús, formularios y sliders del sitio y se cargan los del tema. No se puede deshacer.'),
+                      description: t(
+                          'Se borran las páginas, entradas, menús, formularios y sliders del sitio y se cargan los del tema. No se puede deshacer.',
+                      ),
                       confirmLabel: t('Reemplazar contenido'),
                       cancelLabel: t('Mantener mi contenido'),
                   }
                 : {
                       tone: 'info',
                       title: t('¿Cargar el contenido de ejemplo de «:theme»?', { theme }),
-                      description: t('Se añaden al sitio las páginas, entradas, menús y formularios de ejemplo que trae el tema. Solo se ofrece ahora, al elegir el tema.'),
+                      description: t(
+                          'Se añaden al sitio las páginas, entradas, menús y formularios de ejemplo que trae el tema. Solo se ofrece ahora, al elegir el tema.',
+                      ),
                       confirmLabel: t('Cargar contenido'),
                       cancelLabel: t('No, gracias'),
                   },
@@ -116,11 +136,59 @@ export default function Edit() {
                     </div>
                 )}
 
+                {isSuperAdmin && (!hasContent || importReport) && (
+                    <div className="border-border mt-8 space-y-2 border-t pt-6">
+                        <h3 className="text-foreground text-sm font-semibold">{t('Importar sitio desde .zip')}</h3>
+                        <p className="text-muted-foreground text-xs">
+                            {t(
+                                'Solo en un sitio nuevo y vacío: trae un sitio completo desde el .zip de «Exportar sitio» de MewCMS o MewCMS .NET, con su tema, idiomas, medios, páginas, entradas, menús, formularios y leads, sliders, redirecciones, traducciones y usuarios (llegan inactivos). Cuando el sitio ya tiene contenido, esta opción desaparece.',
+                            )}
+                        </p>
+                        {!hasContent && (
+                            <Button variant="outline" size="sm" className="gap-1.5" disabled={importing} asChild>
+                                <label>
+                                    <Upload className="h-3.5 w-3.5" />
+                                    {importing ? t('Importando…') : t('Elegir archivo .zip')}
+                                    <input
+                                        type="file"
+                                        accept=".zip,application/zip"
+                                        className="hidden"
+                                        disabled={importing}
+                                        onChange={(e) => importSite(e.target.files?.[0])}
+                                    />
+                                </label>
+                            </Button>
+                        )}
+                        {importReport && (
+                            <ul className="text-foreground text-xs">
+                                {importReport.steps.map((s) => (
+                                    <li key={s.name}>
+                                        {t(':name: :created creados, :skipped omitidos', {
+                                            name: s.name,
+                                            created: String(s.created),
+                                            skipped: String(s.skipped),
+                                        })}
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                        {importReport && importReport.errors.length > 0 && (
+                            <ul className="bg-warning-soft text-foreground space-y-0.5 rounded-md p-3 text-xs">
+                                {importReport.errors.map((e) => (
+                                    <li key={e}>{e}</li>
+                                ))}
+                            </ul>
+                        )}
+                    </div>
+                )}
+
                 {isSuperAdmin && (
                     <div className="border-border mt-8 space-y-2 border-t pt-6">
                         <h3 className="text-foreground text-sm font-semibold">{t('Exportar sitio')}</h3>
                         <p className="text-muted-foreground text-xs">
-                            {t('Descarga el sitio completo en un .zip (páginas, entradas, menús, formularios y leads, sliders, medios, usuarios y ajustes) para llevarlo a MewCMS .NET con «Importar sitio desde .zip».')}
+                            {t(
+                                'Descarga el sitio completo en un .zip (páginas, entradas, menús, formularios y leads, sliders, medios, usuarios, ajustes y su tema) para llevarlo a otra instalación de MewCMS o MewCMS .NET con «Importar sitio desde .zip».',
+                            )}
                         </p>
                         <Button variant="outline" size="sm" className="gap-1.5" asChild>
                             <a href={route('sites.export', item.id)} download>
