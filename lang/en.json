@@ -1443,5 +1443,7 @@
     "Escribe :slug para confirmar": "Type :slug to confirm",
     "Contraseña de superadministrador": "Super administrator password",
     "Eliminar permanentemente": "Delete permanently",
-    "Debe quedar al menos un tema instalado.": "At least one theme must remain installed."
+    "Debe quedar al menos un tema instalado.": "At least one theme must remain installed.",
+    "Compartido": "Shared",
+    "Compartido por todos los sitios": "Shared by every site"
 }

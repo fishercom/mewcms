@@ -6,6 +6,7 @@ use App\Blocks\BlockRegistry;
 use App\Http\Controllers\Controller;
 use App\Models\CmsBlockPattern;
 use App\Models\CmsCustomField;
+use App\Models\CmsSite;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -30,6 +31,8 @@ class CustomFieldController extends Controller
 
         return Inertia::render('admin/custom-fields/index', [
             'items' => $items,
+            // Shared groups are only worth pointing out when there is more than one site
+            'multisite' => CmsSite::count() > 1,
         ]);
     }
 
@@ -119,7 +122,8 @@ class CustomFieldController extends Controller
     {
         $item = CmsCustomField::findOrFail($id);
 
-        if ($item->pages()->exists()) {
+        // Pages and posts of every site count: a shared group may be used by another site
+        if ($item->isInUse()) {
             return back()->withErrors(['error' => __('No se puede eliminar el esquema porque está asignado a uno o más artículos.')]);
         }
 

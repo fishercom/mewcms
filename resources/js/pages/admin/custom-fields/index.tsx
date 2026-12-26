@@ -13,8 +13,9 @@ import { format } from 'date-fns';
 import { Check, Edit, Plus, Search, Trash2 } from 'lucide-react';
 
 export default function Index() {
-    const { items, errors } = usePage<{
+    const { items, multisite, errors } = usePage<{
         items: Pagination<CmsCustomField>;
+        multisite?: boolean;
         errors: Record<string, string>;
     }>().props;
     const [query, setQuery] = useState({ s: '' });
@@ -106,6 +107,14 @@ export default function Index() {
                                             <a href={route('custom-fields.edit', item.id)} className="hover:underline">
                                                 {item.name}
                                             </a>
+                                            {multisite && item.site_id == null && (
+                                                <span
+                                                    className="bg-primary-soft text-primary-soft-foreground ml-2 rounded px-1.5 py-0.5 text-[10px] font-medium uppercase"
+                                                    title={t('Compartido por todos los sitios')}
+                                                >
+                                                    {t('Compartido')}
+                                                </span>
+                                            )}
                                         </th>
                                         <td className="px-4 py-3 font-mono text-xs">
                                             {item.front_view ? (

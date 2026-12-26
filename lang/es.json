@@ -1443,5 +1443,7 @@
     "Escribe :slug para confirmar": "Escribe :slug para confirmar",
     "Contraseña de superadministrador": "Contraseña de superadministrador",
     "Eliminar permanentemente": "Eliminar permanentemente",
-    "Debe quedar al menos un tema instalado.": "Debe quedar al menos un tema instalado."
+    "Debe quedar al menos un tema instalado.": "Debe quedar al menos un tema instalado.",
+    "Compartido": "Compartido",
+    "Compartido por todos los sitios": "Compartido por todos los sitios"
 }
