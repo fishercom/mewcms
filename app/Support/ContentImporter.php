@@ -198,7 +198,8 @@ class ContentImporter
             $this->importMedia($userId);
             $this->updateSite($site, $theme);
             $langId = $site->lang_id;
-            $this->importSchemas();
+            // Field groups belong to the site being loaded
+            Sites::as($site, fn () => $this->importSchemas());
             $this->importPostTypes();
             $this->importTags();
 
@@ -356,7 +357,8 @@ class ContentImporter
     }
 
     /**
-     * Field groups are shared by every site: one with the same name is updated.
+     * Field groups belong to the site being loaded: its own group with the same name is updated,
+     * shared groups (used by other sites too) are left as they are.
      */
     private function importSchemas(): void
     {
@@ -366,7 +368,7 @@ class ContentImporter
         }
 
         foreach ($schemas as $key => $schema) {
-            $model = CmsCustomField::firstOrNew(['name' => $schema['name'] ?? Str::headline((string) $key)]);
+            $model = CmsCustomField::ofCurrentSite()->firstOrNew(['name' => $schema['name'] ?? Str::headline((string) $key)]);
             $model->fill([
                 'fields' => $schema['fields'] ?? [],
                 'front_view' => $schema['template'] ?? null,

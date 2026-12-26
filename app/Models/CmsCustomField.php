@@ -8,8 +8,8 @@ use App\Support\Sites;
 use App\Support\Themes;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Validation\Rules\Exists;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Exists;
 use Rutorika\Sortable\SortableTrait;
 
 class CmsCustomField extends Model
@@ -101,6 +101,18 @@ class CmsCustomField extends Model
                 $query->where(fn ($q) => $q->whereNull('site_id')->orWhere('site_id', $siteId));
             }
         });
+    }
+
+    /**
+     * Groups of the current site only, without the shared ones (no current site: the shared ones).
+     */
+    public function scopeOfCurrentSite(Builder $query): Builder
+    {
+        $siteId = Sites::currentId();
+
+        return $query->withoutGlobalScope(self::SITE_SCOPE)
+            ->when($siteId === null, fn (Builder $q) => $q->whereNull($q->qualifyColumn('site_id')))
+            ->when($siteId !== null, fn (Builder $q) => $q->where($q->qualifyColumn('site_id'), $siteId));
     }
 
     public function isShared(): bool

@@ -7,10 +7,12 @@ use App\Models\CmsPost;
 use App\Models\CmsSite;
 use App\Models\Role;
 use App\Models\User;
+use App\Support\SiteExporter;
+use App\Support\SiteImporter;
 use App\Support\Sites;
-use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 
 beforeEach(function (): void {
     $role = Role::create(['name' => 'Super Admin', 'sa' => 1, 'active' => 1]);
@@ -105,4 +107,26 @@ it('rolls back to shared groups and migrates again without touching pages', func
     $migration->up(); // safe to run twice
     expect(DB::table('cms_custom_fields')->whereNotNull('site_id')->count())->toBe(0)
         ->and(DB::table('cms_pages')->where('schema_id', $this->shared->id)->count())->toBe(2);
+});
+
+it('exports the site\'s own and shared groups only, and imports them into the target site', function (): void {
+    Storage::fake('public');
+    Sites::as($this->siteB, fn () => CmsCustomField::create(['name' => 'Solo B', 'fields' => [], 'active' => 1]));
+    ($this->page)($this->siteA, $this->ownA, 'con-grupo');
+
+    $names = collect((new SiteExporter($this->siteA))->data()['custom_fields'])->pluck('name')->sort()->values()->all();
+    expect($names)->toBe(['Compartido', 'Solo A']);
+
+    $target = CmsSite::create(['name' => 'Copia', 'domains' => ['copia.test'], 'theme' => 'default', 'lang_id' => $this->lang->id, 'active' => true]);
+    $file = sys_get_temp_dir().'/mewcms-cf-'.uniqid().'.zip';
+    (new SiteExporter($this->siteA))->write($file);
+    $report = (new SiteImporter($target))->import($file);
+    @unlink($file);
+
+    expect($report['errors'])->toBe([]);
+    // The copies belong to the new site; the originals are untouched
+    expect(CmsCustomField::withoutGlobalScopes()->where('site_id', $target->id)->pluck('name')->sort()->values()->all())->toBe(['Compartido', 'Solo A'])
+        ->and(CmsCustomField::withoutGlobalScopes()->whereNull('site_id')->count())->toBe(1);
+    $page = CmsPage::withoutGlobalScopes()->where('site_id', $target->id)->where('slug', 'con-grupo')->first();
+    expect(CmsCustomField::withoutGlobalScopes()->find($page->schema_id)->site_id)->toBe($target->id);
 });

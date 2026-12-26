@@ -125,7 +125,7 @@ class SiteImporter
 
         $this->importSite();
         $this->importPostTypes();
-        $this->importCustomFields();
+        Sites::as($this->site, fn () => $this->importCustomFields());
         $this->importTags();
         $this->importPatterns();
         $this->importUsers();
@@ -427,7 +427,7 @@ class SiteImporter
         $this->step('Tipos de contenido', $created, $skipped);
     }
 
-    /** Field groups are shared by every site: one with the same name is used as it is. Default groups of post types are linked after. */
+    /** Field groups are created in the imported site (one it already has with the same name is used as it is); shared groups are not reused. Default groups of post types are linked after. */
     private function importCustomFields(): void
     {
         $created = $skipped = 0;
@@ -436,7 +436,7 @@ class SiteImporter
                 continue;
             }
             $name = (string) ($group['name'] ?? 'Grupo '.$group['id']);
-            $model = CmsCustomField::query()->where('name', $name)->first();
+            $model = CmsCustomField::ofCurrentSite()->where('name', $name)->first();
             if ($model) {
                 $skipped++;
             } else {
