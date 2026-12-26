@@ -1,28 +1,32 @@
-# Site export format (`cms:export`)
+# Site export format (`mewcms-export`)
 
-The admin has the same export as a button: Sitios Web → Editar → "Exportar sitio" downloads the .zip of that site (leads and users included).
+The .zip that **"Exportar sitio"** writes, in MewCMS (Laravel, `php artisan cms:export`) and in MewCMS .NET (Sitios Web → Editar →
+"Exportar sitio", `GET admin/sites/{id}/export`, super admins only), and that **"Importar sitio desde .zip"** reads in both
+(MewCMS: `php artisan cms:import <file> [--site=ID]`, Sitios Web → Editar → "Importar sitio desde .zip", super admins only and
+only while the site is empty; MewCMS .NET: its `docs/modules/importer.md`). One format for both products, so a site moves in any direction: MewCMS → MewCMS .NET,
+MewCMS .NET → MewCMS, and from one install of either to another. The same file is kept as `docs/modules/site-export-format.md` in the
+MewCMS.NET repo; change both together.
 
-`php artisan cms:export [file] [--site=ID] [--without-leads] [--without-users]` writes one site to a `.zip`:
+The format names nothing that belongs to Laravel or .NET, so a future version of the CMS on another stack only has to read and write it:
+ids are numbers that only link items inside the file (never database keys), dates are ISO 8601 in UTC, locales are lower case, booleans are
+JSON booleans, and media are always addressed as `/storage/<path>` (see below), whatever the source serves them at.
 
 - `export.json`: the data below.
+- `files/<path>`: every media file of the library (not in the trash). MewCMS also packs files the content points at (`/storage/...`)
+  that are not in its library, such as uploads of its old file manager (media without an id).
 - `theme/<path>`: only when the site uses an uploaded theme, its files in the shape a theme .zip is uploaded in
-  (`theme.json` at `theme/theme.json`).
-- `files/<path>`: every media file of the library (not in the trash), at the path it has on the `public` disk, plus the files
-  the content points at (`/storage/...`) that are on that disk but not in the library, such as uploads of the old file manager.
+  (`theme.json` at `theme/theme.json`). Never server code: both installers accept only files for the browser.
 
-It is meant for moving a site to another installation, of MewCMS or of MewCMS .NET, in either direction: both write and read
-this format, so it names nothing that belongs to Laravel or .NET (ids are only references inside the file, dates are ISO 8601,
-locales lower case). Data is
-read from the tables as stored, without model events or scopes.
+An importer reads every version up to its own; an unknown newer version is refused. Keys it does not know are ignored, so a product
+may add keys of its own (marked *extension* below); the other product ignores them and they are lost on that trip.
 
-## Upgrading an old site first
+## Upgrading an old MewCMS site first
 
-The exporter reads the current schema. For a site running an older MewCMS:
+The MewCMS exporter reads the current schema. For a site running an older MewCMS:
 
 1. Load its database and its `storage/app/public` folder into an install of the current MewCMS.
-2. `php artisan migrate` brings the schema up to date (pages, custom fields, tags, multisite, media...). Tried from the
-   September 2026 schema (`cms_articles`, `cms_schemas`, taxonomies).
-3. `php artisan cms:export`.
+2. `php artisan migrate` brings the schema up to date. Tried from the September 2026 schema (`cms_articles`, `cms_schemas`, taxonomies).
+3. Export.
 
 Older MewCMS kept each language in a site of its own; `migrate` moves every page and post to its site's language, so export
 each of those sites.
@@ -57,3 +61,36 @@ Shared data (media, tags, post types, custom field groups, reusable blocks, user
 References use the ids of this export (`parent_id`, `tag_ids`, `custom_field_id`, `page_id`, `form_id`).
 Media appear in content as their public address (`/storage/media/...`, sometimes with the site's domain
 in front); an importer replaces those addresses with the new ones.
+
+
+## Extensions written by MewCMS .NET
+
+MewCMS ignores these keys (forms also carry `color`, which MewCMS writes and reads); MewCMS .NET reads them when they are there, so a .NET → .NET move keeps them.
+
+| Where | Key |
+| --- | --- |
+| `pages[]` | `template` (the page's template; without it the importer uses `page`, or `home` for the home page). |
+| `pages[]`, `posts[]` `metadata` | SEO, under MewCMS's own metadata keys `seo_title`, `seo_description`, `seo_keywords`, `seo_og_image`, plus `seo_canonical` and `seo_noindex` (true). The other keys of `metadata` are the custom field values. |
+| `tags[]` | `language` (tags are per language in MewCMS .NET). |
+| `custom_fields[]` | `post_type` (slug of the post type a .NET group belongs to; `null` for page groups). |
+| `forms[]` | `submit_label`, `success_message`, `color`; per field `required` and `placeholder` (MewCMS asks for every active field). |
+| `leads[]` | `archived`. |
+
+## Known differences between the products
+
+- Custom field groups: shared by every site and usable anywhere in MewCMS; in MewCMS .NET a group is for the pages of one template or
+  for one post type. Importing into .NET makes one group per place the content uses it.
+- MewCMS's built-in `post` type is `blog` in MewCMS .NET.
+- Roles and their permissions don't travel (RBAC differs); users are matched to a role by name and come in inactive, without a password.
+- Code themes travel by slug only. Both products ship `default`, `journal` and `velvet`; a site whose code theme is missing at the
+  destination gets `default`, and the import report says so.
+- Not exported: revisions, AI usage, the activity log.
+
+## Importing into MewCMS
+
+`App\Support\SiteImporter` follows the steps of MewCMS .NET's importer: languages (added to the install and the site), media (same
+path, or `-2`... when another file is there; every `/storage/<path>` of the export gets the new address), theme, site data and layout
+settings (only what is empty), theme texts, post types, field groups, tags and reusable blocks (shared: an existing one with the same
+name, slug or key is used as it is, never changed), users (new ones inactive with a random password, role by name), forms with their
+leads, sliders, pages (tree, languages, translation groups, trash), posts (an export of MewCMS .NET maps its `blog` type to `post`),
+menus and redirects. A failing item is reported and the rest carries on; importing again only adds what is missing.

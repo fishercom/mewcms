@@ -1443,5 +1443,14 @@
     "Escribe :slug para confirmar": "Type :slug to confirm",
     "Contraseña de superadministrador": "Super administrator password",
     "Eliminar permanentemente": "Delete permanently",
-    "Debe quedar al menos un tema instalado.": "At least one theme must remain installed."
+    "Debe quedar al menos un tema instalado.": "At least one theme must remain installed.",
+    "Importar sitio desde .zip": "Import site from .zip",
+    "Solo en un sitio nuevo y vacío: trae un sitio completo desde el .zip de «Exportar sitio» de MewCMS o MewCMS .NET, con su tema, idiomas, medios, páginas, entradas, menús, formularios y leads, sliders, redirecciones, traducciones y usuarios (llegan inactivos). Cuando el sitio ya tiene contenido, esta opción desaparece.": "Only on a new, empty site: brings a whole site from the .zip of «Exportar sitio» in MewCMS or MewCMS .NET, with its theme, languages, media, pages, posts, menus, forms and leads, sliders, redirects, translations and users (they arrive inactive). Once the site has content, this option goes away.",
+    "Importando…": "Importing…",
+    "Elegir archivo .zip": "Choose .zip file",
+    ":name: :created creados, :skipped omitidos": ":name: :created created, :skipped skipped",
+    "Descarga el sitio completo en un .zip (páginas, entradas, menús, formularios y leads, sliders, medios, usuarios, ajustes y su tema) para llevarlo a otra instalación de MewCMS o MewCMS .NET con «Importar sitio desde .zip».": "Download the whole site as a .zip (pages, posts, menus, forms and leads, sliders, media, users, settings and its theme) to move it to another MewCMS or MewCMS .NET install with «Importar sitio desde .zip».",
+    "Sitio importado.": "Site imported.",
+    "Solo los superadministradores pueden importar sitios.": "Only super administrators can import sites.",
+    "El sitio ya tiene contenido: importa en un sitio nuevo.": "The site already has content: import into a new site."
 }

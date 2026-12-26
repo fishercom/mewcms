@@ -14,9 +14,9 @@ use App\Http\Controllers\Admin\MenuController;
 use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\PostController;
 use App\Http\Controllers\Admin\PostTypeController;
-use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\RedirectController;
 use App\Http\Controllers\Admin\RegisterController;
+use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SeoReviewController;
 use App\Http\Controllers\Admin\SiteController;
 use App\Http\Controllers\Admin\SiteLanguageController;
@@ -79,10 +79,11 @@ Route::middleware(['auth', 'admin.permission'])->prefix('admin')->group(function
     Route::get('sites/{site}/languages/{lang}', [SiteLanguageController::class, 'show'])->whereNumber(['site', 'lang'])->name('sites.languages.show');
     Route::post('sites/{site}/languages/{lang}/step', [SiteLanguageController::class, 'step'])->whereNumber(['site', 'lang'])->name('sites.languages.step');
     Route::post('sites/{site}/languages/{lang}/publish', [SiteLanguageController::class, 'publish'])->whereNumber(['site', 'lang'])->name('sites.languages.publish');
-    // "Exportar sitio": the same .zip as php artisan cms:export, to move the site to MewCMS .NET
     // After a site is created or changes theme: load the theme's example content (content/content.json)
     Route::post('sites/{site}/theme-content', [SiteController::class, 'themeContent'])->whereNumber('site')->name('sites.theme-content');
+    // "Exportar sitio" / "Importar sitio desde .zip": the .zip of php artisan cms:export, shared with MewCMS .NET, both ways
     Route::get('sites/{site}/export', [SiteController::class, 'export'])->whereNumber('site')->name('sites.export');
+    Route::post('sites/{site}/import', [SiteController::class, 'import'])->whereNumber('site')->name('sites.import');
     Route::resource('sites', SiteController::class);
     Route::resource('custom-fields', CustomFieldController::class);
     Route::resource('forms', FormController::class);
