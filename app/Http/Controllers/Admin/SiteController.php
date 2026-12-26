@@ -10,6 +10,7 @@ use App\Support\ContentImporter;
 use App\Support\FrontCache;
 use App\Support\Locales;
 use App\Support\SiteExporter;
+use App\Support\SiteImporter;
 use App\Support\Sites;
 use App\Support\Themes;
 use Illuminate\Http\RedirectResponse;
@@ -97,6 +98,8 @@ class SiteController extends Controller
         return Inertia::render('admin/sites/edit', [
             'item' => $item,
             'offerThemeContent' => $offer,
+            'hasContent' => $item->hasContent(),
+            'importReport' => $request->session()->get('import_report'),
             ...$this->formOptions(),
         ]);
     }
@@ -156,8 +159,8 @@ class SiteController extends Controller
     }
 
     /**
-     * "Exportar sitio": downloads the site as the .zip that php artisan cms:export writes (export.json plus its media
-     * files), the format MewCMS .NET imports with "Importar sitio desde .zip".
+     * "Exportar sitio": downloads the site as the .zip that php artisan cms:export writes (export.json, its media files and an
+     * uploaded theme's files), the format this install and MewCMS .NET import with "Importar sitio desde .zip".
      */
     public function export($id, Request $request): BinaryFileResponse
     {
@@ -169,6 +172,27 @@ class SiteController extends Controller
         $name = (Str::slug($item->name) ?: 'sitio-'.$item->id).'-'.now()->format('Y-m-d').'.zip';
 
         return response()->download($file, $name, ['Content-Type' => 'application/zip'])->deleteFileAfterSend();
+    }
+
+    /**
+     * "Importar sitio desde .zip": loads a site exported by MewCMS or MewCMS .NET into this site. Super admins only, and only
+     * while the site has no content, as in MewCMS .NET. The report (created and skipped per step, items that failed) is flashed.
+     */
+    public function import($id, Request $request): RedirectResponse
+    {
+        abort_unless($request->user()?->isSuperAdmin(), 403, __('Solo los superadministradores pueden importar sitios.'));
+        $item = $this->findAllowed($id, $request);
+        if ($item->hasContent()) {
+            return back()->withErrors(['file' => __('El sitio ya tiene contenido: importa en un sitio nuevo.')]);
+        }
+        $request->validate(['file' => ['required', 'file', 'mimes:zip', 'max:2097152']]);
+        set_time_limit(0);
+
+        $report = (new SiteImporter($item))->import($request->file('file')->getRealPath());
+
+        return redirect()->route('sites.edit', $item->id)
+            ->with('success', __('Sitio importado.'))
+            ->with('import_report', $report);
     }
 
     /**
