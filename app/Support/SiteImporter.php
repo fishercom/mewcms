@@ -846,7 +846,11 @@ class SiteImporter
         $existing = CmsRedirect::pluck('from_path')->flip();
         $created = $skipped = 0;
         foreach ((array) ($this->data['redirects'] ?? []) as $item) {
-            $from = (string) ($item['from'] ?? '');
+            $from = trim((string) ($item['from'] ?? ''));
+            if ($from === '') {
+                continue;
+            }
+            $from = CmsRedirect::normalizePath($from);
             if ($from === '') {
                 continue;
             }
