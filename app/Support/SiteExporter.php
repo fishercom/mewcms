@@ -111,7 +111,8 @@ class SiteExporter
                 'description' => $r->description, 'default_custom_field_id' => $r->default_schema_id, 'per_page' => (int) $r->per_page,
                 'order' => $r->order, 'active' => (bool) $r->active,
             ])->values(),
-            'custom_fields' => $this->rows('cms_custom_fields')->map(fn ($r) => [
+            // The site's own field groups and the shared ones it can use
+            'custom_fields' => $this->rows('cms_custom_fields')->filter(fn ($r) => $r->site_id === null || (int) $r->site_id === $this->site->id)->map(fn ($r) => [
                 'id' => $r->id, 'name' => $r->name, 'type' => $r->type, 'template' => $r->front_view,
                 'fields' => $this->json($r->fields) ?? [], 'allowed_blocks' => $this->json($r->allowed_blocks),
                 'default_blocks' => $this->json($r->default_blocks), 'active' => (bool) $r->active,

@@ -95,6 +95,10 @@ class PostController extends Controller
 
         $schemaId = $request->get('schema_id', $defaultSchemaId);
         $schema = $schemaId ? CmsCustomField::find($schemaId) : null;
+        // The post type's default group may belong to another site: then there is none here
+        if ($schema === null) {
+            $schemaId = null;
+        }
 
         $args = [
             'id' => null,
@@ -134,7 +138,7 @@ class PostController extends Controller
             'slug' => ['nullable', 'string', 'max:255', Sites::unique('cms_posts', 'slug')->where('lang_id', $this->langId())],
             'status' => 'required|string|in:draft,published',
             'published_at' => 'nullable|date',
-            'schema_id' => 'nullable|integer|exists:cms_custom_fields,id',
+            'schema_id' => ['nullable', 'integer', CmsCustomField::existsRule()],
             'user_id' => 'required|integer|exists:users,id',
             'excerpt' => 'nullable|string',
             'content' => 'nullable|string',
@@ -239,7 +243,7 @@ class PostController extends Controller
             'slug' => ['required', 'string', 'max:255', Sites::unique('cms_posts', 'slug', $id)->where('lang_id', $post->lang_id)],
             'status' => 'required|string|in:draft,published',
             'published_at' => 'nullable|date',
-            'schema_id' => 'nullable|integer|exists:cms_custom_fields,id',
+            'schema_id' => ['nullable', 'integer', CmsCustomField::existsRule()],
             'user_id' => 'required|integer|exists:users,id',
             'excerpt' => 'nullable|string',
             'content' => 'nullable|string',

@@ -459,7 +459,7 @@ class PageController extends Controller
     {
         return $request->validate([
             'title' => 'required|string|max:255',
-            'schema_id' => 'nullable|integer|exists:cms_custom_fields,id',
+            'schema_id' => ['nullable', 'integer', CmsCustomField::existsRule()],
             'parent_id' => 'nullable|integer|exists:cms_pages,id',
             'lang_id' => 'nullable|integer|exists:cms_langs,id',
             'content' => 'nullable|string',

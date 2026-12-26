@@ -57,7 +57,8 @@ each of those sites.
 | `redirects` | `from`, `to`, `status`. |
 | `users` | `email`, `username`, `name`, `lastname`, `role` (name), `metadata`, `active`, `created_at`. Never passwords or two-step secrets. |
 
-Shared data (media, tags, post types, custom field groups, reusable blocks, users) goes with every site.
+Shared data (media, tags, post types, reusable blocks, users) goes with every site. Custom field groups: the site's own ones
+plus the shared ones (groups that belong to no site), with the same fields; the format has no field for the difference.
 References use the ids of this export (`parent_id`, `tag_ids`, `custom_field_id`, `page_id`, `form_id`).
 Media appear in content as their public address (`/storage/media/...`, sometimes with the site's domain
 in front); an importer replaces those addresses with the new ones.
@@ -78,8 +79,8 @@ MewCMS ignores these keys (forms also carry `color`, which MewCMS writes and rea
 
 ## Known differences between the products
 
-- Custom field groups: shared by every site and usable anywhere in MewCMS; in MewCMS .NET a group is for the pages of one template or
-  for one post type. Importing into .NET makes one group per place the content uses it.
+- Custom field groups: in MewCMS a group belongs to one site or, like every group made before groups could belong to a site, is shared
+  by all sites; in MewCMS .NET a group belongs to one site and is for the pages of one template or for one post type. Importing into .NET makes one group per place the content uses it.
 - MewCMS's built-in `post` type is `blog` in MewCMS .NET.
 - Roles and their permissions don't travel (RBAC differs); users are matched to a role by name and come in inactive, without a password.
 - Code themes travel by slug only. Both products ship `default`, `journal` and `velvet`; a site whose code theme is missing at the
@@ -90,7 +91,8 @@ MewCMS ignores these keys (forms also carry `color`, which MewCMS writes and rea
 
 `App\Support\SiteImporter` follows the steps of MewCMS .NET's importer: languages (added to the install and the site), media (same
 path, or `-2`... when another file is there; every `/storage/<path>` of the export gets the new address), theme, site data and layout
-settings (only what is empty), theme texts, post types, field groups, tags and reusable blocks (shared: an existing one with the same
-name, slug or key is used as it is, never changed), users (new ones inactive with a random password, role by name), forms with their
+settings (only what is empty), theme texts, post types, field groups (created in the imported site; one the site already has with the
+same name is used as it is), tags and reusable blocks (shared: an existing one with the same name, slug or key is used as it is, never
+changed), users (new ones inactive with a random password, role by name), forms with their
 leads, sliders, pages (tree, languages, translation groups, trash), posts (an export of MewCMS .NET maps its `blog` type to `post`),
 menus and redirects. A failing item is reported and the rest carries on; importing again only adds what is missing.

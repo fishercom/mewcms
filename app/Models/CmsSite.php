@@ -55,6 +55,11 @@ class CmsSite extends Model
             FrontCache::flush();
         });
 
+        // A site is deleted only once it has no pages or posts: its own field groups go with it
+        static::deleting(function (self $site): void {
+            CmsCustomField::withoutGlobalScope(CmsCustomField::SITE_SCOPE)->where('site_id', $site->id)->delete();
+        });
+
         static::deleted(function (): void {
             Sites::flush();
             FrontCache::flush();

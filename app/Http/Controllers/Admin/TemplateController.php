@@ -195,7 +195,7 @@ class TemplateController extends Controller
 
         // Check if any schema uses it
         $frontViewPath = 'front/templates/'.$baseName;
-        $inUse = CmsCustomField::where('front_view', $frontViewPath)->exists();
+        $inUse = CmsCustomField::withoutGlobalScope(CmsCustomField::SITE_SCOPE)->where('front_view', $frontViewPath)->exists();
         if ($inUse) {
             return back()->withErrors(['error' => __('Esta plantilla está en uso por un esquema y no se puede eliminar.')]);
         }

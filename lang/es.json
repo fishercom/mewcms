@@ -1452,5 +1452,7 @@
     "Descarga el sitio completo en un .zip (páginas, entradas, menús, formularios y leads, sliders, medios, usuarios, ajustes y su tema) para llevarlo a otra instalación de MewCMS o MewCMS .NET con «Importar sitio desde .zip».": "Descarga el sitio completo en un .zip (páginas, entradas, menús, formularios y leads, sliders, medios, usuarios, ajustes y su tema) para llevarlo a otra instalación de MewCMS o MewCMS .NET con «Importar sitio desde .zip».",
     "Sitio importado.": "Sitio importado.",
     "Solo los superadministradores pueden importar sitios.": "Solo los superadministradores pueden importar sitios.",
-    "El sitio ya tiene contenido: importa en un sitio nuevo.": "El sitio ya tiene contenido: importa en un sitio nuevo."
+    "El sitio ya tiene contenido: importa en un sitio nuevo.": "El sitio ya tiene contenido: importa en un sitio nuevo.",
+    "Compartido": "Compartido",
+    "Compartido por todos los sitios": "Compartido por todos los sitios"
 }

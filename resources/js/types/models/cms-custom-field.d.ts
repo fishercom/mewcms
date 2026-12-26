@@ -12,6 +12,8 @@ export interface CmsCustomField {
     default_blocks?: BlockData[] | null;
     type?: string | null;
     front_view?: string | null;
+    /** Owning site; null = shared by every site */
+    site_id?: number | null;
     active: boolean;
     updated_at: Date;
     created_at: Date;
