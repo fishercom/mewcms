@@ -3,10 +3,12 @@
 use App\Ai\AiException;
 use App\Ai\AiManager;
 use App\Ai\AiSettings;
+use App\Ai\ContentAssistant;
 use App\Models\CmsAiUsage;
 use App\Models\CmsCustomField;
 use App\Models\CmsSite;
 use App\Models\User;
+use App\Support\Sites;
 use App\Support\Themes;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
@@ -464,4 +466,29 @@ test('an error that is not about load does not try the fallback', function (): v
         ->assertJsonPath('message', 'Gemini respondió con un error (400). Please pass a valid API key');
 
     Http::assertSentCount(1);
+});
+
+test('the prompts speak for the current site by its name, title and description', function (): void {
+    $site = CmsSite::create(['name' => 'Café Aurora', 'title' => 'Café Aurora | Lima', 'description' => 'Tostadores de café de especialidad', 'domains' => ['localhost'], 'theme' => 'default', 'active' => true]);
+    Sites::set($site);
+    $fake = fakeAi(suggestionReply());
+
+    $this->actingAs(User::factory()->superAdmin()->create())->postJson(route('ai.metadata'), metadataRequest())->assertOk();
+
+    expect($fake->calls[0]['system'])->toContain('«Café Aurora»')
+        ->and($fake->calls[0]['system'])->toContain('Título del sitio: Café Aurora | Lima.')
+        ->and($fake->calls[0]['system'])->toContain('Descripción del sitio: Tostadores de café de especialidad.')
+        ->and($fake->calls[0]['system'])->not->toContain(config('app.name'));
+});
+
+test('a site named after its domain is called by its title, never by the host', function (): void {
+    $site = CmsSite::create(['name' => 'tienda.example.com', 'title' => 'Tienda Sol', 'domains' => ['localhost'], 'theme' => 'default', 'active' => true]);
+    Sites::set($site);
+    $fake = fakeAi(suggestionReply());
+
+    $this->actingAs(User::factory()->superAdmin()->create())->postJson(route('ai.metadata'), metadataRequest())->assertOk();
+
+    expect($fake->calls[0]['system'])->toContain('«Tienda Sol»')->not->toContain('tienda.example.com')
+        ->and(ContentAssistant::looksLikeAddress('www.cafe.pe/blog'))->toBeTrue()
+        ->and(ContentAssistant::looksLikeAddress('Café Aurora S.A.'))->toBeFalse();
 });
