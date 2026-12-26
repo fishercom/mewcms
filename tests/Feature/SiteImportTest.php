@@ -174,3 +174,29 @@ it('imports from the admin only for super admins and only into an empty site', f
     Sites::as($this->source, fn () => CmsPage::create(['lang_id' => $this->es->id, 'title' => 'Algo', 'slug' => 'algo', 'status' => 'published']));
     $this->actingAs($admin)->post("/admin/sites/{$this->source->id}/import", $upload())->assertSessionHasErrors('file');
 });
+
+/*
+ * tests/fixtures/mewcms-net-site.zip is a real export of MewCMS .NET: its integration test imports a MewCMS export (pages in two
+ * languages, a tree, SEO, a blog post, a form with a lead, a slider, a menu with a "#" item, a redirect) and exports it again.
+ */
+it('imports a real export of MewCMS .NET', function (): void {
+    $report = (new SiteImporter($this->target))->import(base_path('tests/fixtures/mewcms-net-site.zip'));
+
+    expect($report['errors'])->toBe([])
+        ->and($this->target->fresh()->theme)->toBe('journal')
+        ->and($this->target->fresh()->title)->toBe('Revista Patitas');
+    Sites::as($this->target, function (): void {
+        $equipo = CmsPage::where('uri', 'nosotros/equipo')->first();
+        $home = CmsPage::where('lang_id', $this->es->id)->where('uri', 'home')->first();
+        $media = CmsMedia::where('filename', 'portada.png')->latest('id')->first();
+        expect($equipo->status)->toBe('draft')
+            ->and(collect($equipo->blocks)->firstWhere('type', 'form')['data']['alias'])->toBe('contacto')
+            ->and(json_encode($equipo->blocks, JSON_UNESCAPED_SLASHES))->toContain('/storage/'.$media->path)
+            ->and($home->metadata['seo_title'])->toBe('Patitas | Inicio')
+            ->and(CmsPage::where('uri', 'home')->where('lang_id', '!=', $this->es->id)->value('translation_group'))->toBe($home->translation_group)
+            ->and(CmsPost::where('slug', 'cuidar-a-tu-gato')->value('post_type'))->toBe('post')
+            ->and(CmsMenuItem::whereIn('menu_id', CmsMenu::pluck('id'))->whereNull('parent_id')->orderBy('position')->pluck('url')->all())->toBe([null, '#'])
+            ->and(CmsRegister::whereIn('form_id', CmsForm::pluck('id'))->count())->toBe(1)
+            ->and(DB::table('cms_redirects')->where('site_id', $this->target->id)->value('from_path'))->toBe('/quienes-somos');
+    });
+});
