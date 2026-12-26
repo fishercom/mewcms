@@ -9,6 +9,7 @@ use App\Models\CmsPage;
 use App\Models\CmsPost;
 use App\Models\User;
 use App\Support\SeoAnalyzer;
+use App\Support\Sites;
 use App\Support\Themes;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
@@ -413,6 +414,14 @@ class ContentAssistant
     }
 
     /**
+     * "example.com", "www.example.com/blog" or "https://example.com": an address, not a name.
+     */
+    public static function looksLikeAddress(string $value): bool
+    {
+        return (bool) preg_match('~^(https?://)?[^\s/]+\.[a-z]{2,}(:\d+)?(/\S*)?$~i', trim($value));
+    }
+
+    /**
      * The site context: the same for every call of a site, so providers can cache it.
      */
     protected function systemPrompt(mixed $langId): string
@@ -424,7 +433,17 @@ class ContentAssistant
             ->filter()
             ->implode('; ');
 
-        return 'Eres el asistente de contenido de MewCMS para el sitio «'.config('app.name')."». Ayudas a editores a mejorar el SEO y redactar páginas.\n"
+        // The current site, not the install: with several sites each one is written for by its own name
+        $site = Sites::current();
+        $title = trim((string) $site?->title);
+        $name = trim((string) $site?->name);
+        // A site named after its domain is called by its title when it has one, so the host never passes as the brand
+        $name = ($name === '' || (self::looksLikeAddress($name) && $title !== '' && ! self::looksLikeAddress($title))) ? ($title !== '' ? $title : config('app.name')) : $name;
+        $description = trim((string) $site?->description);
+
+        return 'Eres el asistente de contenido de MewCMS para el sitio «'.$name."». Ayudas a editores a mejorar el SEO y redactar páginas.\n"
+            .($title !== '' && mb_strtolower($title) !== mb_strtolower($name) && ! self::looksLikeAddress($title) ? 'Título del sitio: '.Str::limit($title, 120).".\n" : '')
+            .($description !== '' ? 'Descripción del sitio: '.Str::limit($description, 300).".\n" : '')
             ."Tono: {$settings['tone']}.\n"
             .($settings['audience'] !== '' ? "Público: {$settings['audience']}.\n" : '')
             .($language ? "Idioma principal del contenido: {$language}.\n" : '')

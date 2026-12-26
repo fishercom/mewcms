@@ -465,3 +465,28 @@ test('an error that is not about load does not try the fallback', function (): v
 
     Http::assertSentCount(1);
 });
+
+test('the prompts speak for the current site by its name, title and description', function (): void {
+    $site = CmsSite::create(['name' => 'Café Aurora', 'title' => 'Café Aurora | Lima', 'description' => 'Tostadores de café de especialidad', 'domains' => ['localhost'], 'theme' => 'default', 'active' => true]);
+    \App\Support\Sites::set($site);
+    $fake = fakeAi(suggestionReply());
+
+    $this->actingAs(User::factory()->superAdmin()->create())->postJson(route('ai.metadata'), metadataRequest())->assertOk();
+
+    expect($fake->calls[0]['system'])->toContain('«Café Aurora»')
+        ->and($fake->calls[0]['system'])->toContain('Título del sitio: Café Aurora | Lima.')
+        ->and($fake->calls[0]['system'])->toContain('Descripción del sitio: Tostadores de café de especialidad.')
+        ->and($fake->calls[0]['system'])->not->toContain(config('app.name'));
+});
+
+test('a site named after its domain is called by its title, never by the host', function (): void {
+    $site = CmsSite::create(['name' => 'tienda.example.com', 'title' => 'Tienda Sol', 'domains' => ['localhost'], 'theme' => 'default', 'active' => true]);
+    \App\Support\Sites::set($site);
+    $fake = fakeAi(suggestionReply());
+
+    $this->actingAs(User::factory()->superAdmin()->create())->postJson(route('ai.metadata'), metadataRequest())->assertOk();
+
+    expect($fake->calls[0]['system'])->toContain('«Tienda Sol»')->not->toContain('tienda.example.com')
+        ->and(\App\Ai\ContentAssistant::looksLikeAddress('www.cafe.pe/blog'))->toBeTrue()
+        ->and(\App\Ai\ContentAssistant::looksLikeAddress('Café Aurora S.A.'))->toBeFalse();
+});
