@@ -224,7 +224,7 @@ export default function ArticleFields({
                                 onChange={(e) => setData({ ...data, title: e.target.value })}
                                 disabled={processing}
                                 placeholder={t('Introduce el título de la página...')}
-                                className="h-10 text-sm font-medium"
+                                className="h-[38px] text-sm font-medium"
                             />
                             <InputError message={errors.title} />
                         </div>
