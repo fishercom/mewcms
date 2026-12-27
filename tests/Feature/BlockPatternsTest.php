@@ -1,9 +1,9 @@
 <?php
 
-use App\Models\CmsBlockPattern;
-use App\Models\CmsCustomField;
-use App\Models\CmsLang;
 use App\Models\CmsPage;
+use App\Models\CmsBlockPattern;
+use App\Models\CmsLang;
+use App\Models\CmsCustomField;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;

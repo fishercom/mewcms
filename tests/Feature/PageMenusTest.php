@@ -1,9 +1,9 @@
 <?php
 
+use App\Models\CmsPage;
 use App\Models\CmsLang;
 use App\Models\CmsMenu;
 use App\Models\CmsMenuItem;
-use App\Models\CmsPage;
 use App\Models\User;
 use App\Support\FrontCache;
 use App\Support\PageMenus;

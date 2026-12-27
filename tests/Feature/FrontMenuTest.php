@@ -1,10 +1,10 @@
 <?php
 
-use App\Models\CmsCustomField;
+use App\Models\CmsPage;
 use App\Models\CmsLang;
 use App\Models\CmsMenu;
 use App\Models\CmsMenuItem;
-use App\Models\CmsPage;
+use App\Models\CmsCustomField;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -28,6 +28,7 @@ beforeEach(function (): void {
         'role_id' => $this->role->id,
         'active' => 1,
     ]);
+
 
     $this->lang = CmsLang::create([
         'name' => 'English',

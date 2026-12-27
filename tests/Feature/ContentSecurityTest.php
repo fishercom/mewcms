@@ -1,11 +1,11 @@
 <?php
 
+use App\Models\CmsPage;
 use App\Models\CmsConfig;
 use App\Models\CmsForm;
 use App\Models\CmsFormField;
 use App\Models\CmsLang;
 use App\Models\CmsMenu;
-use App\Models\CmsPage;
 use App\Models\CmsRegister;
 use App\Models\User;
 use App\Support\SocialLinks;

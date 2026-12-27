@@ -1,10 +1,10 @@
 <?php
 
+use App\Models\CmsPage;
 use App\Models\CmsForm;
 use App\Models\CmsLang;
 use App\Models\CmsMedia;
 use App\Models\CmsMenu;
-use App\Models\CmsPage;
 use App\Models\CmsPost;
 use App\Models\CmsSite;
 use App\Models\CmsTag;

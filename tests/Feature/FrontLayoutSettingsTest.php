@@ -1,8 +1,8 @@
 <?php
 
+use App\Models\CmsPage;
 use App\Models\CmsConfig;
 use App\Models\CmsLang;
-use App\Models\CmsPage;
 use App\Models\Role;
 use App\Models\User;
 use App\Support\FrontCache;
