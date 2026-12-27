@@ -441,7 +441,7 @@ test('a draft can use the site\'s reusable blocks and fills the template\'s text
         ->assertJsonPath('blocks.1.data.html', '<p>Dos años</p>')
         ->assertJsonPath('seo.seo_title', 'Inversor solar 1 kW | EMSAL')
         ->assertJsonPath('seo.seo_description', 'Inversor potente y eficiente.')
-        ->assertJsonPath('seo.seo_keywords', 'inversor, solar')
+        ->assertJsonPath('seo.seo_keywords', 'diseño web, inversor, solar')
         ->assertJsonPath('fields.tagline', 'Potente')
         ->assertJsonMissingPath('fields.photo')
         ->assertJsonMissingPath('fields.other');
@@ -449,7 +449,7 @@ test('a draft can use the site\'s reusable blocks and fills the template\'s text
     $properties = $fake->calls[0]['schema']['properties'];
     expect(array_keys($properties['fields']['properties']))->toBe(['tagline', 'specs'])
         ->and($properties['blocks']['items']['anyOf'][4]['properties']['pattern']['enum'])->toBe(['product-header', 'warranty'])
-        ->and($fake->calls[0]['prompt'])->toContain('tagline: Lema')->toContain('product-header: Encabezado de producto')->toContain('«Fijo»')->toContain('Dale prioridad');
+        ->and($fake->calls[0]['prompt'])->toContain('tagline: Lema')->toContain('product-header: Encabezado de producto')->toContain('«Fijo»')->toContain('Dale prioridad')->toContain('Palabra clave principal: «diseño web»')->toContain('primeras 100 palabras');
 });
 
 test('the draft offers the blocks of the site\'s theme that have text to write', function (): void {
@@ -487,6 +487,17 @@ test('the draft offers the blocks of the site\'s theme that have text to write',
         @unlink($dir.'/zz_hidden.json');
         BlockRegistry::flush();
     }
+});
+
+test('a short post is still drafted with enough words for the SEO review', function (): void {
+    $fake = fakeAi(['blocks' => [['type' => 'rich_text', 'html' => '<h2>Hola</h2><p>Texto</p>']], 'seo' => ['title' => 'T', 'description' => 'D', 'keywords' => 'otra, diseño web']]);
+
+    $this->actingAs(User::factory()->superAdmin()->create())
+        ->postJson(route('ai.draft'), [...draftBrief(['module' => 'posts']), 'outline' => ['title' => 'T', 'sections' => [['heading' => 'A']]]])
+        ->assertOk()
+        ->assertJsonPath('seo.seo_keywords', 'diseño web, otra');
+
+    expect($fake->calls[0]['prompt'])->toContain('unas 650 palabras')->toContain('nunca h1');
 });
 
 test('a template that does not allow pattern blocks gets none in the draft', function (): void {
