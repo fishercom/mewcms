@@ -1,9 +1,9 @@
 <?php
 
 use App\Models\AdmLog;
-use App\Models\CmsPage;
 use App\Models\CmsConfig;
 use App\Models\CmsLang;
+use App\Models\CmsPage;
 use App\Models\User;
 use App\Support\SocialLinks;
 use Illuminate\Foundation\Testing\RefreshDatabase;

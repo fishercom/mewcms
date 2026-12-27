@@ -226,9 +226,13 @@ class ContentAssistant
         $variety = count($types) + $patterns->count() > 2
             ? "Elige para cada sección el bloque que mejor encaje con lo que cuenta (pasos, preguntas frecuentes, tarjetas, pestañas, ventajas…) y deja rich_text solo para texto corrido; no uses el mismo tipo de bloque en todas las secciones.\n"
             : '';
-        $patternGuide = $patterns->isEmpty() ? '' : "\n- pattern: un bloque reutilizable ya hecho del sitio; úsalo cuando encaje mejor que escribir el bloque (por ejemplo un encabezado o una llamada a la acción) y elige su «pattern» de esta lista: ".$patterns
-            ->map(fn (CmsBlockPattern $pattern): string => $pattern->key.' ('.$this->dataText(trim($pattern->name.($pattern->description ? ': '.$pattern->description : ''))).')')
-            ->implode('; ').'. No escribas su texto: ya está hecho.';
+        $patternGuide = $patterns->isEmpty() ? '' : "\n- pattern: un bloque reutilizable ya hecho del sitio. Dale prioridad: úsalo siempre que alguno cubra o encaje con una sección (encabezados, llamadas a la acción, contacto, ventajas…) y escribe un bloque propio solo para lo que ninguno cubra. Elige su «pattern» de esta lista (clave: nombre, para qué sirve, extracto de su texto): ".$patterns
+            ->map(function (CmsBlockPattern $pattern): string {
+                $excerpt = Str::limit(trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags(BlockRegistry::toHtml($pattern->blocks ?? [])))) ?? ''), 110, '…');
+
+                return $pattern->key.': '.$this->dataText(trim($pattern->name.($pattern->description ? '. '.$pattern->description : '').($excerpt !== '' ? ' — «'.$excerpt.'»' : '')));
+            })
+            ->implode("\n  ").'. No escribas su texto: ya está hecho.';
         $fieldGuide = $fields === [] ? '' : "\nLa plantilla tiene además campos propios: rellénalos en «fields» con texto breve y acorde al encargo (clave: etiqueta):\n- ".collect($fields)
             ->map(fn (array $field, string $key): string => $key.': '.$this->dataText($field['label']))
             ->implode("\n- ");

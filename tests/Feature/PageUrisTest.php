@@ -1,7 +1,7 @@
 <?php
 
-use App\Models\CmsPage;
 use App\Models\CmsLang;
+use App\Models\CmsPage;
 use App\Models\CmsRedirect;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;

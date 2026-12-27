@@ -1,8 +1,8 @@
 <?php
 
-use App\Models\CmsPage;
-use App\Models\CmsLang;
 use App\Models\CmsCustomField;
+use App\Models\CmsLang;
+use App\Models\CmsPage;
 use App\Models\CmsTag;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia;

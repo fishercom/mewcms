@@ -449,7 +449,7 @@ test('a draft can use the site\'s reusable blocks and fills the template\'s text
     $properties = $fake->calls[0]['schema']['properties'];
     expect(array_keys($properties['fields']['properties']))->toBe(['tagline', 'specs'])
         ->and($properties['blocks']['items']['anyOf'][4]['properties']['pattern']['enum'])->toBe(['product-header', 'warranty'])
-        ->and($fake->calls[0]['prompt'])->toContain('tagline: Lema');
+        ->and($fake->calls[0]['prompt'])->toContain('tagline: Lema')->toContain('product-header: Encabezado de producto')->toContain('«Fijo»')->toContain('Dale prioridad');
 });
 
 test('the draft offers the blocks of the site\'s theme that have text to write', function (): void {
