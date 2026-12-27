@@ -13,8 +13,8 @@ import { Label } from '@/components/ui/label';
 import { useStarterLayout } from '@/hooks/use-starter-layout';
 import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
-import { CmsPage, CmsPageForm, JsonValue } from '@/types/models/cms-page';
 import { CmsCustomField } from '@/types/models/cms-custom-field';
+import { CmsPage, CmsPageForm, JsonValue } from '@/types/models/cms-page';
 import { CmsTag } from '@/types/models/cms-tag';
 import { router, usePage } from '@inertiajs/react';
 import { FileText, Globe, Image as ImageIcon, Settings, Sliders, Trash2 } from 'lucide-react';
@@ -200,6 +200,19 @@ export default function ArticleFields({
                                 ...data,
                                 title: data.title || draft.title,
                                 blocks: mode === 'append' ? [...(data.blocks ?? []), ...draft.blocks] : draft.blocks,
+                                // Template fields: appending only fills the empty ones
+                                metadata: {
+                                    // SEO: only the empty fields, the editor's own text stays
+                                    ...Object.fromEntries(
+                                        Object.entries(draft.seo ?? {}).filter(([key]) => !(data.metadata as Record<string, unknown> | null)?.[key]),
+                                    ),
+                                    ...data.metadata,
+                                    ...Object.fromEntries(
+                                        Object.entries(draft.fields ?? {}).filter(
+                                            ([key]) => mode === 'replace' || !(data.metadata as Record<string, unknown> | null)?.[key],
+                                        ),
+                                    ),
+                                },
                             });
                             setActiveTab('content');
                         }}
