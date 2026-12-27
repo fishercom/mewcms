@@ -59,7 +59,7 @@ export default function PostTypeFormFields({ data, setData, errors, processing, 
     return (
         <div className="space-y-5">
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <div className="grid gap-2">
+                <div className="grid gap-1.5">
                     <Label htmlFor="name">{t('Nombre (Plural)')}</Label>
                     <Input
                         id="name"
@@ -74,7 +74,7 @@ export default function PostTypeFormFields({ data, setData, errors, processing, 
                     <InputError message={errors.name} />
                 </div>
 
-                <div className="grid gap-2">
+                <div className="grid gap-1.5">
                     <Label htmlFor="singular_name">{t('Nombre (Singular)')}</Label>
                     <Input
                         id="singular_name"
@@ -90,7 +90,7 @@ export default function PostTypeFormFields({ data, setData, errors, processing, 
             </div>
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <div className="grid gap-2">
+                <div className="grid gap-1.5">
                     <Label htmlFor="slug">{t('Slug (Prefijo de URL)')}</Label>
                     <Input
                         id="slug"
@@ -104,7 +104,7 @@ export default function PostTypeFormFields({ data, setData, errors, processing, 
                     <InputError message={errors.slug} />
                 </div>
 
-                <div className="grid gap-2">
+                <div className="grid gap-1.5">
                     <Label htmlFor="default_schema_id">{t('Campos Personalizados (Plantilla)')}</Label>
                     <select
                         id="default_schema_id"
@@ -125,7 +125,7 @@ export default function PostTypeFormFields({ data, setData, errors, processing, 
             </div>
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <div className="grid gap-2">
+                <div className="grid gap-1.5">
                     <Label htmlFor="per_page">{t('Elementos por página del listado')}</Label>
                     <Input
                         id="per_page"
@@ -140,7 +140,7 @@ export default function PostTypeFormFields({ data, setData, errors, processing, 
                     <InputError message={errors.per_page} />
                 </div>
 
-                <div className="grid gap-2">
+                <div className="grid gap-1.5">
                     <Label htmlFor="order">{t('Orden del listado')}</Label>
                     <select
                         id="order"
@@ -157,7 +157,7 @@ export default function PostTypeFormFields({ data, setData, errors, processing, 
                 </div>
             </div>
 
-            <div className="grid gap-2">
+            <div className="grid gap-1.5">
                 <Label>{t('Icono del Menú (Sidebar)')}</Label>
                 <div className="border-border bg-muted/50 grid max-h-[220px] grid-cols-1 gap-2 overflow-y-auto rounded-lg border p-3 sm:grid-cols-2 lg:grid-cols-3 dark:bg-transparent">
                     {AVAILABLE_ICONS.map((icon) => {
@@ -183,7 +183,7 @@ export default function PostTypeFormFields({ data, setData, errors, processing, 
                 <InputError message={errors.icon} />
             </div>
 
-            <div className="grid gap-2">
+            <div className="grid gap-1.5">
                 <Label htmlFor="description">{t('Descripción')}</Label>
                 <textarea
                     id="description"

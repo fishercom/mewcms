@@ -634,7 +634,7 @@ function SavePatternDialog({
                     <DialogDescription>{t('Podrás insertarlo en cualquier página o entrada desde el buscador de bloques.')}</DialogDescription>
                 </DialogHeader>
                 <div className="space-y-4">
-                    <div className="grid gap-2">
+                    <div className="grid gap-1.5">
                         <Label htmlFor="pattern-name">{t('Nombre')}</Label>
                         <Input
                             id="pattern-name"

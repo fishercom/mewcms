@@ -62,7 +62,7 @@ export default function Create() {
         <ModuleLayout view={t('Crear')}>
             <FormLayout>
                 <form onSubmit={handleSubmit} className="space-y-6">
-                    <div className="grid gap-2">
+                    <div className="grid gap-1.5">
                         <Label htmlFor="name">{t('Nombre de la Plantilla')}</Label>
                         <Input
                             id="name"
@@ -77,7 +77,7 @@ export default function Create() {
                         {errors.name && <span className="text-destructive text-xs">{errors.name}</span>}
                     </div>
 
-                    <div className="grid gap-2">
+                    <div className="grid gap-1.5">
                         <Label htmlFor="filename">{t('Nombre del Archivo')}</Label>
                         <div className="flex items-center gap-1">
                             <Input
@@ -96,7 +96,7 @@ export default function Create() {
                         {errors.filename && <span className="text-destructive text-xs">{errors.filename}</span>}
                     </div>
 
-                    <div className="grid gap-2">
+                    <div className="grid gap-1.5">
                         <Label htmlFor="content">{t('Código de la Plantilla (React / TypeScript)')}</Label>
                         <div className="border-border-strong bg-muted overflow-hidden rounded-md border">
                             <div className="border-border-strong bg-muted/60 text-muted-foreground flex items-center justify-between border-b px-4 py-2 font-mono text-xs">

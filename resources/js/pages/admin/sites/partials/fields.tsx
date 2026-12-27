@@ -40,7 +40,7 @@ export default function SiteFormFields({ data, setData, errors, processing, them
     return (
         <>
             <Section title={t('Sitio')}>
-                <div className="grid gap-2">
+                <div className="grid gap-1.5">
                     <Label htmlFor="name">{t('Name')}</Label>
                     <Input
                         id="name"
@@ -55,7 +55,7 @@ export default function SiteFormFields({ data, setData, errors, processing, them
                     <InputError message={errors.name} />
                 </div>
 
-                <div className="grid gap-2">
+                <div className="grid gap-1.5">
                     <Label htmlFor="domains">{t('Dominios')}</Label>
                     <Textarea
                         id="domains"
@@ -71,7 +71,7 @@ export default function SiteFormFields({ data, setData, errors, processing, them
                     <InputError message={errors.domains || Object.entries(errors).find(([key]) => key.startsWith('domains.'))?.[1]} />
                 </div>
 
-                <div className="grid gap-2">
+                <div className="grid gap-1.5">
                     <Label htmlFor="site_url">{t('Site URL')}</Label>
                     <Input
                         id="site_url"
@@ -85,7 +85,7 @@ export default function SiteFormFields({ data, setData, errors, processing, them
                     <InputError message={errors.site_url} />
                 </div>
 
-                <div className="grid gap-2">
+                <div className="grid gap-1.5">
                     <Label htmlFor="lang_id">{t('Idioma principal')}</Label>
                     <Select value={data.lang_id} onValueChange={(value) => setData({ ...data, lang_id: value })} disabled={processing}>
                         <SelectTrigger id="lang_id">
@@ -103,7 +103,7 @@ export default function SiteFormFields({ data, setData, errors, processing, them
                     <InputError message={errors.lang_id} />
                 </div>
 
-                <div className="grid gap-2">
+                <div className="grid gap-1.5">
                     <Label>{t('Otros idiomas')}</Label>
                     <div className="flex flex-wrap gap-x-6 gap-y-2">
                         {langs
@@ -139,7 +139,7 @@ export default function SiteFormFields({ data, setData, errors, processing, them
                     <InputError message={errors.lang_ids || Object.entries(errors).find(([key]) => key.startsWith('lang_ids.'))?.[1]} />
                 </div>
 
-                <div className="grid gap-2">
+                <div className="grid gap-1.5">
                     <Label htmlFor="currency">{t('Moneda')}</Label>
                     <Select value={data.currency || 'USD'} onValueChange={(value) => setData({ ...data, currency: value })} disabled={processing}>
                         <SelectTrigger id="currency">
@@ -243,7 +243,7 @@ export default function SiteFormFields({ data, setData, errors, processing, them
                 title={t('Buscadores y navegador')}
                 description={t('Lo que se muestra en la pestaña del navegador y en los resultados de búsqueda.')}
             >
-                <div className="grid gap-2">
+                <div className="grid gap-1.5">
                     <Label htmlFor="title">{t('Título del sitio')}</Label>
                     <Input
                         id="title"
@@ -258,7 +258,7 @@ export default function SiteFormFields({ data, setData, errors, processing, them
                     <InputError message={errors.title} />
                 </div>
 
-                <div className="grid gap-2">
+                <div className="grid gap-1.5">
                     <Label htmlFor="description">{t('Descripción')}</Label>
                     <Textarea
                         id="description"
@@ -272,7 +272,7 @@ export default function SiteFormFields({ data, setData, errors, processing, them
                     <InputError message={errors.description} />
                 </div>
 
-                <div className="grid gap-2">
+                <div className="grid gap-1.5">
                     <Label>{t('Favicon')}</Label>
                     {data.favicon ? (
                         <div className="border-border bg-muted/50 flex items-center justify-between gap-4 rounded-lg border p-3">
@@ -323,7 +323,7 @@ export default function SiteFormFields({ data, setData, errors, processing, them
                     'Código de servicios externos como Google Analytics, Tag Manager o un píxel. Se añade a las páginas públicas de este sitio, nunca al admin.',
                 )}
             >
-                <div className="grid gap-2">
+                <div className="grid gap-1.5">
                     <Label htmlFor="head_scripts">{t('En <head>')}</Label>
                     <Textarea
                         id="head_scripts"
@@ -339,7 +339,7 @@ export default function SiteFormFields({ data, setData, errors, processing, them
                     <InputError message={errors.head_scripts} />
                 </div>
 
-                <div className="grid gap-2">
+                <div className="grid gap-1.5">
                     <Label htmlFor="body_scripts">{t('Al final de <body>')}</Label>
                     <Textarea
                         id="body_scripts"

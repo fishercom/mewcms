@@ -15,7 +15,7 @@ interface Props {
 export default function LangFormFields({ data, setData, errors, processing }: Props) {
     return (
         <>
-            <div className="grid gap-2">
+            <div className="grid gap-1.5">
                 <Label htmlFor="name">{t('Name')}</Label>
                 <Input
                     id="name"
@@ -31,7 +31,7 @@ export default function LangFormFields({ data, setData, errors, processing }: Pr
                 <InputError message={errors.name} />
             </div>
 
-            <div className="grid gap-2">
+            <div className="grid gap-1.5">
                 <Label htmlFor="iso">{t('ISO')}</Label>
                 <Input
                     id="iso"

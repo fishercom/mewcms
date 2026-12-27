@@ -184,7 +184,7 @@ export default function PostFields({
                 {/* Tab 1: Main Content */}
                 {activeTab === 'content' && (
                     <div className="animate-in fade-in space-y-6 duration-200">
-                        <div className="grid gap-2">
+                        <div className="grid gap-1.5">
                             <Label htmlFor="title" className="text-sm font-semibold">
                                 {t('Título del')} {cptLabelSingular}
                             </Label>
@@ -202,7 +202,7 @@ export default function PostFields({
                             <InputError message={errors.title} />
                         </div>
 
-                        <div className="grid gap-2">
+                        <div className="grid gap-1.5">
                             <Label htmlFor="slug" className="text-muted-foreground text-xs font-semibold">
                                 {t('Enlace Permanente (Slug)')}
                             </Label>
@@ -221,7 +221,7 @@ export default function PostFields({
                             <InputError message={errors.slug} />
                         </div>
 
-                        <div className="grid gap-2">
+                        <div className="grid gap-1.5">
                             <div className="flex items-center justify-between">
                                 <Label className="text-sm font-semibold">{t('Contenido')}</Label>
                                 <span className="text-muted-foreground text-xs">{t('Arrastra los bloques o usa Alt + ↑/↓ para ordenarlos')}</span>
@@ -235,7 +235,7 @@ export default function PostFields({
                             <InputError message={errors.blocks ?? errors.content} />
                         </div>
 
-                        <div className="grid gap-2">
+                        <div className="grid gap-1.5">
                             <Label htmlFor="excerpt" className="text-sm font-semibold">
                                 {t('Extracto / Resumen Corto')}
                             </Label>
@@ -313,7 +313,7 @@ export default function PostFields({
                         <span>{t('Publicación')}</span>
                     </h3>
 
-                    <div className="grid gap-2">
+                    <div className="grid gap-1.5">
                         <Label htmlFor="status">{t('Estado')}</Label>
                         <select
                             id="status"
@@ -328,7 +328,7 @@ export default function PostFields({
                         <InputError message={errors.status} />
                     </div>
 
-                    <div className="grid gap-2">
+                    <div className="grid gap-1.5">
                         <Label htmlFor="published_at" className="flex items-center gap-1">
                             <Calendar className="text-muted-foreground h-3.5 w-3.5" />
                             <span>{t('Fecha de publicación')}</span>
@@ -345,7 +345,7 @@ export default function PostFields({
                         <InputError message={errors.published_at} />
                     </div>
 
-                    <div className="grid gap-2">
+                    <div className="grid gap-1.5">
                         <Label htmlFor="user_id" className="flex items-center gap-1">
                             <User className="text-muted-foreground h-3.5 w-3.5" />
                             <span>{t('Autor')}</span>
@@ -366,7 +366,7 @@ export default function PostFields({
                         <InputError message={errors.user_id} />
                     </div>
 
-                    <div className="grid gap-2">
+                    <div className="grid gap-1.5">
                         <Label htmlFor="schema_id">{t('Campos Adicionales (Plantilla)')}</Label>
                         <select
                             id="schema_id"

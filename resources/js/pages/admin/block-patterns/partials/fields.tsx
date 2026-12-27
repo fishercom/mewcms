@@ -29,7 +29,7 @@ export default function BlockPatternFormFields({ data, setData, errors, processi
     return (
         <div className="space-y-5">
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                <div className="grid gap-2">
+                <div className="grid gap-1.5">
                     <Label htmlFor="name">{t('Nombre')}</Label>
                     <Input
                         id="name"
@@ -43,7 +43,7 @@ export default function BlockPatternFormFields({ data, setData, errors, processi
                     <InputError message={errors.name} />
                 </div>
 
-                <div className="grid gap-2">
+                <div className="grid gap-1.5">
                     <Label htmlFor="key">{t('Clave')}</Label>
                     <Input
                         id="key"
@@ -56,7 +56,7 @@ export default function BlockPatternFormFields({ data, setData, errors, processi
                     <InputError message={errors.key} />
                 </div>
 
-                <div className="grid gap-2">
+                <div className="grid gap-1.5">
                     <Label htmlFor="category">{t('Categoría')}</Label>
                     <select
                         id="category"
@@ -75,7 +75,7 @@ export default function BlockPatternFormFields({ data, setData, errors, processi
                 </div>
             </div>
 
-            <div className="grid gap-2">
+            <div className="grid gap-1.5">
                 <Label htmlFor="description">{t('Descripción')}</Label>
                 <Input
                     id="description"

@@ -52,7 +52,7 @@ export default function DeleteUser() {
                             )}
                         </DialogDescription>
                         <form className="space-y-6" onSubmit={deleteUser}>
-                            <div className="grid gap-2">
+                            <div className="grid gap-1.5">
                                 <Label htmlFor="password" className="sr-only">
                                     {t('Password')}
                                 </Label>

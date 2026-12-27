@@ -67,7 +67,7 @@ export default function Edit() {
                             )}
                         </div>
                     )}
-                    <div className="grid gap-2">
+                    <div className="grid gap-1.5">
                         <Label htmlFor="name">{t('Nombre de la Plantilla')}</Label>
                         <Input
                             id="name"
@@ -82,7 +82,7 @@ export default function Edit() {
                         {errors.name && <span className="text-destructive text-xs">{errors.name}</span>}
                     </div>
 
-                    <div className="grid gap-2">
+                    <div className="grid gap-1.5">
                         <Label>{t('Nombre del Archivo (Lectura únicamente)')}</Label>
                         <Input
                             type="text"
@@ -95,7 +95,7 @@ export default function Edit() {
                         </p>
                     </div>
 
-                    <div className="grid gap-2">
+                    <div className="grid gap-1.5">
                         <Label htmlFor="content">{t('Código de la Plantilla (React / TypeScript)')}</Label>
                         <div className="border-border-strong bg-muted overflow-hidden rounded-md border">
                             <div className="border-border-strong bg-muted/60 text-muted-foreground flex items-center justify-between border-b px-4 py-2 font-mono text-xs">

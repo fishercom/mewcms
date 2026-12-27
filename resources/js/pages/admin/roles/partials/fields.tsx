@@ -82,7 +82,7 @@ export default function RoleFormFields({ data, setData, errors, processing, modu
 
     return (
         <div className="grid gap-6">
-            <div className="grid gap-2">
+            <div className="grid gap-1.5">
                 <Label htmlFor="name">{t('Nombre')}</Label>
                 <Input
                     id="name"
@@ -157,7 +157,7 @@ export default function RoleFormFields({ data, setData, errors, processing, modu
                 </div>
             ) : (
                 <>
-                    <div className="grid gap-2">
+                    <div className="grid gap-1.5">
                         <h3 className="text-sm font-medium">{t('Permisos')}</h3>
                         <div className="border-border overflow-x-auto rounded-md border">
                             <table className="w-full text-sm">
@@ -213,7 +213,7 @@ export default function RoleFormFields({ data, setData, errors, processing, modu
                     </div>
 
                     {sites.length > 0 && (
-                        <div className="grid gap-2">
+                        <div className="grid gap-1.5">
                             <h3 className="text-sm font-medium">{t('Sitios permitidos')}</h3>
                             <div className="flex items-center gap-2">
                                 <Checkbox

@@ -209,7 +209,7 @@ export default function ArticleFields({
                 {/* Tab 1: Main Content */}
                 {activeTab === 'content' && (
                     <div className="animate-in fade-in space-y-6 duration-200">
-                        <div className="space-y-2">
+                        <div className="space-y-1.5">
                             <Label htmlFor="title" className="text-foreground font-semibold">
                                 {t('Título de la Página')} <span className="text-destructive">*</span>
                             </Label>
@@ -230,7 +230,7 @@ export default function ArticleFields({
                         </div>
 
                         {/* Block editor */}
-                        <div className="space-y-2">
+                        <div className="space-y-1.5">
                             <div className="flex items-center justify-between">
                                 <Label className="text-foreground font-semibold">{t('Contenido')}</Label>
                                 <span className="text-muted-foreground text-xs">{t('Arrastra los bloques o usa Alt + ↑/↓ para ordenarlos')}</span>
@@ -245,7 +245,7 @@ export default function ArticleFields({
                         </div>
 
                         {/* Excerpt */}
-                        <div className="space-y-2">
+                        <div className="space-y-1.5">
                             <Label htmlFor="excerpt" className="text-foreground font-semibold">
                                 {t('Extracto / Resumen Corto')}
                             </Label>

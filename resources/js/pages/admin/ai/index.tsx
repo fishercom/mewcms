@@ -166,7 +166,7 @@ export default function Index() {
                             {t('Ajustes del asistente')}
                         </h3>
 
-                        <div className="grid gap-2">
+                        <div className="grid gap-1.5">
                             <Label htmlFor="monthly_budget">{t('Presupuesto mensual (USD)')}</Label>
                             <Input
                                 id="monthly_budget"
@@ -183,7 +183,7 @@ export default function Index() {
                             <InputError message={form.errors.monthly_budget} />
                         </div>
 
-                        <div className="grid gap-2">
+                        <div className="grid gap-1.5">
                             <Label htmlFor="tone">{t('Tono')}</Label>
                             <Input
                                 id="tone"
@@ -194,7 +194,7 @@ export default function Index() {
                             <InputError message={form.errors.tone} />
                         </div>
 
-                        <div className="grid gap-2">
+                        <div className="grid gap-1.5">
                             <Label htmlFor="audience">{t('Público')}</Label>
                             <Input
                                 id="audience"
