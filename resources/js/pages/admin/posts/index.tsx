@@ -110,7 +110,7 @@ export default function Index() {
                         <select
                             value={filters.status}
                             onChange={handleStatusFilter}
-                            className="border-border text-foreground focus-visible:ring-ring h-10 rounded-md border bg-transparent px-3 text-sm focus-visible:ring-2 focus-visible:outline-none"
+                            className="border-border text-foreground focus-visible:ring-ring h-[38px] rounded-md border bg-transparent px-3 text-sm focus-visible:ring-2 focus-visible:outline-none"
                         >
                             <option value="">{t('Todos los estados')}</option>
                             <option value="draft">{t('Borradores')}</option>

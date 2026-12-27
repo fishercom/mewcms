@@ -231,7 +231,7 @@ export default function FormFields({ data, setData, errors }: Props) {
                                                 <select
                                                     value={field.type}
                                                     onChange={(e) => handleFieldChange(idx, 'type', e.target.value as CmsFormField['type'])}
-                                                    className="border-border bg-card text-foreground focus:ring-primary/40 h-8 w-full rounded-lg border px-2 text-xs focus:ring-1 focus:outline-none dark:bg-transparent"
+                                                    className="border-border bg-card text-foreground focus:ring-primary/40 h-[38px] w-full rounded-md border px-2 text-sm focus:ring-1 focus:outline-none dark:bg-transparent"
                                                 >
                                                     <option value="text">{t('Texto simple')}</option>
                                                     <option value="email">{t('Email')}</option>
