@@ -729,8 +729,8 @@ function BlockPicker({
                     </Button>
                 )}
             </PopoverTrigger>
-            <PopoverContent className="w-[min(22rem,calc(100vw-2rem))] p-2" align="center">
-                <div className="relative mb-2">
+            <PopoverContent className="flex max-h-[min(30rem,var(--radix-popover-content-available-height))] w-[min(22rem,calc(100vw-2rem))] flex-col p-2" align="center">
+                <div className="relative mb-2 shrink-0">
                     <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2" />
                     <Input
                         autoFocus
@@ -747,60 +747,62 @@ function BlockPicker({
                         aria-label={t('Buscar bloque')}
                     />
                 </div>
-                {matches.length === 0 && patternMatches.length === 0 && (
-                    <p className="text-muted-foreground px-2 py-4 text-center text-xs">{t('Ningún bloque coincide.')}</p>
-                )}
-                {patternMatches.length > 0 && (
-                    <div className="mb-1">
-                        <p className="text-muted-foreground px-2 pt-1 pb-1 text-xs font-semibold tracking-wider uppercase">{t('Reutilizables')}</p>
-                        {patternMatches.map((pattern) => (
-                            <button
-                                key={pattern.key}
-                                type="button"
-                                onClick={() => pickPattern(pattern)}
-                                className="hover:bg-primary-soft focus-visible:bg-primary-soft flex w-full items-start gap-2.5 rounded-lg px-2 py-2 text-left focus-visible:outline-none"
-                            >
-                                <span className="bg-muted text-foreground flex h-8 w-8 shrink-0 items-center justify-center rounded-md">
-                                    {pattern.synced ? <RefreshCw className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-                                </span>
-                                <span className="min-w-0">
-                                    <span className="text-foreground block text-xs font-semibold">{pattern.name}</span>
-                                    <span className="text-muted-foreground block text-xs leading-snug">
-                                        {pattern.description ||
-                                            (pattern.synced
-                                                ? t('Sincronizado: se actualiza en todas las páginas.')
-                                                : t('Se inserta como una copia independiente.'))}
-                                    </span>
-                                </span>
-                            </button>
-                        ))}
-                    </div>
-                )}
-                {categories.map((category) => (
-                    <div key={category} className="mb-1">
-                        <p className="text-muted-foreground px-2 pt-1 pb-1 text-xs font-semibold tracking-wider uppercase">
-                            {CATEGORY_LABELS[category] ?? category}
-                        </p>
-                        {matches
-                            .filter((t) => t.category === category)
-                            .map((type) => (
+                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+                    {matches.length === 0 && patternMatches.length === 0 && (
+                        <p className="text-muted-foreground px-2 py-4 text-center text-xs">{t('Ningún bloque coincide.')}</p>
+                    )}
+                    {patternMatches.length > 0 && (
+                        <div className="mb-1">
+                            <p className="text-muted-foreground px-2 pt-1 pb-1 text-xs font-semibold tracking-wider uppercase">{t('Reutilizables')}</p>
+                            {patternMatches.map((pattern) => (
                                 <button
-                                    key={type.key}
+                                    key={pattern.key}
                                     type="button"
-                                    onClick={() => pick(type)}
+                                    onClick={() => pickPattern(pattern)}
                                     className="hover:bg-primary-soft focus-visible:bg-primary-soft flex w-full items-start gap-2.5 rounded-lg px-2 py-2 text-left focus-visible:outline-none"
                                 >
                                     <span className="bg-muted text-foreground flex h-8 w-8 shrink-0 items-center justify-center rounded-md">
-                                        <DynamicIcon name={type.icon as IconName} className="h-4 w-4" />
+                                        {pattern.synced ? <RefreshCw className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                                     </span>
                                     <span className="min-w-0">
-                                        <span className="text-foreground block text-xs font-semibold">{type.name}</span>
-                                        <span className="text-muted-foreground block text-xs leading-snug">{type.description}</span>
+                                        <span className="text-foreground block text-xs font-semibold">{pattern.name}</span>
+                                        <span className="text-muted-foreground block text-xs leading-snug">
+                                            {pattern.description ||
+                                                (pattern.synced
+                                                    ? t('Sincronizado: se actualiza en todas las páginas.')
+                                                    : t('Se inserta como una copia independiente.'))}
+                                        </span>
                                     </span>
                                 </button>
                             ))}
-                    </div>
-                ))}
+                        </div>
+                    )}
+                    {categories.map((category) => (
+                        <div key={category} className="mb-1">
+                            <p className="text-muted-foreground px-2 pt-1 pb-1 text-xs font-semibold tracking-wider uppercase">
+                                {CATEGORY_LABELS[category] ?? category}
+                            </p>
+                            {matches
+                                .filter((t) => t.category === category)
+                                .map((type) => (
+                                    <button
+                                        key={type.key}
+                                        type="button"
+                                        onClick={() => pick(type)}
+                                        className="hover:bg-primary-soft focus-visible:bg-primary-soft flex w-full items-start gap-2.5 rounded-lg px-2 py-2 text-left focus-visible:outline-none"
+                                    >
+                                        <span className="bg-muted text-foreground flex h-8 w-8 shrink-0 items-center justify-center rounded-md">
+                                            <DynamicIcon name={type.icon as IconName} className="h-4 w-4" />
+                                        </span>
+                                        <span className="min-w-0">
+                                            <span className="text-foreground block text-xs font-semibold">{type.name}</span>
+                                            <span className="text-muted-foreground block text-xs leading-snug">{type.description}</span>
+                                        </span>
+                                    </button>
+                                ))}
+                        </div>
+                    ))}
+                </div>
             </PopoverContent>
         </Popover>
     );
