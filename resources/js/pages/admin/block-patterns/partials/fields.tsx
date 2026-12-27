@@ -61,7 +61,7 @@ export default function BlockPatternFormFields({ data, setData, errors, processi
                     <select
                         id="category"
                         value={data.category ?? 'general'}
-                        className="border-input bg-background focus-visible:ring-ring flex h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:outline-none"
+                        className="border-input bg-background focus-visible:ring-ring flex h-[38px] w-full rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:outline-none"
                         onChange={(e) => setData({ ...data, category: e.target.value })}
                         disabled={processing}
                     >

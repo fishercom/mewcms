@@ -91,7 +91,7 @@ export default function Index() {
                         <select
                             value={query.form_id}
                             onChange={handleFormFilter}
-                            className="border-border text-foreground focus-visible:ring-ring h-10 rounded-md border bg-transparent px-3 text-sm focus-visible:ring-2 focus-visible:outline-none"
+                            className="border-border text-foreground focus-visible:ring-ring h-[38px] rounded-md border bg-transparent px-3 text-sm focus-visible:ring-2 focus-visible:outline-none"
                         >
                             <option value="">{t('Todos los formularios')}</option>
                             {forms.map((f) => (
@@ -105,7 +105,7 @@ export default function Index() {
                             <select
                                 value={query.subject}
                                 onChange={(e) => setQuery((q) => ({ ...q, subject: e.target.value }))}
-                                className="border-border text-foreground focus-visible:ring-ring h-10 rounded-md border bg-transparent px-3 text-sm focus-visible:ring-2 focus-visible:outline-none"
+                                className="border-border text-foreground focus-visible:ring-ring h-[38px] rounded-md border bg-transparent px-3 text-sm focus-visible:ring-2 focus-visible:outline-none"
                             >
                                 <option value="">{t('Todos los asuntos')}</option>
                                 {subjects.map((subject) => (
@@ -119,7 +119,7 @@ export default function Index() {
                         <select
                             value={query.reviewed}
                             onChange={handleReviewedFilter}
-                            className="border-border text-foreground focus-visible:ring-ring h-10 rounded-md border bg-transparent px-3 text-sm focus-visible:ring-2 focus-visible:outline-none"
+                            className="border-border text-foreground focus-visible:ring-ring h-[38px] rounded-md border bg-transparent px-3 text-sm focus-visible:ring-2 focus-visible:outline-none"
                         >
                             <option value="">{t('Todos los estados')}</option>
                             <option value="0">{t('Sin revisar')}</option>

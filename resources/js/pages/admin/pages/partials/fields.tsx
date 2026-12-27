@@ -254,7 +254,7 @@ export default function ArticleFields({
                                 value={data.excerpt || ''}
                                 onChange={(e) => setData({ ...data, excerpt: e.target.value })}
                                 rows={3}
-                                className="border-input text-foreground focus:border-primary focus:ring-primary/20 w-full rounded-xl border bg-transparent p-3 text-sm transition-all focus:ring-2 focus:outline-hidden"
+                                className="border-input text-foreground focus:border-primary focus:ring-primary/20 w-full rounded-md border bg-transparent px-3 py-2 text-sm transition-all focus:ring-2 focus:outline-hidden"
                                 placeholder={t('Escribe un breve extracto que resuma el propósito de la página...')}
                             />
                             <InputError message={errors.excerpt} />
@@ -320,7 +320,7 @@ export default function ArticleFields({
             {/* Right Column: Settings, Images & Metadata */}
             <div className="space-y-6 lg:col-span-4">
                 {/* Publish & Parent Card */}
-                <div className="border-border/70 bg-card space-y-4 rounded-2xl border p-4 shadow-2xs">
+                <div className="border-border/70 bg-card space-y-4 rounded-2xl border p-5 shadow-2xs">
                     <h3 className="border-border/60 text-muted-foreground flex items-center gap-1.5 border-b pb-2 text-xs font-bold tracking-wider uppercase">
                         <Settings className="h-3.5 w-3.5" />
                         <span>{t('Ajustes de Publicación')}</span>
@@ -333,7 +333,7 @@ export default function ArticleFields({
                             id="status"
                             value={data.status || 'published'}
                             onChange={(e) => setData({ ...data, status: e.target.value })}
-                            className="border-input text-foreground focus:border-primary focus:ring-primary/20 h-9 w-full rounded-xl border bg-transparent px-3 text-xs transition-colors focus:ring-2 focus:outline-hidden"
+                            className="border-input text-foreground focus:border-primary focus:ring-primary/20 h-[38px] w-full rounded-md border bg-transparent px-3 text-sm transition-colors focus:ring-2 focus:outline-hidden"
                         >
                             <option value="published">{t('Publicado')}</option>
                             <option value="draft">{t('Borrador')}</option>
@@ -349,7 +349,7 @@ export default function ArticleFields({
                             type="datetime-local"
                             value={getPublishedAtValue()}
                             onChange={(e) => setData({ ...data, published_at: e.target.value })}
-                            className="border-input text-foreground focus:border-primary focus:ring-primary/20 h-9 w-full rounded-xl border bg-transparent px-3 text-xs transition-colors focus:ring-2 focus:outline-hidden"
+                            className="border-input text-foreground focus:border-primary focus:ring-primary/20 h-[38px] w-full rounded-md border bg-transparent px-3 text-sm transition-colors focus:ring-2 focus:outline-hidden"
                         />
                         <p className="text-muted-foreground text-xs">{t('Vacío para publicar de inmediato. Una fecha futura programa la página.')}</p>
                         <InputError message={errors.published_at} />
@@ -365,7 +365,7 @@ export default function ArticleFields({
                                 const template = templates.find((t) => t.value === e.target.value);
                                 selectSchema(template?.schema_ids[0] ?? null);
                             }}
-                            className="border-input text-foreground focus:border-primary focus:ring-primary/20 h-9 w-full rounded-xl border bg-transparent px-3 text-xs transition-colors focus:ring-2 focus:outline-hidden"
+                            className="border-input text-foreground focus:border-primary focus:ring-primary/20 h-[38px] w-full rounded-md border bg-transparent px-3 text-sm transition-colors focus:ring-2 focus:outline-hidden"
                         >
                             {!currentTemplate && <option value="">{t('Elige una plantilla')}</option>}
                             {templates.map((tpl) => (
@@ -383,7 +383,7 @@ export default function ArticleFields({
                                 aria-label={t('Campos')}
                                 value={data.schema_id ?? ''}
                                 onChange={(e) => selectSchema(Number(e.target.value))}
-                                className="border-input text-foreground focus:border-primary focus:ring-primary/20 h-9 w-full rounded-xl border bg-transparent px-3 text-xs transition-colors focus:ring-2 focus:outline-hidden"
+                                className="border-input text-foreground focus:border-primary focus:ring-primary/20 h-[38px] w-full rounded-md border bg-transparent px-3 text-sm transition-colors focus:ring-2 focus:outline-hidden"
                             >
                                 {currentTemplate.schema_ids.map((id) => (
                                     <option key={id} value={id}>
@@ -431,7 +431,7 @@ export default function ArticleFields({
                                             ...(!data.id && !menusTouched ? { menu_ids: defaultMenuIds(menus, parentId) } : {}),
                                         });
                                     }}
-                                    className="border-input text-foreground focus:border-primary focus:ring-primary/20 h-9 w-full rounded-xl border bg-transparent px-3 text-xs transition-colors focus:ring-2 focus:outline-hidden"
+                                    className="border-input text-foreground focus:border-primary focus:ring-primary/20 h-[38px] w-full rounded-md border bg-transparent px-3 text-sm transition-colors focus:ring-2 focus:outline-hidden"
                                 >
                                     <option value="root">{t('Página Raíz (Ninguna)')}</option>
                                     {parents.map((p) => (
@@ -449,7 +449,7 @@ export default function ArticleFields({
                     {/* URL: the last segment; the parent path comes from the parent page */}
                     <div className="space-y-1.5">
                         <Label htmlFor="slug">{t('URL')}</Label>
-                        <div className="border-input focus-within:border-primary focus-within:ring-primary/20 flex h-9 items-center overflow-hidden rounded-xl border text-xs focus-within:ring-2">
+                        <div className="border-input focus-within:border-primary focus-within:ring-primary/20 flex h-[38px] items-center overflow-hidden rounded-md border text-sm focus-within:ring-2">
                             <span className="text-muted-foreground bg-muted/40 max-w-[55%] truncate px-2 font-mono" title={parentPrefix}>
                                 {parentPrefix}
                             </span>
@@ -480,7 +480,7 @@ export default function ArticleFields({
                 </div>
 
                 {/* Featured Image Card */}
-                <div className="border-border/70 bg-card space-y-4 rounded-2xl border p-4 shadow-2xs">
+                <div className="border-border/70 bg-card space-y-4 rounded-2xl border p-5 shadow-2xs">
                     <Label className="text-muted-foreground block text-xs font-bold tracking-wider uppercase">{t('Imagen Destacada')}</Label>
                     <div className="space-y-3">
                         <div className="flex items-center gap-2">
@@ -496,7 +496,7 @@ export default function ArticleFields({
                             <Button
                                 type="button"
                                 variant="outline"
-                                className="border-border/70 flex h-9 w-full items-center gap-1.5 rounded-xl text-xs font-medium shadow-2xs"
+                                className="border-border/70 flex h-[38px] w-full items-center gap-1.5 rounded-md text-sm font-medium shadow-2xs"
                                 onClick={() => setMediaOpen(true)}
                             >
                                 <ImageIcon className="text-primary h-3.5 w-3.5" />
