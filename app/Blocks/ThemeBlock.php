@@ -61,6 +61,12 @@ class ThemeBlock extends BlockType
         ));
     }
 
+    /** Whether the AI draft may write this block: a theme opts one out with "ai": false in its JSON */
+    public function draftable(): bool
+    {
+        return ($this->definition['ai'] ?? true) !== false;
+    }
+
     /** The text of the block for search and excerpts: its texts, in field order */
     public function toHtml(array $data): string
     {

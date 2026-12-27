@@ -3,6 +3,8 @@
 namespace App\Ai;
 
 use App\Blocks\BlockRegistry;
+use App\Blocks\BlockType;
+use App\Blocks\ThemeBlock;
 use App\Models\CmsBlockPattern;
 use App\Models\CmsCustomField;
 use App\Models\CmsLang;
@@ -10,6 +12,7 @@ use App\Models\CmsPage;
 use App\Models\CmsPost;
 use App\Models\User;
 use App\Support\ContentSanitizer;
+use App\Support\PostLists;
 use App\Support\SeoAnalyzer;
 use App\Support\Sites;
 use App\Support\Themes;
@@ -36,8 +39,11 @@ class ContentAssistant
 
     public const LANGUAGES = ['es' => 'español', 'en' => 'inglés', 'pt' => 'portugués', 'fr' => 'francés', 'it' => 'italiano', 'de' => 'alemán'];
 
-    /** Block types a draft can use: text-led blocks, so the AI never has to invent images, numbers or quotes */
+    /** Block types with a written guide in the draft prompt; the draft offers every other block with text too (see draftTypes) */
     public const DRAFT_TYPES = ['hero', 'rich_text', 'features', 'cta'];
+
+    /** Blocks the draft never writes: they hold data the AI would have to invent (figures, quotes) or content that lives elsewhere (forms, sliders, columns, patterns) */
+    protected const NOT_DRAFTED = ['pattern', 'columns', 'form', 'slider', 'gallery', 'image', 'video', 'stats', 'quote'];
 
     /** Target words of a draft */
     public const LENGTHS = ['short' => 350, 'medium' => 700, 'long' => 1200];
@@ -209,9 +215,24 @@ class ContentAssistant
             'features' => 'features: cuando una sección enumere ventajas o servicios, de 3 a 6 elementos con title y text breves',
             'cta' => 'cta: solo como último bloque, con un título y un texto que inviten a contactar',
         ];
-        $patternGuide = $patterns->isEmpty() ? '' : "\n- pattern: un bloque reutilizable ya hecho del sitio; úsalo cuando encaje mejor que escribir el bloque (por ejemplo un encabezado o una llamada a la acción) y elige su «pattern» de esta lista: ".$patterns
-            ->map(fn (CmsBlockPattern $pattern): string => $pattern->key.' ('.$this->dataText(trim($pattern->name.($pattern->description ? ': '.$pattern->description : ''))).')')
-            ->implode('; ').'. No escribas su texto: ya está hecho.';
+        foreach ($types as $key) {
+            if (! isset($guide[$key])) {
+                $block = BlockRegistry::get($key);
+                $texts = collect($block?->fields() ?? [])->filter(fn (array $field): bool => in_array($field['type'], [...self::TEXT_TYPES, 'repeater'], true) && ! str_contains($field['key'], 'label'))
+                    ->map(fn (array $field): string => $field['key'].' ('.$this->dataText($field['label'] ?? $field['key']).')')->implode(', ');
+                $guide[$key] = $key.': '.$this->dataText(trim(($block?->name() ?? $key).'. '.($block?->description() ?? ''))).' Campos: '.$texts.'.';
+            }
+        }
+        $variety = count($types) + $patterns->count() > 2
+            ? "Elige para cada sección el bloque que mejor encaje con lo que cuenta (pasos, preguntas frecuentes, tarjetas, pestañas, ventajas…) y deja rich_text solo para texto corrido; no uses el mismo tipo de bloque en todas las secciones.\n"
+            : '';
+        $patternGuide = $patterns->isEmpty() ? '' : "\n- pattern: un bloque reutilizable ya hecho del sitio. Dale prioridad: úsalo siempre que alguno cubra o encaje con una sección (encabezados, llamadas a la acción, contacto, ventajas…) y escribe un bloque propio solo para lo que ninguno cubra. Elige su «pattern» de esta lista (clave: nombre, para qué sirve, extracto de su texto): ".$patterns
+            ->map(function (CmsBlockPattern $pattern): string {
+                $excerpt = Str::limit(trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags(BlockRegistry::toHtml($pattern->blocks ?? [])))) ?? ''), 110, '…');
+
+                return $pattern->key.': '.$this->dataText(trim($pattern->name.($pattern->description ? '. '.$pattern->description : '').($excerpt !== '' ? ' — «'.$excerpt.'»' : '')));
+            })
+            ->implode("\n  ").'. No escribas su texto: ya está hecho.';
         $fieldGuide = $fields === [] ? '' : "\nLa plantilla tiene además campos propios: rellénalos en «fields» con texto breve y acorde al encargo (clave: etiqueta):\n- ".collect($fields)
             ->map(fn (array $field, string $key): string => $key.': '.$this->dataText($field['label']))
             ->implode("\n- ");
@@ -220,7 +241,7 @@ class ContentAssistant
             ->implode("\n");
 
         $prompt = 'Redacta '.($module === 'posts' ? 'la entrada de blog' : 'la página web')." completa de unas {$words} palabras siguiendo el esquema dentro de <outline> y el encargo dentro de <brief>.\n"
-            ."Devuélvela como una lista de bloques en orden. Bloques que puedes usar:\n- ".implode("\n- ", array_intersect_key($guide, array_flip($types))).$patternGuide."\n".$fieldGuide."\n"
+            ."Devuélvela como una lista de bloques en orden. Bloques que puedes usar:\n- ".implode("\n- ", array_intersect_key($guide, array_flip($types))).$patternGuide."\n".$variety.$fieldGuide."\n"
             .'Rellena también «seo»: title de '.SeoAnalyzer::TITLE_MIN.' a '.SeoAnalyzer::TITLE_MAX.' caracteres, description de '.SeoAnalyzer::DESCRIPTION_MIN.' a '.SeoAnalyzer::DESCRIPTION_MAX." caracteres que invite a hacer clic, y keywords (de 3 a 6 separadas por comas, con la palabra clave primero si la hay).\n"
             ."No inventes datos concretos (cifras, precios, fechas, nombres, testimonios); escribe en el idioma del encargo.\n\n"
             .'<outline>'.$this->dataText('Título: '.$outline['title']."\n".$outlineText)."</outline>\n"
@@ -345,7 +366,7 @@ class ContentAssistant
             return collect();
         }
 
-        return CmsBlockPattern::where('active', true)->orderBy('name')->limit(30)->get();
+        return CmsBlockPattern::where('active', true)->orderBy('name')->limit(60)->get();
     }
 
     /**
@@ -365,14 +386,20 @@ class ContentAssistant
     }
 
     /**
-     * Draft block types the item's template allows and the site's theme drafts with
-     * (theme.json "ai_blocks"); all of them when neither sets a limit.
+     * Draft block types: the blocks the site has with text to write (the CMS's own and those of
+     * the site's theme, read when asked, so new blocks join by themselves), limited to what the
+     * item's template allows and the theme drafts with (theme.json "ai_blocks"); no limit when
+     * neither sets one.
      *
      * @return list<string>
      */
     protected function draftTypes(mixed $schemaId): array
     {
-        $types = self::DRAFT_TYPES;
+        $types = array_values(array_unique([...self::DRAFT_TYPES, ...array_keys(array_filter(
+            BlockRegistry::types(),
+            fn (BlockType $type): bool => $this->isDraftable($type),
+        ))]));
+        $types = array_values(array_filter($types, fn (string $key): bool => $this->isDraftable(BlockRegistry::get($key))));
         $allowed = is_numeric($schemaId) ? CmsCustomField::find($schemaId)?->allowed_blocks : null;
         if (is_array($allowed)) {
             $types = array_intersect($types, $allowed);
@@ -383,6 +410,36 @@ class ContentAssistant
         }
 
         return array_values($types);
+    }
+
+    /**
+     * Whether the draft can write the block: it has a text field the AI fills, it does not
+     * depend on a slider or a post list, and its theme did not opt out ("ai": false).
+     */
+    protected function isDraftable(?BlockType $type): bool
+    {
+        if (! $type || in_array($type->key(), self::NOT_DRAFTED, true)) {
+            return false;
+        }
+        if ($type instanceof ThemeBlock && ! $type->draftable()) {
+            return false;
+        }
+        $fields = $type->fields();
+        foreach ($fields as $field) {
+            if (in_array($field['type'], ['slider', PostLists::TYPE], true)) {
+                return false;
+            }
+        }
+        foreach ($fields as $field) {
+            if (in_array($field['type'], self::TEXT_TYPES, true) && ! str_contains($field['key'], 'label')) {
+                return true;
+            }
+            if ($field['type'] === 'repeater' && collect($field['fields'] ?? [])->contains(fn (array $sub): bool => in_array($sub['type'] ?? '', self::TEXT_TYPES, true))) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
