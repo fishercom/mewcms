@@ -148,7 +148,7 @@ class ContentAssistant
      */
     public function outline(array $brief, string $module, ?User $user): array
     {
-        $words = self::LENGTHS[$brief['length'] ?? 'medium'] ?? self::LENGTHS['medium'];
+        $words = $this->words($brief, $module);
         $prompt = 'Propón el esquema de una '.($module === 'posts' ? 'entrada de blog' : 'página web')." de unas {$words} palabras a partir del encargo dentro de <brief>.\n"
             ."- title: el título de la página (máximo 70 caracteres).\n"
             .'- sections: de '.max(2, intdiv($words, 250)).' a '.max(3, intdiv($words, 150))." secciones en orden, cada una con heading (el subtítulo H2) y summary (una frase con lo que contará).\n"
@@ -208,10 +208,10 @@ class ContentAssistant
             throw new AiException(__('La plantilla de esta página no permite bloques de texto.'));
         }
 
-        $words = self::LENGTHS[$brief['length'] ?? 'medium'] ?? self::LENGTHS['medium'];
+        $words = $this->words($brief, $module);
         $guide = [
             'hero' => 'hero: solo como primer bloque, con un título potente y un subtítulo de una o dos frases',
-            'rich_text' => 'rich_text: el cuerpo de cada sección en HTML (h2 con el subtítulo, p, ul/ol, strong); sin imágenes ni enlaces inventados',
+            'rich_text' => 'rich_text: el cuerpo de cada sección en HTML (h2 con el subtítulo, p, ul/ol, strong; nunca h1, el título de la página ya es el h1); sin imágenes ni enlaces inventados',
             'features' => 'features: cuando una sección enumere ventajas o servicios, de 3 a 6 elementos con title y text breves',
             'cta' => 'cta: solo como último bloque, con un título y un texto que inviten a contactar',
         ];
@@ -236,13 +236,18 @@ class ContentAssistant
         $fieldGuide = $fields === [] ? '' : "\nLa plantilla tiene además campos propios: rellénalos en «fields» con texto breve y acorde al encargo (clave: etiqueta):\n- ".collect($fields)
             ->map(fn (array $field, string $key): string => $key.': '.$this->dataText($field['label']))
             ->implode("\n- ");
+        $focus = trim(strip_tags((string) ($brief['keyword'] ?? '')));
         $outlineText = collect($outline['sections'])
             ->map(fn (array $section, int $i): string => ($i + 1).'. '.$section['heading'].(($section['summary'] ?? '') !== '' ? ' — '.$section['summary'] : ''))
             ->implode("\n");
 
         $prompt = 'Redacta '.($module === 'posts' ? 'la entrada de blog' : 'la página web')." completa de unas {$words} palabras siguiendo el esquema dentro de <outline> y el encargo dentro de <brief>.\n"
             ."Devuélvela como una lista de bloques en orden. Bloques que puedes usar:\n- ".implode("\n- ", array_intersect_key($guide, array_flip($types))).$patternGuide."\n".$variety.$fieldGuide."\n"
-            .'Rellena también «seo»: title de '.SeoAnalyzer::TITLE_MIN.' a '.SeoAnalyzer::TITLE_MAX.' caracteres, description de '.SeoAnalyzer::DESCRIPTION_MIN.' a '.SeoAnalyzer::DESCRIPTION_MAX." caracteres que invite a hacer clic, y keywords (de 3 a 6 separadas por comas, con la palabra clave primero si la hay).\n"
+            .'Rellena también «seo»: title de '.SeoAnalyzer::TITLE_MIN.' a '.SeoAnalyzer::TITLE_MAX.' caracteres, description de '.SeoAnalyzer::DESCRIPTION_MIN.' a '.SeoAnalyzer::DESCRIPTION_MAX." caracteres que invite a hacer clic, y keywords (de 3 a 6 separadas por comas; la primera es la palabra clave principal).\n"
+            .($focus !== ''
+                ? "Palabra clave principal: «{$focus}». "
+                : 'Elige una palabra clave principal (la búsqueda más probable de esta página, de una a cuatro palabras) y úsala siempre tal cual. ')
+            ."Debe aparecer tal cual, sin cambiar el orden de las palabras, en el title y en la description de «seo», en las primeras 100 palabras del texto y en al menos un subtítulo h2 de rich_text, y sin repetirla en exceso (menos del 2% del texto); en «keywords» va la primera.\n"
             ."No inventes datos concretos (cifras, precios, fechas, nombres, testimonios); escribe en el idioma del encargo.\n\n"
             .'<outline>'.$this->dataText('Título: '.$outline['title']."\n".$outlineText)."</outline>\n"
             .$this->briefTags($brief);
@@ -306,8 +311,31 @@ class ContentAssistant
         return ['title' => $outline['title'], 'blocks' => $blocks, 'seo' => array_filter([
             'seo_title' => $clean('title', SeoAnalyzer::TITLE_MAX),
             'seo_description' => $clean('description', SeoAnalyzer::DESCRIPTION_MAX),
-            'seo_keywords' => $clean('keywords', 200),
+            'seo_keywords' => $this->focusFirst($clean('keywords', 200), $focus),
         ]), 'fields' => $this->cleanFields($fields, $response->data['fields'] ?? [])];
+    }
+
+    /**
+     * Target words: the length the editor chose, never below what the SEO review asks of the
+     * module (a short post would fail its "Extensión" check).
+     */
+    protected function words(array $brief, string $module): int
+    {
+        return max(self::LENGTHS[$brief['length'] ?? 'medium'] ?? self::LENGTHS['medium'], (SeoAnalyzer::MIN_WORDS[$module] ?? 300) + 50);
+    }
+
+    /**
+     * The keywords with the focus keyword first (the SEO review reads the first one), once.
+     */
+    protected function focusFirst(string $keywords, string $focus): string
+    {
+        if ($focus === '') {
+            return $keywords;
+        }
+        $rest = collect(explode(',', $keywords))->map(fn (string $word): string => trim($word))
+            ->filter(fn (string $word): bool => $word !== '' && mb_strtolower($word) !== mb_strtolower($focus))->take(5);
+
+        return Str::limit($rest->prepend($focus)->implode(', '), 200, '');
     }
 
     /**
