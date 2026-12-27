@@ -4,6 +4,7 @@ use App\Ai\AiException;
 use App\Ai\AiManager;
 use App\Ai\AiSettings;
 use App\Ai\ContentAssistant;
+use App\Blocks\BlockRegistry;
 use App\Models\CmsAiUsage;
 use App\Models\CmsBlockPattern;
 use App\Models\CmsCustomField;
@@ -449,6 +450,43 @@ test('a draft can use the site\'s reusable blocks and fills the template\'s text
     expect(array_keys($properties['fields']['properties']))->toBe(['tagline', 'specs'])
         ->and($properties['blocks']['items']['anyOf'][4]['properties']['pattern']['enum'])->toBe(['product-header', 'warranty'])
         ->and($fake->calls[0]['prompt'])->toContain('tagline: Lema');
+});
+
+test('the draft offers the blocks of the site\'s theme that have text to write', function (): void {
+    $dir = Themes::path('velvet', 'blocks');
+    @mkdir($dir, 0777, true);
+    file_put_contents($dir.'/zz_faq.json', json_encode(['name' => 'Preguntas frecuentes', 'description' => 'Preguntas que se abren.', 'fields' => [
+        ['key' => 'title', 'label' => 'Título', 'type' => 'text'],
+        ['key' => 'items', 'label' => 'Preguntas', 'type' => 'repeater', 'fields' => [['key' => 'question', 'label' => 'Pregunta', 'type' => 'text'], ['key' => 'answer', 'label' => 'Respuesta', 'type' => 'textarea']]],
+        ['key' => 'style', 'label' => 'Estilo', 'type' => 'select', 'options' => [['value' => 'a', 'label' => 'A']]],
+    ]]));
+    file_put_contents($dir.'/zz_process.json', json_encode(['name' => 'Proceso', 'fields' => [['key' => 'title', 'label' => 'Título', 'type' => 'text'], ['key' => 'slider', 'label' => 'Slider', 'type' => 'slider']]]));
+    file_put_contents($dir.'/zz_hidden.json', json_encode(['name' => 'Oculto', 'ai' => false, 'fields' => [['key' => 'title', 'label' => 'Título', 'type' => 'text']]]));
+    BlockRegistry::flush();
+    CmsSite::create(['name' => 'Velvet', 'domains' => ['localhost'], 'theme' => 'velvet', 'active' => true]);
+    $fake = fakeAi(['blocks' => [
+        ['type' => 'zz_faq', 'title' => 'Dudas', 'items' => [['question' => '¿Cuánto dura?', 'answer' => 'Mucho.']]],
+        ['type' => 'zz_process', 'title' => 'No ofrecido'],
+    ]]);
+
+    try {
+        $this->actingAs(User::factory()->superAdmin()->create())
+            ->postJson(route('ai.draft'), [...draftBrief(), 'outline' => ['title' => 'T', 'sections' => [['heading' => 'A']]]])
+            ->assertOk()
+            ->assertJsonCount(1, 'blocks')
+            ->assertJsonPath('blocks.0.type', 'zz_faq')
+            ->assertJsonPath('blocks.0.data.items.0.question', '¿Cuánto dura?');
+
+        $types = array_column(array_column(array_column($fake->calls[0]['schema']['properties']['blocks']['items']['anyOf'], 'properties'), 'type'), 'enum');
+        expect($types)->toBe([['hero'], ['rich_text'], ['features'], ['cta'], ['zz_faq']])
+            ->and($fake->calls[0]['prompt'])->toContain('zz_faq: Preguntas frecuentes. Preguntas que se abren.')
+            ->toContain('no uses el mismo tipo de bloque');
+    } finally {
+        @unlink($dir.'/zz_faq.json');
+        @unlink($dir.'/zz_process.json');
+        @unlink($dir.'/zz_hidden.json');
+        BlockRegistry::flush();
+    }
 });
 
 test('a template that does not allow pattern blocks gets none in the draft', function (): void {
