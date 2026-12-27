@@ -12,9 +12,9 @@ import { Label } from '@/components/ui/label';
 import { useStarterLayout } from '@/hooks/use-starter-layout';
 import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
+import { CmsCustomField } from '@/types/models/cms-custom-field';
 import { JsonValue } from '@/types/models/cms-page';
 import { CmsPost } from '@/types/models/cms-post';
-import { CmsCustomField } from '@/types/models/cms-custom-field';
 import { CmsTag } from '@/types/models/cms-tag';
 import { usePage } from '@inertiajs/react';
 import { Calendar, Eye, FileText, Globe, Image as ImageIcon, Sliders, Trash2, User } from 'lucide-react';
@@ -175,6 +175,19 @@ export default function PostFields({
                                 ...data,
                                 title: data.title || draft.title,
                                 blocks: mode === 'append' ? [...(data.blocks ?? []), ...draft.blocks] : draft.blocks,
+                                // Template fields: appending only fills the empty ones
+                                metadata: {
+                                    // SEO: only the empty fields, the editor's own text stays
+                                    ...Object.fromEntries(
+                                        Object.entries(draft.seo ?? {}).filter(([key]) => !(data.metadata as Record<string, unknown> | null)?.[key]),
+                                    ),
+                                    ...data.metadata,
+                                    ...Object.fromEntries(
+                                        Object.entries(draft.fields ?? {}).filter(
+                                            ([key]) => mode === 'replace' || !(data.metadata as Record<string, unknown> | null)?.[key],
+                                        ),
+                                    ),
+                                } as CmsPost['metadata'],
                             });
                             setActiveTab('content');
                         }}

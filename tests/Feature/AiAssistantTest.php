@@ -5,6 +5,7 @@ use App\Ai\AiManager;
 use App\Ai\AiSettings;
 use App\Ai\ContentAssistant;
 use App\Models\CmsAiUsage;
+use App\Models\CmsBlockPattern;
 use App\Models\CmsCustomField;
 use App\Models\CmsSite;
 use App\Models\User;
@@ -407,6 +408,61 @@ test('the draft only offers the blocks the site\'s theme drafts with', function 
         Themes::$uploadRoot = null;
         Themes::flush();
     }
+});
+
+test('a draft can use the site\'s reusable blocks and fills the template\'s text fields', function (): void {
+    CmsBlockPattern::create(['name' => 'Encabezado de producto', 'key' => 'product-header', 'category' => 'header', 'synced' => true, 'active' => true, 'blocks' => [['type' => 'rich_text', 'data' => ['html' => '<p>Fijo</p>']]]]);
+    CmsBlockPattern::create(['name' => 'Garantía', 'key' => 'warranty', 'category' => 'content', 'synced' => false, 'active' => true, 'blocks' => [['type' => 'rich_text', 'data' => ['html' => '<p>Dos años</p>']]]]);
+    CmsBlockPattern::create(['name' => 'Oculto', 'key' => 'hidden', 'category' => 'content', 'synced' => true, 'active' => false, 'blocks' => []]);
+    $schema = CmsCustomField::create(['name' => 'Producto', 'active' => 1, 'front_view' => 'front/templates/page', 'fields' => [
+        ['key' => 'tagline', 'label' => 'Lema', 'type' => 'text'],
+        ['key' => 'specs', 'label' => 'Ficha', 'type' => 'html_editor'],
+        ['key' => 'photo', 'label' => 'Foto', 'type' => 'image'],
+    ]]);
+    $fake = fakeAi([
+        'blocks' => [
+            ['type' => 'pattern', 'pattern' => 'product-header'],
+            ['type' => 'pattern', 'pattern' => 'warranty'],
+            ['type' => 'pattern', 'pattern' => 'hidden'],
+            ['type' => 'rich_text', 'html' => '<p>Texto</p>'],
+        ],
+        'seo' => ['title' => 'Inversor solar 1 kW | EMSAL', 'description' => '<b>Inversor</b> potente y eficiente.', 'keywords' => 'inversor, solar'],
+        'fields' => ['tagline' => '<b>Potente</b>', 'specs' => '<ul><li>1 kW</li></ul><script>x</script>', 'photo' => 'x.jpg', 'other' => 'no'],
+    ]);
+
+    $this->actingAs(User::factory()->superAdmin()->create())
+        ->postJson(route('ai.draft'), [...draftBrief(['schema_id' => $schema->id]), 'outline' => ['title' => 'T', 'sections' => [['heading' => 'A']]]])
+        ->assertOk()
+        ->assertJsonCount(3, 'blocks')
+        ->assertJsonPath('blocks.0.type', 'pattern')
+        ->assertJsonPath('blocks.0.data.pattern', 'product-header')
+        ->assertJsonPath('blocks.1.type', 'rich_text')
+        ->assertJsonPath('blocks.1.data.html', '<p>Dos años</p>')
+        ->assertJsonPath('seo.seo_title', 'Inversor solar 1 kW | EMSAL')
+        ->assertJsonPath('seo.seo_description', 'Inversor potente y eficiente.')
+        ->assertJsonPath('seo.seo_keywords', 'inversor, solar')
+        ->assertJsonPath('fields.tagline', 'Potente')
+        ->assertJsonMissingPath('fields.photo')
+        ->assertJsonMissingPath('fields.other');
+
+    $properties = $fake->calls[0]['schema']['properties'];
+    expect(array_keys($properties['fields']['properties']))->toBe(['tagline', 'specs'])
+        ->and($properties['blocks']['items']['anyOf'][4]['properties']['pattern']['enum'])->toBe(['product-header', 'warranty'])
+        ->and($fake->calls[0]['prompt'])->toContain('tagline: Lema');
+});
+
+test('a template that does not allow pattern blocks gets none in the draft', function (): void {
+    CmsBlockPattern::create(['name' => 'Encabezado', 'key' => 'header', 'category' => 'header', 'synced' => true, 'active' => true, 'blocks' => []]);
+    $schema = CmsCustomField::create(['name' => 'Landing', 'active' => 1, 'fields' => [], 'front_view' => 'front/templates/page', 'allowed_blocks' => ['rich_text']]);
+    $fake = fakeAi(['blocks' => [['type' => 'pattern', 'pattern' => 'header'], ['type' => 'rich_text', 'html' => '<p>Hola</p>']]]);
+
+    $this->actingAs(User::factory()->superAdmin()->create())
+        ->postJson(route('ai.draft'), [...draftBrief(['schema_id' => $schema->id]), 'outline' => ['title' => 'T', 'sections' => [['heading' => 'A']]]])
+        ->assertOk()
+        ->assertJsonCount(1, 'blocks')
+        ->assertJsonPath('blocks.0.type', 'rich_text');
+
+    expect($fake->calls[0]['schema']['properties']['blocks']['items']['anyOf'])->toHaveCount(1);
 });
 
 test('drafting needs the content module', function (): void {

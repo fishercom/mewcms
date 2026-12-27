@@ -11,6 +11,10 @@ import { useState } from 'react';
 export interface AiDraft {
     title: string;
     blocks: BlockData[];
+    /** Values for the template's text fields, by field key */
+    fields?: Record<string, string>;
+    /** SEO title, description and keywords, for the empty SEO fields */
+    seo?: { seo_title?: string; seo_description?: string; seo_keywords?: string };
 }
 
 interface Outline {

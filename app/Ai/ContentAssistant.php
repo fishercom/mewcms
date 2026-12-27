@@ -3,15 +3,18 @@
 namespace App\Ai;
 
 use App\Blocks\BlockRegistry;
+use App\Models\CmsBlockPattern;
 use App\Models\CmsCustomField;
 use App\Models\CmsLang;
 use App\Models\CmsPage;
 use App\Models\CmsPost;
 use App\Models\User;
+use App\Support\ContentSanitizer;
 use App\Support\SeoAnalyzer;
 use App\Support\Sites;
 use App\Support\Themes;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 /**
@@ -191,8 +194,11 @@ class ContentAssistant
      */
     public function draft(array $brief, array $outline, string $module, ?User $user): array
     {
-        $types = $this->draftTypes($brief['schema_id'] ?? null);
-        if ($types === []) {
+        $schemaId = $brief['schema_id'] ?? null;
+        $types = $this->draftTypes($schemaId);
+        $patterns = $this->draftPatterns($schemaId);
+        $fields = $this->draftFields($schemaId);
+        if ($types === [] && $patterns->isEmpty()) {
             throw new AiException(__('La plantilla de esta página no permite bloques de texto.'));
         }
 
@@ -203,34 +209,159 @@ class ContentAssistant
             'features' => 'features: cuando una sección enumere ventajas o servicios, de 3 a 6 elementos con title y text breves',
             'cta' => 'cta: solo como último bloque, con un título y un texto que inviten a contactar',
         ];
+        $patternGuide = $patterns->isEmpty() ? '' : "\n- pattern: un bloque reutilizable ya hecho del sitio; úsalo cuando encaje mejor que escribir el bloque (por ejemplo un encabezado o una llamada a la acción) y elige su «pattern» de esta lista: ".$patterns
+            ->map(fn (CmsBlockPattern $pattern): string => $pattern->key.' ('.$this->dataText(trim($pattern->name.($pattern->description ? ': '.$pattern->description : ''))).')')
+            ->implode('; ').'. No escribas su texto: ya está hecho.';
+        $fieldGuide = $fields === [] ? '' : "\nLa plantilla tiene además campos propios: rellénalos en «fields» con texto breve y acorde al encargo (clave: etiqueta):\n- ".collect($fields)
+            ->map(fn (array $field, string $key): string => $key.': '.$this->dataText($field['label']))
+            ->implode("\n- ");
         $outlineText = collect($outline['sections'])
             ->map(fn (array $section, int $i): string => ($i + 1).'. '.$section['heading'].(($section['summary'] ?? '') !== '' ? ' — '.$section['summary'] : ''))
             ->implode("\n");
 
         $prompt = 'Redacta '.($module === 'posts' ? 'la entrada de blog' : 'la página web')." completa de unas {$words} palabras siguiendo el esquema dentro de <outline> y el encargo dentro de <brief>.\n"
-            ."Devuélvela como una lista de bloques en orden. Bloques que puedes usar:\n- ".implode("\n- ", array_intersect_key($guide, array_flip($types)))."\n"
+            ."Devuélvela como una lista de bloques en orden. Bloques que puedes usar:\n- ".implode("\n- ", array_intersect_key($guide, array_flip($types))).$patternGuide."\n".$fieldGuide."\n"
+            .'Rellena también «seo»: title de '.SeoAnalyzer::TITLE_MIN.' a '.SeoAnalyzer::TITLE_MAX.' caracteres, description de '.SeoAnalyzer::DESCRIPTION_MIN.' a '.SeoAnalyzer::DESCRIPTION_MAX." caracteres que invite a hacer clic, y keywords (de 3 a 6 separadas por comas, con la palabra clave primero si la hay).\n"
             ."No inventes datos concretos (cifras, precios, fechas, nombres, testimonios); escribe en el idioma del encargo.\n\n"
             .'<outline>'.$this->dataText('Título: '.$outline['title']."\n".$outlineText)."</outline>\n"
             .$this->briefTags($brief);
 
         $schema = [
             'type' => 'object',
-            'properties' => ['blocks' => ['type' => 'array', 'items' => ['anyOf' => array_map(fn (string $type): array => $this->draftSchema($type), $types)]]],
+            'properties' => ['blocks' => ['type' => 'array', 'items' => ['anyOf' => [
+                ...array_map(fn (string $type): array => $this->draftSchema($type), $types),
+                ...($patterns->isEmpty() ? [] : [[
+                    'type' => 'object',
+                    'properties' => ['type' => ['type' => 'string', 'enum' => ['pattern']], 'pattern' => ['type' => 'string', 'enum' => $patterns->pluck('key')->all()]],
+                    'required' => ['type', 'pattern'],
+                    'additionalProperties' => false,
+                ]]),
+            ]]]],
             'required' => ['blocks'],
             'additionalProperties' => false,
         ];
+        $schema['properties']['seo'] = [
+            'type' => 'object',
+            'properties' => ['title' => ['type' => 'string'], 'description' => ['type' => 'string'], 'keywords' => ['type' => 'string']],
+            'required' => ['title', 'description', 'keywords'],
+            'additionalProperties' => false,
+        ];
+        $schema['required'][] = 'seo';
+        if ($fields !== []) {
+            $schema['properties']['fields'] = [
+                'type' => 'object',
+                'properties' => array_map(fn (): array => ['type' => 'string'], $fields),
+                'required' => array_keys($fields),
+                'additionalProperties' => false,
+            ];
+            $schema['required'][] = 'fields';
+        }
 
         $response = $this->ai->run('quality', 'draft', $this->systemPrompt($brief['lang_id'] ?? null), $prompt, $schema, $user, ['module' => $module], 16000);
 
-        $blocks = BlockRegistry::sanitize(collect($response->data['blocks'] ?? [])
-            ->filter(fn ($block): bool => is_array($block) && in_array($block['type'] ?? null, $types, true))
-            ->map(fn (array $block): array => ['type' => $block['type'], 'data' => Arr::except($block, 'type')])
-            ->all());
+        $blocks = [];
+        foreach ($response->data['blocks'] ?? [] as $block) {
+            if (! is_array($block)) {
+                continue;
+            }
+            $pattern = ($block['type'] ?? null) === 'pattern' ? $patterns->firstWhere('key', $block['pattern'] ?? null) : null;
+            if ($pattern && $pattern->synced) {
+                $blocks[] = ['type' => 'pattern', 'data' => ['pattern' => $pattern->key]];
+            } elseif ($pattern) {
+                // A pattern that is not synced is copied into the page, like inserting it by hand
+                array_push($blocks, ...$this->freshIds($pattern->blocks ?? []));
+            } elseif (in_array($block['type'] ?? null, $types, true)) {
+                $blocks[] = ['type' => $block['type'], 'data' => Arr::except($block, 'type')];
+            }
+        }
+        $blocks = BlockRegistry::sanitize($blocks);
         if ($blocks === []) {
             throw new AiException(__('La respuesta del modelo no tiene el formato esperado.'));
         }
 
-        return ['title' => $outline['title'], 'blocks' => $blocks];
+        $seo = is_array($response->data['seo'] ?? null) ? $response->data['seo'] : [];
+        $clean = fn (string $key, int $max): string => Str::limit(trim(strip_tags(is_string($seo[$key] ?? null) ? $seo[$key] : '')), $max, '');
+
+        return ['title' => $outline['title'], 'blocks' => $blocks, 'seo' => array_filter([
+            'seo_title' => $clean('title', SeoAnalyzer::TITLE_MAX),
+            'seo_description' => $clean('description', SeoAnalyzer::DESCRIPTION_MAX),
+            'seo_keywords' => $clean('keywords', 200),
+        ]), 'fields' => $this->cleanFields($fields, $response->data['fields'] ?? [])];
+    }
+
+    /**
+     * Text fields of the page's custom field group the draft fills in (key => field): plain
+     * text, text areas and rich text at the top level; links, images, numbers, options and
+     * repeaters stay for the editor.
+     *
+     * @return array<string, array{label: string, type: string}>
+     */
+    protected function draftFields(mixed $schemaId): array
+    {
+        $group = is_numeric($schemaId) ? CmsCustomField::find($schemaId) : null;
+        $fields = [];
+        foreach ($group?->fields ?? [] as $field) {
+            $key = $field['key'] ?? null;
+            if (is_string($key) && $key !== '' && in_array($field['type'] ?? '', self::TEXT_TYPES, true)) {
+                $fields[$key] = ['label' => Str::limit(strip_tags((string) ($field['label'] ?? $key)), 80, ''), 'type' => $field['type']];
+            }
+        }
+
+        return array_slice($fields, 0, 20, true);
+    }
+
+    /**
+     * The model's field values, cleaned like a save: only the offered keys, text without tags
+     * (rich text keeps its safe HTML), empty ones left out.
+     *
+     * @param  array<string, array{label: string, type: string}>  $fields
+     * @return array<string, string>
+     */
+    protected function cleanFields(array $fields, mixed $values): array
+    {
+        $clean = [];
+        foreach ($fields as $key => $field) {
+            $value = is_array($values) && is_string($values[$key] ?? null) ? trim($values[$key]) : '';
+            $value = $field['type'] === 'html_editor' ? ContentSanitizer::html($value) : trim(strip_tags($value));
+            if ($value !== '') {
+                $clean[$key] = Str::limit($value, 5000, '');
+            }
+        }
+
+        return $clean;
+    }
+
+    /**
+     * Active reusable blocks the draft may use, when the template and the theme let pattern
+     * blocks in: the block type "pattern" must be allowed like any other type.
+     *
+     * @return Collection<int, CmsBlockPattern>
+     */
+    protected function draftPatterns(mixed $schemaId): Collection
+    {
+        $allowed = is_numeric($schemaId) ? CmsCustomField::find($schemaId)?->allowed_blocks : null;
+        $themed = Themes::all()[Themes::current()]['ai_blocks'] ?? null;
+        if ((is_array($allowed) && ! in_array('pattern', $allowed, true)) || (is_array($themed) && ! in_array('pattern', $themed, true))) {
+            return collect();
+        }
+
+        return CmsBlockPattern::where('active', true)->orderBy('name')->limit(30)->get();
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $blocks
+     * @return list<array<string, mixed>>
+     */
+    protected function freshIds(array $blocks): array
+    {
+        return array_map(function (array $block): array {
+            unset($block['id']);
+            if (isset($block['data']['columns']) && is_array($block['data']['columns'])) {
+                $block['data']['columns'] = array_map(fn (array $column): array => ['blocks' => $this->freshIds($column['blocks'] ?? [])], $block['data']['columns']);
+            }
+
+            return $block;
+        }, $blocks);
     }
 
     /**
