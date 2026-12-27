@@ -15,6 +15,11 @@ return [
 
     'registration' => (bool) env('CMS_ALLOW_REGISTRATION', false),
 
+    'admin' => [
+        'email' => env('MEWCMS_ADMIN_EMAIL'),
+        'password' => env('MEWCMS_ADMIN_PASSWORD'),
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Template File Editor

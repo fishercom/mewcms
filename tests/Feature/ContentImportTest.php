@@ -1,14 +1,14 @@
 <?php
 
-use App\Models\CmsPage;
 use App\Models\CmsBlockPattern;
+use App\Models\CmsCustomField;
 use App\Models\CmsForm;
 use App\Models\CmsMedia;
 use App\Models\CmsMenu;
 use App\Models\CmsMenuItem;
+use App\Models\CmsPage;
 use App\Models\CmsPost;
 use App\Models\CmsPostType;
-use App\Models\CmsCustomField;
 use App\Models\CmsSite;
 use App\Models\CmsSlider;
 use App\Models\User;
@@ -49,8 +49,8 @@ it('seeds only what the admin needs, with no site content', function (): void {
     $admin = User::where('username', 'admincms')->first();
 
     expect($admin)->not->toBeNull()
-        ->and($admin->email)->toBe('adminc@mewcms.com')
-        ->and(password_verify('pwdMewCMS+77', $admin->password))->toBeTrue()
+        ->and($admin->email)->toBe(config('cms.admin.email'))
+        ->and(password_verify(config('cms.admin.password'), $admin->password))->toBeTrue()
         ->and($this->site)->not->toBeNull()
         ->and($this->site->theme)->toBe('default')
         ->and(CmsPage::withoutGlobalScopes()->count())->toBe(0)

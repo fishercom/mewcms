@@ -28,6 +28,13 @@ class DatabaseSeeder extends Seeder
             return;
         }
 
+        $adminEmail = config('cms.admin.email');
+        $adminPassword = config('cms.admin.password');
+
+        if (! filled($adminEmail) || ! filled($adminPassword)) {
+            throw new \RuntimeException('Set MEWCMS_ADMIN_EMAIL and MEWCMS_ADMIN_PASSWORD before running the database seeder.');
+        }
+
         // 1. Languages
         $langEs = CmsLang::create(['name' => 'Español', 'iso' => 'es', 'active' => true]);
         CmsLang::create(['name' => 'English', 'iso' => 'en', 'active' => true]);
@@ -51,8 +58,8 @@ class DatabaseSeeder extends Seeder
         // 4. Default Administrator User
         User::create([
             'username' => 'admincms',
-            'email' => 'adminc@mewcms.com',
-            'password' => 'pwdMewCMS+77',
+            'email' => $adminEmail,
+            'password' => $adminPassword,
             'name' => 'Admin CMS',
             'role_id' => $roleSa->id,
             'active' => '1',

@@ -69,12 +69,12 @@ it('exports a site with its content, media files and references by id', function
             'parent_id' => $parent->id, 'language' => 'es', 'status' => 'draft', 'tag_ids' => [$tag->id],
         ])
         ->and(collect($data['pages'])->firstWhere('slug', 'equipo')['blocks'][0]['data']['html'])->toContain('/storage/media/2026/12/portada.jpg')
-        ->and($data['posts'][0])->toMatchArray(['id' => $post->id, 'author' => 'adminc@mewcms.com', 'post_type' => 'post'])
+        ->and($data['posts'][0])->toMatchArray(['id' => $post->id, 'author' => config('cms.admin.email'), 'post_type' => 'post'])
         ->and($data['forms'][0]['fields'][0]['alias'])->toBe('empresa')
         ->and($data['forms'][0]['fields'][1]['options'])->toBe(['Web', 'SEO'])
         ->and($data['leads'][0])->toMatchArray(['form_id' => $form->id, 'email' => 'ana@example.com', 'fields' => ['empresa' => 'ACME']])
         ->and($data['redirects'][0])->toBe(['from' => 'viejo', 'to' => 'nosotros', 'status' => 301])
-        ->and($data['users'][0]['email'])->toBe('adminc@mewcms.com')
+        ->and($data['users'][0]['email'])->toBe(config('cms.admin.email'))
         ->and($data['users'][0]['role'])->toBe('Super')
         ->and($data['users'][0])->not->toHaveKey('password');
 });
