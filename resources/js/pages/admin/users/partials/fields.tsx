@@ -31,7 +31,7 @@ interface Props {
 export default function UserFormFields({ data, setData, errors, processing, roles }: Props) {
     return (
         <>
-            <div className="grid gap-2">
+            <div className="grid gap-1.5">
                 <Label htmlFor="name">{t('Name')}</Label>
                 <Input
                     id="name"
@@ -47,7 +47,7 @@ export default function UserFormFields({ data, setData, errors, processing, role
                 <InputError message={errors.name} />
             </div>
 
-            <div className="grid gap-2">
+            <div className="grid gap-1.5">
                 <Label htmlFor="lastname">{t('Lastname')}</Label>
                 <Input
                     id="lastname"
@@ -61,7 +61,7 @@ export default function UserFormFields({ data, setData, errors, processing, role
                 <InputError message={errors.lastname} />
             </div>
 
-            <div className="grid gap-2">
+            <div className="grid gap-1.5">
                 <Label htmlFor="username">{t('Username')}</Label>
                 <Input
                     id="username"
@@ -75,7 +75,7 @@ export default function UserFormFields({ data, setData, errors, processing, role
                 <InputError message={errors.username} />
             </div>
 
-            <div className="grid gap-2">
+            <div className="grid gap-1.5">
                 <Label htmlFor="email">{t('Email')}</Label>
                 <Input
                     id="email"
@@ -90,7 +90,7 @@ export default function UserFormFields({ data, setData, errors, processing, role
                 <InputError message={errors.email} />
             </div>
 
-            <div className="grid gap-2">
+            <div className="grid gap-1.5">
                 <Label htmlFor="password">{t('Password')}</Label>
                 <Input
                     id="password"
@@ -104,7 +104,7 @@ export default function UserFormFields({ data, setData, errors, processing, role
                 <InputError message={errors.password} />
             </div>
 
-            <div className="grid gap-2">
+            <div className="grid gap-1.5">
                 <Label htmlFor="role_id">{t('Role')}</Label>
                 <Select
                     value={data.role_id.toString()}

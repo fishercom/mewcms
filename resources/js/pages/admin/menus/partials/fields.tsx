@@ -15,7 +15,7 @@ interface Props {
 export default function MenuFormFields({ data, setData, errors, processing }: Props) {
     return (
         <>
-            <div className="grid gap-2">
+            <div className="grid gap-1.5">
                 <Label htmlFor="name">{t('Nombre / Name')}</Label>
                 <Input
                     id="name"
@@ -30,7 +30,7 @@ export default function MenuFormFields({ data, setData, errors, processing }: Pr
                 <InputError message={errors.name} />
             </div>
 
-            <div className="grid gap-2">
+            <div className="grid gap-1.5">
                 <Label htmlFor="slug">{t('Slug (Opcional)')}</Label>
                 <Input
                     id="slug"
@@ -44,7 +44,7 @@ export default function MenuFormFields({ data, setData, errors, processing }: Pr
                 <InputError message={errors.slug} />
             </div>
 
-            <div className="grid gap-2">
+            <div className="grid gap-1.5">
                 <Label htmlFor="description">{t('Descripción / Description')}</Label>
                 <textarea
                     id="description"

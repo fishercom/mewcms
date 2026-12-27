@@ -31,7 +31,7 @@ export default function SchemaFields({ data, setData, errors, processing, templa
 
     return (
         <>
-            <div className="grid gap-2">
+            <div className="grid gap-1.5">
                 <Label htmlFor="name">{t('Name')}</Label>
                 <Input
                     id="name"
@@ -49,7 +49,7 @@ export default function SchemaFields({ data, setData, errors, processing, templa
 
             <CustomFieldManager fields={data.fields || []} setFields={(newFields) => setData({ ...data, fields: newFields })} />
 
-            <div className="grid gap-2">
+            <div className="grid gap-1.5">
                 <Label htmlFor="front_view">{t('Plantilla Frontend (React View Path)')}</Label>
                 <Select value={data.front_view || ''} onValueChange={(value) => setData({ ...data, front_view: value })} disabled={processing}>
                     <SelectTrigger id="front_view">
@@ -68,7 +68,7 @@ export default function SchemaFields({ data, setData, errors, processing, templa
             </div>
 
             {blockTypes.length > 0 && (
-                <div className="grid gap-2">
+                <div className="grid gap-1.5">
                     <div className="flex items-center justify-between">
                         <Label>{t('Bloques permitidos')}</Label>
                         <button
@@ -99,7 +99,7 @@ export default function SchemaFields({ data, setData, errors, processing, templa
             )}
 
             {blockTypes.length > 0 && (
-                <div className="grid gap-2">
+                <div className="grid gap-1.5">
                     <Label>{t('Diseño inicial')}</Label>
                     <p className="text-muted-foreground text-xs">
                         {t('Los bloques con los que empieza una página o entrada nueva de esta plantilla.')}

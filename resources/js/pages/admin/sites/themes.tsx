@@ -252,7 +252,7 @@ function DeleteThemeDialog({ theme, onClose }: { theme: ThemeCard | null; onClos
 
                 {theme && (
                     <form className="space-y-4" onSubmit={submit}>
-                        <div className="grid gap-2">
+                        <div className="grid gap-1.5">
                             <Label htmlFor="delete-theme-confirmation">
                                 {t('Escribe :slug para confirmar', { slug: theme.slug })}
                             </Label>
@@ -269,7 +269,7 @@ function DeleteThemeDialog({ theme, onClose }: { theme: ThemeCard | null; onClos
                             <InputError message={form.errors.confirmation} />
                         </div>
 
-                        <div className="grid gap-2">
+                        <div className="grid gap-1.5">
                             <Label htmlFor="delete-theme-password">{t('Contraseña de superadministrador')}</Label>
                             <Input
                                 id="delete-theme-password"

@@ -354,7 +354,7 @@ export default function Edit() {
 
                             <form onSubmit={handleItemSubmit} className="space-y-4">
                                 {/* Link Type Selector */}
-                                <div className="grid gap-2">
+                                <div className="grid gap-1.5">
                                     <Label>{t('Tipo de Enlace')}</Label>
                                     <div className="grid grid-cols-2 gap-2">
                                         <button

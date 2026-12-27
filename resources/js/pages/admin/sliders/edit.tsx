@@ -207,7 +207,7 @@ export default function Edit() {
                             <h3 className="text-muted-foreground text-sm font-semibold tracking-wider uppercase">{t('Información General')}</h3>
                         </div>
                         <div className="grid gap-4 md:grid-cols-2">
-                            <div className="grid gap-2">
+                            <div className="grid gap-1.5">
                                 <Label htmlFor="name">{t('Nombre del Slider')}</Label>
                                 <Input
                                     id="name"
@@ -221,7 +221,7 @@ export default function Edit() {
                                 {errors.name && <span className="text-destructive text-xs">{errors.name}</span>}
                             </div>
 
-                            <div className="grid gap-2">
+                            <div className="grid gap-1.5">
                                 <Label htmlFor="key">{t('Clave (Key identificadora)')}</Label>
                                 <Input
                                     id="key"
@@ -236,7 +236,7 @@ export default function Edit() {
                             </div>
                         </div>
 
-                        <div className="grid gap-2">
+                        <div className="grid gap-1.5">
                             <Label htmlFor="description">{t('Descripción')}</Label>
                             <Input
                                 id="description"
@@ -258,7 +258,7 @@ export default function Edit() {
                         </div>
 
                         <div className="grid gap-4 md:grid-cols-3">
-                            <div className="grid gap-2">
+                            <div className="grid gap-1.5">
                                 <Label htmlFor="effect">{t('Efecto de Transición')}</Label>
                                 <Select value={effect} onValueChange={(val: 'slide' | 'fade') => setEffect(val)} disabled={processing}>
                                     <SelectTrigger className="bg-card">
@@ -271,7 +271,7 @@ export default function Edit() {
                                 </Select>
                             </div>
 
-                            <div className="grid gap-2">
+                            <div className="grid gap-1.5">
                                 <Label htmlFor="autoplaySpeed">{t('Tiempo por Diapositiva (ms)')}</Label>
                                 <Input
                                     id="autoplaySpeed"
@@ -285,7 +285,7 @@ export default function Edit() {
                                 />
                             </div>
 
-                            <div className="grid gap-2">
+                            <div className="grid gap-1.5">
                                 <Label htmlFor="transitionSpeed">{t('Velocidad de Transición (ms)')}</Label>
                                 <Input
                                     id="transitionSpeed"
