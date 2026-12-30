@@ -23,10 +23,15 @@ resources/themes/<slug>/
 
 ## How a page is chosen
 
-The server renders a component name such as `front/templates/page` (the schema's
-template). The page comes from `resources/themes/<site theme>/front/templates/page.tsx`
+The server renders a component name such as `front/templates/page` (the template
+of the page's custom field group). The page comes from `resources/themes/<site theme>/front/templates/page.tsx`
 when the theme has that file, and from the **default** theme otherwise. So a theme only
-needs the pages it changes; a theme with no pages at all only restyles the default ones.
+needs the pages it changes.
+
+Two things do not fall back. The template lists in the admin only offer the templates in the
+site theme's own `front/templates/`, so a theme should ship its own `home.tsx`, `page.tsx` and
+`post.tsx`. And a CMS block looks as the CMS draws it unless the theme has its own
+`front/blocks/<key>.tsx`: how the default theme draws it is not inherited.
 
 Every theme is built in the same `npm run build`. Their pages are split into their own
 chunks, and only the active theme's stylesheet is loaded on a page.
@@ -57,11 +62,11 @@ const { t, choice, price, date } = useTexts();
 ```
 
 - **Keys** are lowercase words joined by dots, grouped by section: `nav.*`, `footer.*`,
-  `shop.*`. The default theme holds the texts every theme shares (forms, search, tags,
-  galleries); a theme only lists the keys it words differently.
+  `shop.*`. The CMS holds the texts every theme shares (forms, search, tags, galleries), in
+  `resources/js/front/lang`; a theme only lists its own keys and those it words differently.
 - **A site changes any text** in **Admin → Translations**, without touching the theme.
   A text resolves to: the site's change, then the theme's text in the site's language
-  (`es-PE`, then `es`), then in English, then the same in the default theme.
+  (`es-PE`, then `es`), then in English, then the same in the CMS's shared texts.
 - **Values are not text.** Prices, dates and counts go in as `:placeholders`, formatted
   for the site's language: a price is a **Precio** custom field (`{ amount, currency }`,
   the site's currency by default) shown with `price()`; dates with `date()`; plurals with
@@ -107,9 +112,12 @@ public pages then stay light even when the visitor's system or saved choice is d
 `dark:` classes of the CMS's blocks never apply there). The admin keeps the user's choice.
 
 `"ai_blocks"` lists the block types the AI assistant may draft a page with on the sites
-that use the theme, from `hero`, `rich_text`, `features` and `cta` (all of them when it is
-missing; a template's allowed blocks narrow it further). A theme whose pages already open
-with a banner can leave `hero` out, for example `"ai_blocks": ["rich_text"]`.
+that use the theme, from `hero`, `rich_text`, `features`, `cta`, `pattern` (the site's reusable
+blocks) and the theme's own blocks that have text to write. All of them are offered when it is
+missing, and a template's allowed blocks narrow it further. The assistant never writes figures,
+quotes, forms, sliders, galleries or columns. A theme whose pages already open
+with a banner can leave `hero` out, for example `"ai_blocks": ["rich_text", "pattern"]`.
+To leave out one block of the theme, put `"ai": false` in its JSON file.
 
 ### Settings of the theme in Personalizar Layout
 
@@ -229,7 +237,7 @@ export default function Timeline({ data }: BlockRenderProps) {
 }
 ```
 
-- Fields take the custom field types (`text`, `textarea`, `html_editor`, `url`, `image`,
+- Fields take these custom field types (`text`, `textarea`, `html_editor`, `url`, `image`,
   `video`, `document`, `number`, `select`, `repeater`, `slider`, `posts`). The block keeps
   only its declared fields, cleaned by type, and its texts are searchable.
 - A `slider` field gives the renderer that slider with its active slides
@@ -247,7 +255,9 @@ export default function Timeline({ data }: BlockRenderProps) {
 
 A theme may ship the content a new site starts with, in `content/content.json`. It is
 optional: nothing loads it unless asked, and the site's real content is then written in the
-admin. Load it into the default site (or `--site=<id>`), which also switches the site to the
+admin. The admin offers it once, right after a site is created or changes theme; if the site has
+content, loading it replaces the pages, posts, menus, forms and sliders. From the command line,
+load it into the default site (or `--site=<id>`), which also switches the site to the
 theme:
 
 ```bash
@@ -264,7 +274,7 @@ php artisan cms:content-import cliente-abc --fresh      # delete the site's page
         "logo": { "url": "https://example.com/logo.svg", "alt": "Cliente ABC" }
     },
     "settings": { "layout_header_logo": "@logo", "layout_phone": "(01) 6142000" },
-    "schemas": {
+    "custom_fields": {
         "home": {
             "name": "Inicio",
             "type": "HOME",
@@ -335,9 +345,10 @@ php artisan cms:content-import cliente-abc --fresh      # delete the site's page
 - **media** goes into the media library (with its WebP versions): a `file` in the content
   folder, or a `url` downloaded once and kept in `storage/app/private/content-cache`.
   Anywhere in the file, a value `"@key"` becomes that file's address.
-- **schemas** are field groups: `type` is `HOME`, `PAGE` or none (posts), `template` the
-  page component. A group with the same name is updated, so loading twice does not repeat it.
-  Pages and posts name their group by key, or by the name of one the CMS already has.
+- **custom_fields** are field groups (`schemas`, their old name, still works): `type` is `HOME`, `PAGE` or none (posts), `template` the
+  page component. They are created in the site being loaded; a group of that site with the same name is
+  updated, so loading twice does not repeat it, and shared groups are left alone. Pages, posts and
+  post types name their group in `schema`, by key or by the name of one the CMS already has.
 - **pages** and **posts** take `body` (HTML, saved as a text block) or `blocks` (the block
   editor's JSON), `excerpt`, `featured_image`, `metadata`, `tags` and `days_ago` (publish date).
   A post's `type` is its post type (`post` for the blog).
@@ -412,8 +423,9 @@ The files are served from `/storage/themes/<slug>/` with a stamp that changes on
 upload, so browsers never keep an old copy. The upload is refused, and nothing is
 written, when theme.json is missing or invalid, a file is not a stylesheet, script, image,
 font or text file (`.php`, `.html`, `.htaccess` and the like), a path leaves the folder,
-or the theme has more than 500 files or 20 MB once unpacked. A theme a site uses cannot be
-deleted. Built themes can list `https://` styles and scripts too; their own files are
+or the theme has more than 500 files or 20 MB once unpacked. Super admins can delete any
+theme, built or uploaded, that no site uses and that is not the `layout` of an uploaded one, as long
+as one theme remains; it asks for the password and the theme's slug. Built themes can list `https://` styles and scripts too; their own files are
 bundled by Vite instead.
 
 Uploaded themes live in `storage/app/public/themes`, like the media library: on a host
@@ -447,5 +459,4 @@ without a persistent disk they are lost on every deploy, so keep the zip.
    enough).
 6. Run `npm run build`, then choose the theme for a site in Admin → Sites.
 
-New page templates created in Admin → Templates go to the default theme, so every theme
-can use them.
+New page templates created in Admin → Templates go to the current site's theme.

@@ -4,6 +4,41 @@ This document tracks what has been delivered, the current system status, and pen
 
 ---
 
+## 🚀 November 23 – December 27, 2026 (pull requests #76 to #120)
+
+### Renamed and simplified
+- *Artículos* are now *Páginas* (`CmsPage`, `cms_pages`) and *Esquemas* are now *Campos Personalizados* (`CmsCustomField`, `cms_custom_fields`). *Perfiles* are now *Roles*. Migrations keep the content and permissions.
+- Categories and taxonomies are gone: only flat tags remain (`cms_tags`), and `/category/{slug}` redirects to `/tag/{slug}`.
+- Laravel Filemanager, the *Cuentas de correo* module and unused legacy tables were removed.
+- A custom field group belongs to one site. Groups made before this change stay shared by all sites.
+
+### Moving sites
+- *Exportar sitio* and *Importar sitio desde .zip* (`cms:export`, `cms:import`) move a whole site between MewCMS installs, and to and from MewCMS .NET. The `.zip` carries an uploaded theme too. See the [export format](docs/export-format.md).
+
+### Access and security
+- Roles set no access, view or manage rights per module, and can be limited to some sites.
+- Two-step verification with backup codes, open sessions, recent sign-ins and sign-out of other devices.
+- A role can require two-step verification and make passwords expire.
+- The seeder takes the administrator's email and password from `.env`; there is no default password.
+
+### Themes
+- Themes no longer take templates, blocks or shared texts from the default theme; only a missing page falls back to it.
+- Super admins can delete any unused theme.
+- The admin offers a theme's example content once, when a site is created or changes theme.
+
+### AI assistant
+- Drafts use the site's reusable blocks and the theme's own blocks, and fill the template's text fields and the SEO fields around a focus keyword.
+- The assistant writes for the current site: its name, title and description.
+- NVIDIA NIM was added as a provider.
+
+### Forms and editor
+- Submissions are emailed to the form's recipients, or to those of the option picked. Options can have an image. Messages can be filtered by subject.
+- Saving a page or post keeps the editor open, with a separate *Save & return*. Confirmations appear as toasts.
+- The call-to-action block can be aligned left, center or right.
+- New logo: a solid purple cat with white `< >` eyes.
+
+---
+
 ## 🚀 November 8–22, 2026 (pull requests #49 to #75)
 
 ### Themes and site content out of the core
@@ -41,6 +76,8 @@ This document tracks what has been delivered, the current system status, and pen
 ---
 
 ## 🗂️ Earlier Phases
+
+These notes keep the names of their time. Articles are now pages, schemas are custom fields, taxonomies are tags, and Laravel Filemanager was replaced by the media library.
 
 ### Phase 7: Premium Dashboard Home (Stats & Reports)
 We replaced the basic admin dashboard placeholder layout with a premium operations control panel:
@@ -99,7 +136,7 @@ We completed the full integration of a WordPress-style Taxonomy system (Categori
 
 ## 📊 Current Status
 
-- The CMS is at version `1.0.75` (see [`VERSION`](VERSION)).
+- The current version is in [`VERSION`](VERSION).
 - One install serves several sites by domain, each with its own theme, content and settings. See the [README](README.md) and the [themes guide](resources/themes/README.md).
 - The public demo at https://mewcms.onrender.com reloads the default theme's starting content on deploy (`DEMO_CONTENT=default` in `render.yaml`).
 
